@@ -20,7 +20,7 @@ import {
 } from "../lib/quality-agents.js";
 import { loadQualityKnowledge } from "../lib/quality-knowledge.js";
 import crypto from "node:crypto";
-import { enqueueDocument, answerOrQueue, jobsFor, jobFile, processJobs } from "../lib/quality-jobs.js";
+import { enqueueDocument, answerOrQueue, jobsFor, jobFile, processJobs, enqueueLabel, labelJob, labelQuota } from "../lib/quality-jobs.js";
 import { aiText } from "../lib/ai-call.js";
 
 // Zdjęcie etykiety w Quality Copilocie: ocena przez model z obsługą obrazów. Autor: MT
@@ -458,8 +458,20 @@ export default async function handler(req, res) {
       const out = await enqueueDocument({ telegramUserId: user.id, unlimited: UNLIMITED.has(Number(user.id)), input: req.body || {} });
       return json(res, out.status || 200, out.body);
     }
+    // Weryfikacja etykiety (VIP): tekst z OCR na urządzeniu + opis procesu → kolejka Bielika.
+    if (action === "label_check") {
+      const out = await enqueueLabel({ telegramUserId: user.id, unlimited: UNLIMITED.has(Number(user.id)), input: req.body || {} });
+      return json(res, out.status || 200, out.body);
+    }
+    if (action === "label_job") {
+      const out = await labelJob(user.id, String(req.body?.job_id || ""));
+      return json(res, out.status || 200, out.body);
+    }
+    if (action === "label_quota") {
+      return json(res, 200, { ok: true, ...(await labelQuota(user.id)), unlimited: UNLIMITED.has(Number(user.id)) });
+    }
     if (action === "jobs") {
-      const kind = ["document", "answer"].includes(req.body?.kind) ? req.body.kind : undefined;
+      const kind = ["document", "answer", "label"].includes(req.body?.kind) ? req.body.kind : undefined;
       return json(res, 200, { ok: true, ...(await jobsFor(user.id, kind)) });
     }
     if (action === "job_file") {

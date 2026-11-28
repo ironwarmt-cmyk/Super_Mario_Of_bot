@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
 
   if (body.action === "create_quality_job") {
     const kind = String(body?.kind || "");
-    if (!validUser || !["document", "answer"].includes(kind)) return json({ ok: false, error: "Invalid request" }, 400);
+    if (!validUser || !["document", "answer", "label"].includes(kind)) return json({ ok: false, error: "Invalid request" }, 400);
     const input = body?.input && typeof body.input === "object" ? body.input : {};
     if (JSON.stringify(input).length > 20000) return json({ ok: false, error: "Input too long" }, 413);
     const { count } = await db.from("quality_jobs").select("id", { count: "exact", head: true }).eq("telegram_user_id", uid).in("status", ["queued", "working"]);

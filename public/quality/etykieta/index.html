@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Weryfikacja etykiety z przepisami (VIP) – QA Support</title>
+<script src="/quality/auth.js"></script>
+<style>
+:root{--bg:#07111c;--panel:#0d1b2a;--panel2:#10263a;--line:#203b54;--text:#f5f7fa;--muted:#9eb0c1;--accent:#3bd6a2;--blue:#54a7ff;--pink:#ff4fd8;--danger:#ff6b6b;--orange:#ff9f43;--gold:#e8c66a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:120px}
+main{max-width:980px;margin:auto;padding:28px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+.eyebrow{color:var(--gold);font-weight:800;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:8px 0 10px}p.lead{color:var(--muted);margin:0 0 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.card h2{font-size:17px;margin:0 0 10px}.card h2 small{color:var(--muted);font-weight:500}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px;font:inherit}
+textarea{min-height:110px;resize:vertical}textarea.mono{font:14px/1.5 ui-monospace,Menlo,monospace;min-height:220px}
+.btn{display:block;width:100%;margin-top:16px;padding:15px;border:0;border-radius:14px;font-weight:900;font-size:16px;color:#07111c;background:linear-gradient(90deg,var(--pink),#9b6bff,#5bd0ff);cursor:pointer;text-align:center;text-decoration:none}
+.btn.small{display:inline-block;width:auto;margin:0;padding:9px 14px;font-size:14px}.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}.btn:disabled{opacity:.55}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;background:#3bd6a21a;color:var(--accent);font-size:13px;font-weight:700}
+.lockbox{border-color:#3bd6a255;background:linear-gradient(135deg,#0f2a26,#0d1b2a 70%)}
+.lockbox b{color:var(--accent)}
+.msg{margin-top:14px;padding:13px 14px;border-radius:12px;background:#54a7ff12;border:1px solid #54a7ff33}.msg.err{background:#ff6b6b14;border-color:#ff6b6b44}
+.msg a{color:var(--accent);font-weight:800}.muted{color:var(--muted);font-size:13px}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:22px;text-align:center;cursor:pointer;color:var(--muted)}
+.drop:hover{border-color:var(--accent)}.drop b{color:var(--text)}
+#preview{max-width:100%;max-height:320px;border-radius:12px;margin-top:12px;display:none}
+.bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--blue));transition:width .3s}
+.jobs{list-style:none;margin:0;padding:0}.jobs li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.jobs li:last-child{border:0}
+.st{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}.st.w{background:#e8c66a22;color:var(--gold)}.st.d{background:#3bd6a222;color:var(--accent)}.st.f{background:#ff6b6b22;color:var(--danger)}
+.lock{border-color:#a7863d88;background:linear-gradient(135deg,#3b2d12aa,#0d1b2a 70%)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:620px){.row{grid-template-columns:1fr}}
+/* wynik */
+#result{display:none}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chip{font-size:13px;font-weight:800;padding:5px 11px;border-radius:999px}
+.c-błąd{background:#ff6b6b22;color:var(--danger)}.c-brak{background:#ff9f4322;color:var(--orange)}.c-uwaga{background:#e8c66a22;color:var(--gold)}.c-ok{background:#3bd6a222;color:var(--accent)}
+.fig{background:#fff;border-radius:14px;overflow:hidden;margin-top:12px}
+.fig svg{display:block;width:100%;height:auto}
+@media(max-width:620px){.fig{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig svg{width:780px;max-width:none}}
+.txt{white-space:pre-wrap;background:var(--panel2);border-radius:12px;padding:14px;font:15px/1.9 ui-monospace,Menlo,monospace;margin-top:12px}
+.txt mark{background:transparent;color:inherit;border-bottom:3px solid;padding:0 1px}
+.txt sup{font:800 10px system-ui;border-radius:99px;padding:1px 5px;margin-left:2px;color:#07111c}
+.m-błąd{border-color:var(--danger)!important}.m-brak{border-color:var(--orange)!important}.m-uwaga{border-color:var(--gold)!important}.m-ok{border-color:var(--accent)!important}
+.s-błąd{background:var(--danger)}.s-brak{background:var(--orange)}.s-uwaga{background:var(--gold)}.s-ok{background:var(--accent)}
+ol.find{list-style:none;margin:0;padding:0}
+ol.find li{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+ol.find li:last-child{border:0}
+.num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#07111c}
+.q{font-family:ui-monospace,Menlo,monospace;background:var(--panel2);padding:1px 6px;border-radius:6px}
+.law{margin-top:6px;font-size:13px;color:var(--muted)}.law a{color:var(--blue);font-weight:700}
+.tabs{display:flex;gap:8px;margin-top:12px}.tabs button{flex:1}
+.laws{list-style:none;margin:0;padding:0}.laws li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.laws li:last-child{border:0}.laws b{color:var(--gold)}
+@media print{body{background:#fff;color:#000}.noprint,#f,#mine,.lockbox{display:none!important}.card{border:1px solid #ccc;background:#fff}.law,.muted{color:#333}.txt{background:#f4f4f4}}
+</style>
+<script defer src="/quality/experience.js?v=20261005-1"></script>
+<script src="/quality/pwa.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="eyebrow">💠 VIP · weryfikacja etykiety z przepisami</div>
+  <h1>Etykieta zgodna z prawem</h1>
+  <p class="lead">Dodaj zdjęcie lub skan etykiety i opisz proces technologiczny. Bielik sprawdzi każde zdanie, przecinek, liczbę i jednostkę według bazy prawnej UE i PL, a wynik pokaże strzałkami na etykiecie z numerami przepisów.</p>
+  <span class="badge" id="quota">Sprawdzam pakiet…</span>
+
+  <div class="card lockbox noprint">🔒 <b>Zamknięte środowisko.</b> <span class="muted">Zdjęcie nie opuszcza Twojego urządzenia – tekst odczytujemy w przeglądarce. Do analizy trafia tylko tekst etykiety i opis procesu, a sprawdza je Bielik na naszym serwerze, bez zewnętrznych usług AI.</span></div>
+
+  <div class="card lock" id="notVip" hidden>
+    <h2>Ta funkcja jest w pakiecie VIP</h2>
+    <p class="muted">W VIP etykietę sprawdza Bielik według bazy prawnej: rozporządzenia 1169/2011, 1333/2008, 1924/2006, 828/2014, 1829/2003, 2018/775, dyrektyw 2011/91/UE i 2002/46/WE oraz przepisów krajowych. W pozostałych pakietach możesz zadać pytanie o etykietę w Quality Copilocie.</p>
+    <div class="row"><a class="btn" href="/quality/assistant/?specialist=labelling">Quality Copilot →</a><a class="btn" href="/quality/checkout/?kind=plan&amp;ref=vip">Przejdź na VIP →</a></div>
+  </div>
+
+  <form id="f" hidden>
+    <div class="card"><h2>1. Zdjęcie lub skan etykiety <small>(JPG, PNG)</small></h2>
+      <div class="drop" id="drop"><b>📷 Zrób zdjęcie lub wybierz plik</b><br><span class="muted">Najlepiej całą etykietę, prosto, ostro i bez odblasków.</span></div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <img id="preview" alt="Podgląd etykiety">
+      <div id="ocrBox" hidden><div class="muted" id="ocrMsg">Odczytuję tekst…</div><div class="bar"><i id="ocrBar"></i></div></div>
+    </div>
+    <div class="card" id="step2" hidden><h2>2. Sprawdź odczytany tekst</h2>
+      <p class="muted">Popraw błędy odczytu, zachowując przecinki, kropki, liczby i jednostki dokładnie jak na etykiecie. Analizowany będzie ten tekst.</p>
+      <textarea id="label_text" class="mono" maxlength="8000" required></textarea>
+    </div>
+    <div class="card"><h2>3. Produkt i proces technologiczny</h2>
+      <label for="product">Jaki to produkt? *</label><input id="product" required maxlength="200" placeholder="np. kiełbasa wieprzowa parzona, wędzona, w osłonce naturalnej">
+      <label for="process">Opisz proces technologiczny własnymi słowami *</label>
+      <textarea id="process" required maxlength="2500" placeholder="Surowce i receptura → przygotowanie (np. peklowanie, nastrzyk, mieszanie) → obróbka cieplna (temperatura, czas) → wędzenie / chłodzenie / zamrażanie → pakowanie (próżnia, atmosfera ochronna, słoik) → przechowywanie i trwałość → gdzie sprzedawany (Polska, eksport)."></textarea>
+      <div class="muted" id="procLen">0 znaków (minimum 40)</div>
+    </div>
+    <button class="btn" id="go" type="submit" disabled>Wyślij do analizy</button>
+    <div id="out"></div>
+  </form>
+
+  <div class="card noprint" id="mine" hidden><h2>Moje analizy</h2><ul class="jobs" id="jobs"><li class="muted">Brak</li></ul></div>
+
+  <section id="result">
+    <div class="card">
+      <div class="eyebrow" id="rStatus">Analiza</div>
+      <h2 id="rTitle" style="font-size:22px;margin:6px 0"></h2>
+      <div class="sum" id="rSum"></div>
+      <p class="muted" id="rNote"></p>
+      <div class="tabs noprint"><button class="btn small ghost" id="vImg" type="button">Etykieta ze strzałkami</button><button class="btn small ghost" id="vTxt" type="button">Tekst z numerami</button><button class="btn small ghost" id="vPrint" type="button">Drukuj / PDF</button></div>
+      <div class="fig" id="fig"></div>
+      <div class="txt" id="txt" hidden></div>
+    </div>
+    <div class="card"><h2>Uwagi i podstawa prawna</h2><ol class="find" id="find"></ol></div>
+    <div class="card"><h2>Przepisy użyte w analizie</h2><ul class="laws" id="laws"></ul>
+      <p class="muted">Analiza pomaga przygotować etykietę, ale nie zastępuje opinii prawnej ani decyzji organu kontroli. Elementów, których nie widać w tekście (wielkość czcionki, pogrubienie, pole widzenia), nie da się sprawdzić z samego odczytu – są oznaczone do sprawdzenia.</p></div>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+const STL={"błąd":"Błąd","brak":"Brak","uwaga":"Do sprawdzenia","ok":"Zgodne"};
+const COL={"błąd":"#ff6b6b","brak":"#ff9f43","uwaga":"#e8c66a","ok":"#3bd6a2"};
+async function api(body){
+  const headers=await window.QualityAuth.headers({"content-type":"application/json"});
+  const r=await fetch("/api/quality-assistant",{method:"POST",headers,body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({ok:false,error:"Błąd odpowiedzi serwera"}));
+  return {r,d};
+}
+// ---- Pamięć na urządzeniu (zdjęcie + położenie słów zostają w przeglądarce) ----
+const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open("qa-etykieta",1);q.onupgradeneeded=()=>q.result.createObjectStore("img");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+async function putImg(id,v){try{const db=await idb();db.transaction("img","readwrite").objectStore("img").put(v,id)}catch{}}
+async function getImg(id){try{const db=await idb();return await new Promise(ok=>{const r=db.transaction("img").objectStore("img").get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}catch{return null}}
+
+// ---- OCR w przeglądarce ----
+let shot=null; // {img,w,h,words:[[t,x0,y0,x1,y1]]}
+function loadScript(src){return new Promise((ok,no)=>{if(window.Tesseract)return ok();const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("Nie udało się wczytać modułu odczytu tekstu"));document.head.appendChild(s)})}
+function shrink(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,2000/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok({img:c.toDataURL("image/jpeg",.88),w:c.width,h:c.height})};im.onerror=()=>no(new Error("To nie jest obraz"));im.src=fr.result};fr.readAsDataURL(file)})}
+$("drop").onclick=()=>$("file").click();
+$("file").onchange=async()=>{
+  const f=$("file").files[0];if(!f)return;
+  $("ocrBox").hidden=false;$("ocrMsg").textContent="Przygotowuję zdjęcie…";$("ocrBar").style.width="5%";
+  try{
+    const s=await shrink(f);$("preview").src=s.img;$("preview").style.display="block";
+    await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
+    $("ocrMsg").textContent="Odczytuję tekst na Twoim urządzeniu… (pierwszy raz pobiera się słownik języka polskiego)";
+    const {data}=await Tesseract.recognize(s.img,"pol",{logger:m=>{if(m.status==="recognizing text")$("ocrBar").style.width=Math.round(10+m.progress*90)+"%"}});
+    const words=(data.words||[]).filter(w=>w.text&&w.text.trim()).map(w=>[w.text,w.bbox.x0,w.bbox.y0,w.bbox.x1,w.bbox.y1]);
+    shot={...s,words};
+    $("label_text").value=(data.text||"").replace(/\n{3,}/g,"\n\n").trim();
+    $("ocrMsg").textContent=`Odczytano ${words.length} słów. Sprawdź tekst poniżej.`;$("ocrBar").style.width="100%";
+    $("step2").hidden=false;check();
+  }catch(e){$("ocrMsg").textContent="Nie udało się odczytać tekstu: "+(e.message||e)+". Możesz wpisać tekst etykiety ręcznie.";$("step2").hidden=false}
+};
+function check(){const p=$("process").value.trim().length;$("procLen").textContent=`${p} znaków (minimum 40)`;$("go").disabled=!($("label_text").value.trim().length>=30&&$("product").value.trim().length>=2&&p>=40)}
+["label_text","product","process"].forEach(id=>$(id).addEventListener("input",check));
+
+// ---- Wysyłka ----
+$("f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{ if("Notification" in window&&Notification.permission==="default") Notification.requestPermission(); }catch{}
+  $("go").disabled=true;$("go").textContent="Wysyłam…";$("out").innerHTML="";
+  try{
+    const {r,d}=await api({action:"label_check",product:$("product").value,process:$("process").value,label_text:$("label_text").value});
+    if(!r.ok||!d.ok){const up=d.code==="plan"||d.code==="limit";$("out").innerHTML=`<div class="msg err">${esc(d.error||("Błąd "+r.status))}${up?' <a href="/quality/checkout/?kind=plan&amp;ref=vip">Pakiet VIP</a>':''}</div>`;return}
+    if(shot) await putImg(d.job.id,{...shot,text:$("label_text").value});
+    $("out").innerHTML=`<div class="msg">⏳ <b>${esc(d.notice)}</b>${d.preview?`<br><span class="muted">Wstępna kontrola znalazła ${d.preview} rzeczy do sprawdzenia – pełny wynik po analizie Bielika.</span>`:""}</div>`;
+    refreshJobs();quota();
+  }catch(err){$("out").innerHTML=`<div class="msg err">${esc(err.message||err)}</div>`}
+  finally{$("go").textContent="Wyślij do analizy";check()}
+});
+
+// ---- Lista analiz ----
+let pollTimer=null,known={};
+async function refreshJobs(){
+  const {d}=await api({action:"jobs",kind:"label"}).catch(()=>({d:{}}));
+  const jobs=d.jobs||[];
+  $("jobs").innerHTML=jobs.length?jobs.map(j=>{
+    const st=j.status==="done"?'<span class="st d">Gotowa</span>':j.status==="failed"?'<span class="st f">Nie udało się</span>':'<span class="st w">Bielik analizuje</span>';
+    return `<li><div><b>${esc(j.title)}</b><div class="muted">${new Date(j.created_at).toLocaleString("pl-PL")} ${st}</div></div><button class="btn small" data-open="${esc(j.id)}">${j.status==="done"?"Otwórz":"Podgląd"}</button></li>`;
+  }).join(""):'<li class="muted">Brak</li>';
+  jobs.forEach(j=>{if(known[j.id]&&known[j.id]!=="done"&&j.status==="done")ping(j.title);known[j.id]=j.status});
+  clearTimeout(pollTimer);if(jobs.some(j=>j.status==="queued"||j.status==="working"))pollTimer=setTimeout(refreshJobs,20000);
+}
+function ping(t){try{if("Notification" in window&&Notification.permission==="granted")new Notification("Analiza etykiety gotowa",{body:t})}catch{}}
+$("jobs").addEventListener("click",e=>{const id=e.target?.dataset?.open;if(id)openJob(id)});
+
+// ---- Wynik ----
+const norm=s=>String(s||"").toLowerCase().normalize("NFC").replace(/^[^\p{L}\d℮]+|[^\p{L}\d℮%]+$/gu,"");
+function locate(frag,words){
+  const toks=String(frag||"").split(/\s+/).map(norm).filter(Boolean);if(!toks.length||!words?.length)return null;
+  const W=words.map(w=>norm(w[0]));
+  const eq=(a,b,edge)=>a===b||(edge&&a&&b&&(a.startsWith(b)||b.startsWith(a))&&Math.min(a.length,b.length)>=2);
+  for(let i=0;i<W.length;i++){
+    let ok=true;for(let k=0;k<toks.length;k++){if(i+k>=W.length||!eq(W[i+k],toks[k],k===0||k===toks.length-1)){ok=false;break}}
+    if(ok){const s=words.slice(i,i+toks.length);return [Math.min(...s.map(w=>w[1])),Math.min(...s.map(w=>w[2])),Math.max(...s.map(w=>w[3])),Math.max(...s.map(w=>w[4]))]}
+  }
+  return null;
+}
+function drawFigure(shot,F){
+  const {w,h}=shot,G=Math.round(w*.2),R=Math.max(14,Math.round(w*.016)),VW=w+2*G;
+  const items=F.map(f=>({f,box:f.frag?locate(f.frag,shot.words):null})).filter(x=>x.box);
+  const side={l:[],r:[]};
+  items.forEach(it=>{const cx=(it.box[0]+it.box[2])/2;(cx<w/2?side.l:side.r).push(it)});
+  let svg=`<svg viewBox="0 0 ${VW} ${h}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif"><defs>${Object.entries(COL).map(([k,c])=>`<marker id="a-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${R/3.2}" markerHeight="${R/3.2}" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join("")}</defs><rect width="${VW}" height="${h}" fill="#f4f6f8"/><image href="${shot.img}" x="${G}" y="0" width="${w}" height="${h}"/>`;
+  for(const s of ["l","r"]){
+    const arr=side[s].sort((a,b)=>(a.box[1]+a.box[3])-(b.box[1]+b.box[3]));let last=-1e9;
+    // Strzałka biegnie odstępem nad wierszem, żeby nie przekreślać tekstu, i wchodzi w ramkę od góry.
+    arr.forEach(it=>{const lh=it.box[3]-it.box[1];let y=Math.max(it.box[1]-Math.max(4,lh*.32),last+R*2.5,R+4);y=Math.min(y,h-R-4);last=y;it.my=y});
+    arr.forEach(it=>{
+      const c=COL[it.f.st]||COL.uwaga,b=it.box,sw=Math.max(1.6,R/7),mx=s==="l"?G-R*1.8:G+w+R*1.8;
+      const ex=s==="l"?G+b[0]+Math.min(10,(b[2]-b[0])/3):G+b[2]-Math.min(10,(b[2]-b[0])/3);
+      svg+=`<rect x="${G+b[0]-3}" y="${b[1]-3}" width="${b[2]-b[0]+6}" height="${b[3]-b[1]+6}" rx="4" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-width="${sw}"/>`;
+      svg+=`<path d="M${mx+(s==="l"?R:-R)} ${it.my} L${ex} ${it.my} L${ex} ${b[1]-4}" stroke="${c}" stroke-width="${sw}" stroke-opacity=".85" fill="none" marker-end="url(#a-${it.f.st})"/>`;
+      svg+=`<circle cx="${mx}" cy="${it.my}" r="${R}" fill="${c}"/><text x="${mx}" y="${it.my+R*.36}" text-anchor="middle" font-size="${R*1.05}" font-weight="900" fill="#07111c">${it.f.n}</text>`;
+    });
+  }
+  return {svg:svg+"</svg>",placed:items.length};
+}
+function drawText(text,F){
+  const spans=[];const lt=text.toLowerCase();
+  F.forEach(f=>{if(!f.frag)return;let i=lt.indexOf(f.frag.toLowerCase());while(i>=0&&spans.some(s=>i<s.e&&i+f.frag.length>s.s))i=lt.indexOf(f.frag.toLowerCase(),i+1);if(i>=0)spans.push({s:i,e:i+f.frag.length,f})});
+  spans.sort((a,b)=>a.s-b.s);let out="",p=0;
+  spans.forEach(s=>{if(s.s<p)return;out+=esc(text.slice(p,s.s))+`<mark class="m-${s.f.st}">${esc(text.slice(s.s,s.e))}</mark><sup class="s-${s.f.st}">${s.f.n}</sup>`;p=s.e});
+  return out+esc(text.slice(p));
+}
+let resTimer=null;
+async function openJob(id){
+  history.replaceState(null,"","?job="+encodeURIComponent(id));
+  const {d}=await api({action:"label_job",job_id:id});
+  if(!d.ok){alert(d.error||"Błąd");return}
+  const j=d.job,res=j.result;$("result").style.display="block";$("rTitle").textContent=j.title;
+  clearTimeout(resTimer);
+  if(j.status!=="done"||!res){
+    $("rStatus").textContent="Bielik analizuje";$("rSum").innerHTML="";$("find").innerHTML="";$("laws").innerHTML="";$("fig").innerHTML="";$("txt").hidden=true;
+    $("rNote").textContent=`Część ${j.progress.done} z ${j.progress.total}. Strona odświeży się sama – możesz ją też zamknąć, powiadomimy Cię.`;
+    resTimer=setTimeout(()=>openJob(id),20000);$("result").scrollIntoView({behavior:"smooth"});return;
+  }
+  const F=res.findings||[],cnt={};F.forEach(f=>cnt[f.st]=(cnt[f.st]||0)+1);
+  $("rStatus").textContent="Analiza zakończona · "+new Date(res.date||j.finished_at).toLocaleString("pl-PL");
+  $("rSum").innerHTML=["błąd","brak","uwaga","ok"].filter(k=>cnt[k]).map(k=>`<span class="chip c-${k}">${STL[k]}: ${cnt[k]}</span>`).join("");
+  $("rNote").textContent=res.bielik_parts===res.bielik_total?"Wynik: reguły automatyczne + pełna analiza Bielika.":res.bielik_parts?`Bielik przeanalizował ${res.bielik_parts} z ${res.bielik_total} części; reszta to reguły automatyczne.`:"Bielik był niedostępny przez dobę – wynik pochodzi z reguł automatycznych. Limit nie przepada: możesz wysłać etykietę ponownie.";
+  const s=await getImg(id);
+  if(s&&s.words){const {svg,placed}=drawFigure(s,F);$("fig").innerHTML=svg;$("fig").hidden=false;$("vImg").hidden=false;if(!placed)$("rNote").textContent+=" Nie udało się dopasować fragmentów do zdjęcia – zobacz widok tekstu."}
+  else{$("fig").hidden=true;$("vImg").hidden=true}
+  $("txt").innerHTML=drawText(j.label_text||"",F);$("txt").hidden=!!(s&&s.words);
+  const L=Object.fromEntries((res.laws||[]).map(l=>[l.id,l]));
+  $("find").innerHTML=F.map(f=>{const l=L[f.law]||{};return `<li><div class="num s-${f.st}">${f.n}</div><div><span class="chip c-${f.st}">${STL[f.st]}</span> ${f.frag?`<span class="q">${esc(f.frag)}</span>`:'<span class="muted">brak na etykiecie</span>'}<div style="margin-top:6px">${esc(f.msg)}</div><div class="law">§ <a href="${esc(l.url||"#")}" target="_blank" rel="noopener">${esc(l.act||f.law)}, ${esc(l.art||"")}</a> – ${esc(l.req||"")}</div><div class="muted">Źródło uwagi: ${f.src==="Bielik"?"Bielik":"kontrola automatyczna"}</div></div></li>`}).join("");
+  $("laws").innerHTML=(res.laws||[]).map(l=>`<li><b>${esc(l.act)}, ${esc(l.art)}</b> – ${esc(l.req)} <a href="${esc(l.url)}" target="_blank" rel="noopener" style="color:var(--blue)">tekst ↗</a></li>`).join("");
+  $("result").scrollIntoView({behavior:"smooth"});
+}
+$("vImg").onclick=()=>{$("fig").hidden=false;$("txt").hidden=true};
+$("vTxt").onclick=()=>{$("fig").hidden=true;$("txt").hidden=false};
+$("vPrint").onclick=()=>{$("txt").hidden=false;setTimeout(()=>window.print(),50)};
+
+async function quota(){const {d}=await api({action:"label_quota"}).catch(()=>({d:{}}));if(d.ok)$("quota").textContent=d.unlimited?"Analizy etykiet: bez limitu":`VIP: ${Math.max(0,d.limit-d.used)} z ${d.limit} analiz w tym miesiącu`}
+(async()=>{
+  try{
+    if(!(await window.QualityAuth.isAuthenticated())){location.href="/quality/login/?next="+encodeURIComponent(location.pathname+location.search);return}
+    const {d}=await api({action:"status",specialist:"labelling"});
+    const s=d.status||{};const m=s.membership||{};const plan=m.quality_plans||{};
+    const vip=s.unlimited||(m.status==="active"&&Number(plan.tier_rank)===3);
+    if(!vip){$("quota").textContent=`Twój pakiet: ${plan.name_pl||"brak"}`;$("notVip").hidden=false;return}
+    $("f").hidden=false;$("mine").hidden=false;quota();refreshJobs();
+    const jid=new URLSearchParams(location.search).get("job");if(jid)openJob(jid);
+  }catch{$("quota").textContent="Zaloguj się, aby korzystać z weryfikacji etykiety"}
+})();
+</script>
+</body>
+</html>
