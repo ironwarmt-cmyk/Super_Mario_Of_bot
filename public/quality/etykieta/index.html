@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Weryfikacja etykiety z przepisami (VIP) – QA Support</title>
+<title>Weryfikacja etykiety pod kątem wymagań prawnych dla producenta (VIP) – QA Support</title>
 <script src="/quality/auth.js"></script>
 <style>
 :root{--bg:#07111c;--panel:#0d1b2a;--panel2:#10263a;--line:#203b54;--text:#f5f7fa;--muted:#9eb0c1;--accent:#3bd6a2;--blue:#54a7ff;--pink:#ff4fd8;--danger:#ff6b6b;--orange:#ff9f43;--gold:#e8c66a}
@@ -14,7 +14,7 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:8px 0 10px}p.lead{color
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
 .card h2{font-size:17px;margin:0 0 10px}.card h2 small{color:var(--muted);font-weight:500}
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-input,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px;font:inherit}
+input,textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px;font:inherit}
 textarea{min-height:110px;resize:vertical}textarea.mono{font:14px/1.5 ui-monospace,Menlo,monospace;min-height:220px}
 .btn{display:block;width:100%;margin-top:16px;padding:15px;border:0;border-radius:14px;font-weight:900;font-size:16px;color:#07111c;background:linear-gradient(90deg,var(--pink),#9b6bff,#5bd0ff);cursor:pointer;text-align:center;text-decoration:none}
 .btn.small{display:inline-block;width:auto;margin:0;padding:9px 14px;font-size:14px}.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}.btn:disabled{opacity:.55}
@@ -51,6 +51,8 @@ ol.find li:last-child{border:0}
 .q{font-family:ui-monospace,Menlo,monospace;background:var(--panel2);padding:1px 6px;border-radius:6px}
 .law{margin-top:6px;font-size:13px;color:var(--muted)}.law a{color:var(--blue);font-weight:700}
 .tabs{display:flex;gap:8px;margin-top:12px}.tabs button{flex:1}
+.verdict{margin:10px 0 6px;padding:14px 16px;border-radius:14px;font-weight:800}.v-stop{background:#ff6b6b1f;border:1px solid #ff6b6b66;color:#ffb3b3}.v-popraw{background:#ff9f431c;border:1px solid #ff9f4366;color:#ffd0a0}.v-ok{background:#3bd6a21c;border:1px solid #3bd6a266;color:#a8f0d6}
+.risk{margin-top:6px;font-size:12.5px;color:#ffb3b3}
 .laws{list-style:none;margin:0;padding:0}.laws li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.laws li:last-child{border:0}.laws b{color:var(--gold)}
 @media print{body{background:#fff;color:#000}.noprint,#f,#mine,.lockbox{display:none!important}.card{border:1px solid #ccc;background:#fff}.law,.muted{color:#333}.txt{background:#f4f4f4}}
 </style>
@@ -59,9 +61,9 @@ ol.find li:last-child{border:0}
 </head>
 <body>
 <main>
-  <div class="eyebrow">💠 VIP · weryfikacja etykiety z przepisami</div>
-  <h1>Etykieta zgodna z prawem</h1>
-  <p class="lead">Dodaj zdjęcie lub skan etykiety i opisz proces technologiczny. Bielik sprawdzi każde zdanie, przecinek, liczbę i jednostkę według bazy prawnej UE i PL, a wynik pokaże strzałkami na etykiecie z numerami przepisów.</p>
+  <div class="eyebrow">💠 VIP · dla producenta i podmiotu odpowiedzialnego</div>
+  <h1>Etykieta zgodna z wymaganiami prawa</h1>
+  <p class="lead">Kontrola projektu etykiety przed drukiem i przed kontrolą IJHARS, sanepidu lub weterynarii. Dodaj zdjęcie lub skan, opisz proces technologiczny i sposób sprzedaży. Bielik sprawdzi każde zdanie, przecinek, liczbę i jednostkę według ustaw i rozporządzeń UE i PL. Dostaniesz strzałki z numerami, artykuły prawne, sankcje i listę dokumentów, które musisz mieć jako producent.</p>
   <span class="badge" id="quota">Sprawdzam pakiet…</span>
 
   <div class="card lockbox noprint">🔒 <b>Zamknięte środowisko.</b> <span class="muted">Zdjęcie nie opuszcza Twojego urządzenia – tekst odczytujemy w przeglądarce. Do analizy trafia tylko tekst etykiety i opis procesu, a sprawdza je Bielik na naszym serwerze, bez zewnętrznych usług AI.</span></div>
@@ -83,7 +85,16 @@ ol.find li:last-child{border:0}
       <p class="muted">Popraw błędy odczytu, zachowując przecinki, kropki, liczby i jednostki dokładnie jak na etykiecie. Analizowany będzie ten tekst.</p>
       <textarea id="label_text" class="mono" maxlength="8000" required></textarea>
     </div>
-    <div class="card"><h2>3. Produkt i proces technologiczny</h2>
+    <div class="card"><h2>3. Twoja firma i sprzedaż <small>(od tego zależą obowiązki i zwolnienia)</small></h2>
+      <div class="row">
+        <div><label for="c_rola">Twoja rola</label><select id="c_rola"><option value="producent">Producent pod własną nazwą</option><option value="marka">Produkuję pod marką klienta (marka własna)</option><option value="paczkujacy">Paczkujący / konfekcjonujący</option><option value="importer">Importer spoza UE</option><option value="dystrybutor">Dystrybutor pod własną nazwą</option></select></div>
+        <div><label for="c_kanal">Komu sprzedajesz</label><select id="c_kanal"><option value="detal">Sklepy – konsument</option><option value="internet">Sklep internetowy</option><option value="b2b">Hurt / przetwórnia (B2B)</option><option value="gastro">Gastronomia i żywienie zbiorowe</option></select></div>
+        <div><label for="c_opak">Opakowanie</label><select id="c_opak"><option value="opakowany">Opakowany</option><option value="luzem">Nieopakowany (luzem, na wagę)</option></select></div>
+        <div><label for="c_pow">Największa powierzchnia opakowania</label><select id="c_pow"><option value="duza">Ponad 80 cm²</option><option value="srednia">25–80 cm²</option><option value="mala">10–25 cm²</option><option value="mini">Poniżej 10 cm²</option></select></div>
+        <div><label for="c_rynek">Rynek</label><select id="c_rynek"><option value="pl">Polska</option><option value="ue">Polska i inne kraje UE</option><option value="eksport">Tylko eksport</option></select></div>
+      </div>
+    </div>
+    <div class="card"><h2>4. Produkt i proces technologiczny</h2>
       <label for="product">Jaki to produkt? *</label><input id="product" required maxlength="200" placeholder="np. kiełbasa wieprzowa parzona, wędzona, w osłonce naturalnej">
       <label for="process">Opisz proces technologiczny własnymi słowami *</label>
       <textarea id="process" required maxlength="2500" placeholder="Surowce i receptura → przygotowanie (np. peklowanie, nastrzyk, mieszanie) → obróbka cieplna (temperatura, czas) → wędzenie / chłodzenie / zamrażanie → pakowanie (próżnia, atmosfera ochronna, słoik) → przechowywanie i trwałość → gdzie sprzedawany (Polska, eksport)."></textarea>
@@ -99,6 +110,7 @@ ol.find li:last-child{border:0}
     <div class="card">
       <div class="eyebrow" id="rStatus">Analiza</div>
       <h2 id="rTitle" style="font-size:22px;margin:6px 0"></h2>
+      <div class="verdict" id="rVerdict"></div>
       <div class="sum" id="rSum"></div>
       <p class="muted" id="rNote"></p>
       <div class="tabs noprint"><button class="btn small ghost" id="vImg" type="button">Etykieta ze strzałkami</button><button class="btn small ghost" id="vTxt" type="button">Tekst z numerami</button><button class="btn small ghost" id="vPrint" type="button">Drukuj / PDF</button></div>
@@ -106,6 +118,7 @@ ol.find li:last-child{border:0}
       <div class="txt" id="txt" hidden></div>
     </div>
     <div class="card"><h2>Uwagi i podstawa prawna</h2><ol class="find" id="find"></ol></div>
+    <div class="card" id="proofCard"><h2>Dokumenty, które musisz mieć na kontrolę</h2><ul class="laws" id="proof"></ul></div>
     <div class="card"><h2>Przepisy użyte w analizie</h2><ul class="laws" id="laws"></ul>
       <p class="muted">Analiza pomaga przygotować etykietę, ale nie zastępuje opinii prawnej ani decyzji organu kontroli. Elementów, których nie widać w tekście (wielkość czcionki, pogrubienie, pole widzenia), nie da się sprawdzić z samego odczytu – są oznaczone do sprawdzenia.</p></div>
   </section>
@@ -149,13 +162,16 @@ $("file").onchange=async()=>{
 function check(){const p=$("process").value.trim().length;$("procLen").textContent=`${p} znaków (minimum 40)`;$("go").disabled=!($("label_text").value.trim().length>=30&&$("product").value.trim().length>=2&&p>=40)}
 ["label_text","product","process"].forEach(id=>$(id).addEventListener("input",check));
 
+try{const c=JSON.parse(localStorage.getItem("qa_label_ctx")||"{}");for(const k in c){const el=$("c_"+k);if(el&&[...el.options].some(o=>o.value===c[k]))el.value=c[k]}}catch{}
 // ---- Wysyłka ----
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();
   try{ if("Notification" in window&&Notification.permission==="default") Notification.requestPermission(); }catch{}
   $("go").disabled=true;$("go").textContent="Wysyłam…";$("out").innerHTML="";
   try{
-    const {r,d}=await api({action:"label_check",product:$("product").value,process:$("process").value,label_text:$("label_text").value});
+    const ctx={rola:$("c_rola").value,kanal:$("c_kanal").value,opak:$("c_opak").value,pow:$("c_pow").value,rynek:$("c_rynek").value};
+    try{localStorage.setItem("qa_label_ctx",JSON.stringify(ctx))}catch{}
+    const {r,d}=await api({action:"label_check",product:$("product").value,process:$("process").value,label_text:$("label_text").value,ctx});
     if(!r.ok||!d.ok){const up=d.code==="plan"||d.code==="limit";$("out").innerHTML=`<div class="msg err">${esc(d.error||("Błąd "+r.status))}${up?' <a href="/quality/checkout/?kind=plan&amp;ref=vip">Pakiet VIP</a>':''}</div>`;return}
     if(shot) await putImg(d.job.id,{...shot,text:$("label_text").value});
     $("out").innerHTML=`<div class="msg">⏳ <b>${esc(d.notice)}</b>${d.preview?`<br><span class="muted">Wstępna kontrola znalazła ${d.preview} rzeczy do sprawdzenia – pełny wynik po analizie Bielika.</span>`:""}</div>`;
@@ -232,6 +248,9 @@ async function openJob(id){
   }
   const F=res.findings||[],cnt={};F.forEach(f=>cnt[f.st]=(cnt[f.st]||0)+1);
   $("rStatus").textContent="Analiza zakończona · "+new Date(res.date||j.finished_at).toLocaleString("pl-PL");
+  const V={stop:"⛔ Nie wprowadzaj do obrotu, dopóki nie poprawisz etykiety – są uchybienia dotyczące bezpieczeństwa (np. alergeny lub termin „należy spożyć do”).",popraw:"⚠️ Popraw etykietę przed drukiem – są niezgodności z przepisami lub brakujące dane obowiązkowe.",ok:"✅ Nie znaleziono niezgodności w tekście. Sprawdź jeszcze punkty oznaczone „do sprawdzenia” na projekcie do druku."};
+  const vk=res.verdict||(F.some(f=>f.st==="błąd"||f.st==="brak")?"popraw":"ok");
+  $("rVerdict").className="verdict v-"+vk;$("rVerdict").textContent=V[vk];
   $("rSum").innerHTML=["błąd","brak","uwaga","ok"].filter(k=>cnt[k]).map(k=>`<span class="chip c-${k}">${STL[k]}: ${cnt[k]}</span>`).join("");
   $("rNote").textContent=res.bielik_parts===res.bielik_total?"Wynik: reguły automatyczne + pełna analiza Bielika.":res.bielik_parts?`Bielik przeanalizował ${res.bielik_parts} z ${res.bielik_total} części; reszta to reguły automatyczne.`:"Bielik był niedostępny przez dobę – wynik pochodzi z reguł automatycznych. Limit nie przepada: możesz wysłać etykietę ponownie.";
   const s=await getImg(id);
@@ -239,7 +258,10 @@ async function openJob(id){
   else{$("fig").hidden=true;$("vImg").hidden=true}
   $("txt").innerHTML=drawText(j.label_text||"",F);$("txt").hidden=!!(s&&s.words);
   const L=Object.fromEntries((res.laws||[]).map(l=>[l.id,l]));
-  $("find").innerHTML=F.map(f=>{const l=L[f.law]||{};return `<li><div class="num s-${f.st}">${f.n}</div><div><span class="chip c-${f.st}">${STL[f.st]}</span> ${f.frag?`<span class="q">${esc(f.frag)}</span>`:'<span class="muted">brak na etykiecie</span>'}<div style="margin-top:6px">${esc(f.msg)}</div><div class="law">§ <a href="${esc(l.url||"#")}" target="_blank" rel="noopener">${esc(l.act||f.law)}, ${esc(l.art||"")}</a> – ${esc(l.req||"")}</div><div class="muted">Źródło uwagi: ${f.src==="Bielik"?"Bielik":"kontrola automatyczna"}</div></div></li>`}).join("");
+  $("find").innerHTML=F.map(f=>{const l=L[f.law]||{};return `<li><div class="num s-${f.st}">${f.n}</div><div><span class="chip c-${f.st}">${STL[f.st]}</span> ${f.frag?`<span class="q">${esc(f.frag)}</span>`:'<span class="muted">brak na etykiecie</span>'}<div style="margin-top:6px">${esc(f.msg)}</div><div class="law">§ <a href="${esc(l.url||"#")}" target="_blank" rel="noopener">${esc(l.act||f.law)}, ${esc(l.art||"")}</a> – ${esc(l.req||"")}</div>${f.st!=="ok"&&l.risk?.length?`<div class="risk">⚖️ Przy kontroli: ${l.risk.map(esc).join(" ")}</div>`:""}<div class="muted">Źródło uwagi: ${f.src==="Bielik"?"Bielik":"kontrola automatyczna"}</div></div></li>`}).join("");
+  const need=[...new Set(F.filter(f=>f.st!=="ok").map(f=>f.law))].map(id=>L[id]).filter(l=>l&&l.proof);
+  $("proofCard").hidden=!need.length;
+  $("proof").innerHTML=need.map(l=>`<li><b>${esc(l.act)}, ${esc(l.art)}</b><br>${esc(l.proof)}</li>`).join("");
   $("laws").innerHTML=(res.laws||[]).map(l=>`<li><b>${esc(l.act)}, ${esc(l.art)}</b> – ${esc(l.req)} <a href="${esc(l.url)}" target="_blank" rel="noopener" style="color:var(--blue)">tekst ↗</a></li>`).join("");
   $("result").scrollIntoView({behavior:"smooth"});
 }
