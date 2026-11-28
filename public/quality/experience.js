@@ -7,19 +7,49 @@ let planResolved=false;
 const esc=(v="")=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const rank=p=>PLAN_RANK[String(p||"free").toLowerCase()]??0;
 
+// Grupy modułów: Dokumenty i Prawo mają własne podmenu na górze strony.
+const GROUPS={
+  docs:[["Biblioteka wzorów","/quality/library/"],["Materiały VIP","/quality/vip/"],["Dokumenty dla Twojej firmy","/quality/documents/"]],
+  law:[["Przepisy","/quality/przepisy/"],["Weryfikacja etykiety","/quality/etykieta/"]]
+};
+const groupOf=p=>/\/quality\/(library|vip|documents)\b/.test(p)?"docs":/\/quality\/(przepisy|etykieta)\b/.test(p)?"law":"";
+function injectNavStyles(){
+  if(document.getElementById("qa-nav-style"))return;
+  if(!document.querySelector('link[href*="/quality/theme.css"]')){const l=document.createElement("link");l.rel="stylesheet";l.href="/quality/shell.css?v=20261129-2";document.head.appendChild(l)}
+  const st=document.createElement("style");st.id="qa-nav-style";
+  st.textContent=`.qa-subnav{display:flex;gap:6px;overflow-x:auto;margin:0 0 16px;padding:4px;border:1px solid rgba(143,107,255,.32);border-radius:14px;background:rgba(10,8,22,.55);scrollbar-width:none}.qa-subnav a{flex:1 0 auto;text-align:center;padding:9px 12px;border-radius:10px;color:#bdb4d4;text-decoration:none;font:700 13.5px system-ui,sans-serif;white-space:nowrap}.qa-subnav a[aria-current=page]{color:#fff;background:linear-gradient(100deg,rgba(255,79,216,.22),rgba(88,217,255,.16))}.qa-subnav-k{font:800 11px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9b8fc0;margin:0 0 6px}
+.qa-more-backdrop{position:fixed;inset:0;z-index:120;background:rgba(5,4,14,.6);display:flex;align-items:flex-end;justify-content:center}.qa-more-backdrop[hidden]{display:none}.qa-more{width:min(560px,100%);margin:0 10px calc(10px + env(safe-area-inset-bottom));background:#0d0b1f;border:1px solid rgba(143,107,255,.45);border-radius:22px;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.6)}.qa-more-head{display:flex;align-items:center;gap:10px;padding:6px 8px 10px}.qa-more-head>b{font-size:17px;color:#fff}.qa-more-plan{margin-left:auto;font-size:12.5px;color:#bdb4d4}.qa-more-plan b{color:#fff}.qa-more-x{background:none;border:0;color:#bdb4d4;font-size:24px;line-height:1;cursor:pointer;padding:4px 8px}.qa-more a{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;color:#fff;text-decoration:none}.qa-more a:hover,.qa-more a:focus-visible{background:#ffffff0d}.qa-more a>span{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(143,107,255,.18);font-size:17px}.qa-more a b{display:block;font-size:15px}.qa-more a small{display:block;color:#a99fc8;font-size:12.5px}`;
+  document.head.appendChild(st);
+}
+function injectSubnav(){
+  const g=groupOf(location.pathname);if(!g||document.querySelector(".qa-subnav"))return;
+  const host=document.querySelector("main")||document.body;
+  const box=document.createElement("div");
+  box.innerHTML=`<div class="qa-subnav-k">${g==="docs"?"Dokumenty":"Prawo"}</div><nav class="qa-subnav" aria-label="${g==="docs"?"Dokumenty":"Prawo"}">${GROUPS[g].map(([t,h])=>`<a href="${h}"${location.pathname.startsWith(h)?' aria-current="page"':''}>${t}</a>`).join("")}</nav>`;
+  host.prepend(box);
+}
 function injectShell(){
   if(document.getElementById("qa-experience-shell"))return;
   const root=document.createElement("div");
   root.id="qa-experience-shell";
   root.innerHTML=`
-    <nav class="qa-dock" aria-label="Nawigacja Quality" style="grid-template-columns:repeat(6,1fr)">
-      <a href="/app" data-dock="hub"><span>⌂</span><small>Hub</small></a>
-      <a href="/quality/training/" data-dock="academy"><span>▣</span><small>Akademia</small></a>
-      <a href="/quality/game/" data-dock="game"><span>🐭</span><small>Audyt</small></a>
-      <a href="/quality/assistant/?specialist=other" data-dock="copilot"><span>✦</span><small>Copilot</small></a>
-      <a href="/quality/etykieta/" data-dock="label"><span>🏷️</span><small>Etykieta</small></a>
-      <a href="/quality/account/" data-dock="account"><span>◎</span><small id="qaDockPlan">FREE</small></a>
+    <nav class="qa-dock" aria-label="Nawigacja Quality" style="grid-template-columns:repeat(4,1fr)">
+      <a href="/app" data-dock="hub"><span>⌂</span><small>Start</small></a>
+      <a href="/quality/library/" data-dock="docs"><span>📄</span><small>Dokumenty</small></a>
+      <a href="/quality/przepisy/" data-dock="law"><span>§</span><small>Prawo</small></a>
+      <a href="#wiecej" data-dock="more" id="qaDockMore" aria-haspopup="dialog" aria-controls="qaMoreSheet"><span>☰</span><small>Więcej</small></a>
     </nav>
+    <div class="qa-more-backdrop" id="qaMoreBackdrop" hidden>
+      <div class="qa-more" id="qaMoreSheet" role="dialog" aria-modal="true" aria-labelledby="qaMoreTitle">
+        <div class="qa-more-head"><b id="qaMoreTitle">Więcej</b><span class="qa-more-plan">Pakiet: <b id="qaDockPlan">FREE</b></span><button type="button" class="qa-more-x" id="qaMoreClose" aria-label="Zamknij">×</button></div>
+        <a href="/quality/assistant/?specialist=other"><span>✦</span><div><b>Copilot</b><small>Czat ze specjalistami jakości</small></div></a>
+        <a href="/quality/training/"><span>▣</span><div><b>Akademia</b><small>Szkolenia, testy, certyfikaty</small></div></a>
+        <a href="/quality/emergency/"><span>⏱</span><div><b>Audyt za 7 dni</b><small>Emergency: plan, checklisty, CAPA</small></div></a>
+        <a href="/quality/game/"><span>🐭</span><div><b>Trening audytu</b><small>Gra Myszka Audytorka</small></div></a>
+        <a href="/quality/account/"><span>◎</span><div><b>Konto i pakiet</b><small>Płatności, grupy Telegram, dane</small></div></a>
+        <a href="/quality/support/"><span>?</span><div><b>Wsparcie</b><small>Zgłoszenia i pomoc</small></div></a>
+      </div>
+    </div>
     <button class="qa-feedback-fab" id="qaFeedbackFab" type="button" aria-label="Zgłoś problem lub pomysł">✦ Feedback</button>
     <div class="qa-modal-backdrop" id="qaFeedbackBackdrop" hidden>
       <div class="qa-modal" role="dialog" aria-modal="true" aria-labelledby="qaFeedbackTitle">
@@ -58,6 +88,14 @@ function injectShell(){
 `;
   document.body.appendChild(root);
 
+  injectNavStyles();injectSubnav();
+  const mb=document.getElementById("qaMoreBackdrop");
+  const mOpen=e=>{e&&e.preventDefault();mb.hidden=false;document.getElementById("qaMoreClose").focus()};
+  const mClose=()=>{mb.hidden=true;document.getElementById("qaDockMore").focus()};
+  document.getElementById("qaDockMore").onclick=mOpen;
+  document.getElementById("qaMoreClose").onclick=mClose;
+  mb.addEventListener("click",e=>{if(e.target===mb)mClose()});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!mb.hidden)mClose()});
   const backdrop=document.getElementById("qaFeedbackBackdrop");
   const open=()=>{backdrop.hidden=false;document.getElementById("qaFeedbackMessage").focus()};
   const close=()=>{backdrop.hidden=true};
@@ -175,7 +213,8 @@ function applyPlan(plan,data){
   const dockPlan=document.getElementById("qaDockPlan");if(dockPlan)dockPlan.textContent=currentPlan.toUpperCase();
   const path=location.pathname;
   document.querySelectorAll(".qa-dock a").forEach(a=>a.classList.remove("active"));
-  const target=path.includes("/training")?"academy":path.includes("/game")?"game":path.includes("/assistant")?"copilot":path.includes("/account")?"account":path.includes("/etykieta")?"label":"hub";
+  const g=groupOf(path);
+  const target=g||(/\/quality\/(training|game|assistant|account|emergency|support)/.test(path)?"more":"hub");
   document.querySelector('.qa-dock [data-dock="'+target+'"]')?.classList.add("active");
   window.dispatchEvent(new CustomEvent("qa:plan",{detail:{plan:currentPlan,rank:rank(currentPlan),dashboard}}));
 }

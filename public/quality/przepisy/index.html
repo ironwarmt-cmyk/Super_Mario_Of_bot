@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Przepisy dla firm spożywczych – QA Support</title>
+<script src="/quality/auth.js"></script>
+<style>
+:root{--night:#05071a;--deep:#0a0e2c;--ink:#f2f4ff;--muted:#c4cbec;--dim:#9aa3cf;--line:rgba(170,185,255,.16);--glass:rgba(13,17,46,.58);--cyan:#4ff0e0;--gold:#ffd27a;--sky:#8fb8ff;--r:18px;--display:Georgia,"Iowan Old Style","Times New Roman",serif;--body:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;background:#07111c;color:var(--ink);font:16px/1.5 var(--body);padding-bottom:120px}
+main{max-width:980px;margin:auto;padding:28px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:none;margin:0;padding:0}
+.glass{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:var(--r)}
+.glow{}.oblocks{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.oblock{padding:20px;min-width:0}.oblock h3{font:600 20px/1.2 var(--display);margin:0}
+.oblock>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}.oblock>summary::-webkit-details-marker{display:none}.oblock>summary::after{content:"+";font:600 22px/1 var(--body);color:var(--muted)}.oblock[open]>summary::after{content:"–"}.oblock[open]>summary{margin-bottom:12px}
+.olist{list-style:none;margin:0;padding:0;display:grid;gap:8px}.olist a{color:var(--cyan);font-weight:600;text-decoration:none}.olist li{color:var(--muted);font-size:14px}
+@media (max-width:760px){.oblocks{grid-template-columns:1fr}}
+.lock{background:linear-gradient(135deg,#3b2d12aa,#0d1b2a 70%);border:1px solid #a7863d88;border-radius:18px;padding:20px;margin-top:10px}.lock h2{margin:0 0 8px;font-size:20px}.lock p{color:var(--muted)}.lock a{display:inline-block;margin:8px 8px 0 0;padding:12px 18px;border-radius:999px;background:var(--cyan);color:#05071a;font-weight:800;text-decoration:none}.lock a.s{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#biblioteka .lb-wrap{padding-top:0!important}
+#biblioteka .lb-bg{background:radial-gradient(ellipse 900px 420px at 30% 0%,rgba(79,240,224,.10),transparent 70%)}
+#biblioteka .lb-wrap{max-width:980px;padding-top:40px;padding-bottom:72px}
+#biblioteka .lb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+#biblioteka .lb-eye{font:500 13px/1.4 var(--mono);letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;margin:0}
+#biblioteka .lb-music{display:flex;align-items:center;gap:8px;padding:5px 8px 5px 5px;border-radius:999px;border:1px solid rgba(170,185,255,.22);background:rgba(255,255,255,.04)}
+#biblioteka .lb-music button{width:32px;height:32px;border-radius:999px;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);background:transparent}
+#biblioteka .lb-mplay{background:var(--cyan)!important;color:#05071a!important}
+#biblioteka .lb-mplay .i-pause,#biblioteka .lb-music.on .lb-mplay .i-play{display:none}
+#biblioteka .lb-music.on .lb-mplay .i-pause{display:block}
+#biblioteka .lb-mt{font:600 13px var(--body);color:var(--muted);white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+#biblioteka .lb-eq{display:flex;gap:2px;align-items:flex-end;height:14px;width:12px}
+#biblioteka .lb-eq i{flex:1;background:var(--cyan);height:25%;border-radius:1px;opacity:.5}
+#biblioteka .lb-music.on .lb-eq i{opacity:1;animation:lbeq 1s ease-in-out infinite}
+#biblioteka .lb-music.on .lb-eq i:nth-child(2){animation-delay:-.4s}#biblioteka .lb-music.on .lb-eq i:nth-child(3){animation-delay:-.7s}
+@keyframes lbeq{0%,100%{height:25%}50%{height:100%}}
+@media (prefers-reduced-motion:reduce){#biblioteka .lb-music.on .lb-eq i{animation:none;height:70%}}
+#biblioteka .lb-h1{margin:0;font:600 clamp(40px,6vw,64px)/1.02 var(--display);letter-spacing:-.01em}
+#biblioteka .lb-h1 em{color:var(--cyan);font-style:italic}
+#biblioteka .lb-lead{margin:16px 0 26px;font-size:18px;color:var(--muted);max-width:620px}
+#biblioteka .lb-sr{position:absolute;left:-9999px}
+#biblioteka .lb-form{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 20px;border-radius:999px;background:#f2f4ff;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#biblioteka .lb-form svg{flex:none}
+#biblioteka .lb-form input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:500 17px var(--body);color:#0a0e2c;padding:12px 4px}
+#biblioteka .lb-form input::placeholder{color:#6b739e}
+#biblioteka .lb-form button{height:48px;flex:none;padding:0 24px;border-radius:999px;border:0;background:#0a0e2c;color:#f2f4ff;font:700 16px var(--body);cursor:pointer}
+#biblioteka .lb-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 0}
+#biblioteka .lb-chips span{color:var(--dim);font-size:14px}
+#biblioteka .lb-chip{padding:7px 13px;border-radius:999px;border:1px solid rgba(170,185,255,.22);background:rgba(255,255,255,.04);color:var(--ink);font:600 13.5px var(--body);cursor:pointer;min-height:38px}
+#biblioteka .lb-chip:hover{border-color:rgba(79,240,224,.5)}
+#biblioteka .lb-chip[aria-pressed=true]{background:var(--cyan);color:#05071a;border-color:var(--cyan)}
+#biblioteka button:focus-visible,#biblioteka input:focus-visible,#biblioteka a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#biblioteka .lb-sec{margin-top:44px}
+#biblioteka .lb-sec h2{margin:0 0 12px;font:500 12px/1.4 var(--mono);letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+#biblioteka .lb-sec .lb-chips{margin:0}
+#biblioteka .lb-res{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:18px;margin-top:36px}
+#biblioteka .lb-res[hidden]{display:none}
+#biblioteka .lb-res>.lb-card:first-child{align-self:start;position:sticky;top:144px}
+#biblioteka .lb-card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:22px 22px 20px;backdrop-filter:blur(12px);animation:lbin .35s ease both}
+#biblioteka .lb-card h3{margin:0 0 4px;font:600 28px/1.1 var(--display);color:var(--ink)}
+#biblioteka .lb-q{margin:0 0 16px;color:var(--dim);font-size:14px}
+#biblioteka dl{margin:0}#biblioteka dt{font:500 11.5px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-top:14px}#biblioteka dd{margin:3px 0 0;color:var(--muted);font-size:14.5px}
+#biblioteka .lb-always{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--dim)}
+#biblioteka .lb-list{list-style:none;margin:0;padding:0}
+#biblioteka .lb-list li{padding:13px 0;border-bottom:1px solid var(--line)}
+#biblioteka .lb-list li:first-child{padding-top:2px}#biblioteka .lb-list li:last-child{border-bottom:0}
+#biblioteka .lb-list a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+#biblioteka .lb-list a:hover{color:var(--cyan)}
+#biblioteka .lb-meta{display:flex;gap:10px;align-items:center;margin-top:4px;font:12px var(--mono);color:var(--dim);flex-wrap:wrap}
+#biblioteka .lb-tag{font:600 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:999px;border:1px solid}
+#biblioteka .lb-tag.u{color:var(--gold);border-color:rgba(255,210,122,.4)}#biblioteka .lb-tag.r{color:var(--cyan);border-color:rgba(79,240,224,.4)}#biblioteka .lb-tag.e{color:var(--sky);border-color:rgba(143,184,255,.4)}
+#biblioteka .lb-more{display:inline-block;margin-top:12px;color:var(--cyan);font:600 14px var(--body);background:none;border:0;padding:0;cursor:pointer}
+#biblioteka .lb-how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#biblioteka .lb-step{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(255,255,255,.02)}
+#biblioteka .lb-step b{display:block;font:600 22px/1 var(--display);color:var(--cyan);margin-bottom:6px}
+#biblioteka .lb-step p{margin:0;color:var(--muted);font-size:14px}
+#biblioteka .lb-note{margin-top:26px;color:var(--dim);font-size:13px}
+#biblioteka .lb-sub{margin:-4px 0 14px;color:var(--dim);font-size:14px;max-width:720px}
+#biblioteka .lb-agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#biblioteka .lb-acard{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(255,255,255,.025);transition:border-color .3s,background .3s}
+#biblioteka .lb-acard.hit{border-color:rgba(79,240,224,.6);background:rgba(79,240,224,.06)}
+#biblioteka .lb-ahead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#biblioteka .lb-acard h3{margin:0;font:600 21px/1.15 var(--display);color:var(--ink)}
+#biblioteka .lb-ver{flex:none;font:600 10.5px/1.3 var(--mono);letter-spacing:.06em;color:var(--gold);border:1px solid rgba(255,210,122,.4);border-radius:999px;padding:4px 8px;max-width:48%;text-align:right}
+#biblioteka .lb-acard p{margin:10px 0 0;color:var(--muted);font-size:14px}
+#biblioteka .lb-acard .lb-awho b{color:var(--ink);font-weight:600}
+#biblioteka .lb-acard a{display:inline-block;margin-top:12px;color:var(--cyan);font-weight:600;font-size:14px;text-decoration:none}
+#biblioteka .lb-res .lb-wide{grid-column:1/-1}
+#biblioteka .lb-alist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+#biblioteka .lb-alist li{padding:8px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:14px}
+#biblioteka .lb-alist b{color:var(--ink)}
+#biblioteka .lb-gate{text-align:left}
+#biblioteka .lb-gate p{color:var(--muted);margin:8px 0 16px;max-width:560px}
+#biblioteka .lb-gbtn{display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:999px;font:700 15px var(--body);text-decoration:none;margin:0 8px 8px 0}
+#biblioteka .lb-gbtn.p{background:var(--cyan);color:#05071a}#biblioteka .lb-gbtn.s{border:1px solid rgba(170,185,255,.3);color:var(--ink)}
+@media (max-width:760px){#biblioteka .lb-agrid,#biblioteka .lb-alist{grid-template-columns:1fr}}
+@keyframes lbin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#biblioteka .lb-card{animation:none}}
+@media (max-width:760px){#biblioteka .lb-wrap{padding-top:28px}#biblioteka .lb-res,#biblioteka .lb-how{grid-template-columns:1fr}#biblioteka .lb-res>.lb-card:first-child{position:static}#biblioteka .lb-form{padding-left:14px}#biblioteka .lb-form button{padding:0 16px}#biblioteka .lb-card{padding:18px}}
+
+</style>
+<script defer src="/quality/experience.js?v=20261129-2"></script>
+<script src="/quality/pwa.js" defer></script>
+</head>
+<body>
+<main>
+<div id="lock" class="lock" hidden><h2>Przepisy są dostępne od pakietu BASIC</h2><p>Wyszukiwarka przepisów dla Twojej branży: kto nadzoruje, jaka rejestracja, akty prawa polskiego i UE z linkami do źródła, audyty BRCGS, IFS, FSSC i urzędy. W pakietach BASIC, PRO i VIP.</p><a href="/quality/checkout/?kind=plan&amp;ref=basic">Wybierz pakiet →</a><a class="s" href="/quality/account/">Moje konto</a></div>
+<p id="wait" style="color:var(--dim)">Sprawdzam pakiet…</p>
+<section id="biblioteka" hidden><div class="lb-bg"><div class="wrap lb-wrap">
+
+  <div class="lb-top"><p class="lb-eye">Prawo · przepisy dla firm spożywczych</p></div>
+  <h1 class="lb-h1">Zapytaj o <em>przepisy</em><br>dla swojej firmy</h1>
+  <p class="lb-lead">Napisz, czym się zajmujesz i czego szukasz. Dostaniesz krótki opis: kto nadzoruje, jaka rejestracja i które akty prawne Cię dotyczą, z linkiem do źródła.</p>
+  <form class="lb-form" id="lbForm" role="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b739e" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label for="lbQ" class="lb-sr">Twoje pytanie</label><input id="lbQ" type="search" autocomplete="off" placeholder="np. foodtruck – rejestracja"><button type="submit">Szukaj</button></form>
+  <div class="lb-chips" id="lbEx"><span>Na przykład:</span></div>
+  <div class="lb-res" id="lbRes" hidden aria-live="polite"></div>
+  <div class="lb-sec"><h2>Albo wybierz branżę</h2><div class="lb-chips" id="lbBr"></div></div>
+  <div class="lb-sec" id="lbWho"><h2>Kto za co odpowiada</h2><p class="lb-sub">Podział według art. 73 ustawy o bezpieczeństwie żywności i żywienia, ustawy o produktach pochodzenia zwierzęcego i ustawy o jakości handlowej. Jedna firma często podlega kilku organom naraz, np. sklep: sanepid za bezpieczeństwo, IJHARS za jakość i oznakowanie.</p><div class="lb-agrid"><article class="lb-acard"><div class="lb-ahead"><h3>Państwowa Inspekcja Sanitarna (sanepid)</h3></div><p>Bezpieczeństwo żywności niezwierzęcej i żywności złożonej (zawierającej składniki roślinne i zwierzęce), produkty zwierzęce w handlu detalicznym, gastronomia, materiały do kontaktu z żywnością, import żywności niezwierzęcej i HACCP w zakładach, które nadzoruje. Główny Inspektor Sanitarny przyjmuje powiadomienia o suplementach diety.</p><a href="https://www.gov.pl/web/gis" target="_blank" rel="noopener">gov.pl/web/gis ↗</a></article><article class="lb-acard"><div class="lb-ahead"><h3>Inspekcja Weterynaryjna</h3></div><p>Produkcja produktów pochodzenia zwierzęcego (ubojnie, mleczarnie, przetwórnie, chłodnie), rolniczy handel detaliczny z produktami zwierzęcymi i żywnością złożoną, sprzedaż bezpośrednia, działalność marginalna, lokalna i ograniczona, pasze oraz zdrowie zwierząt.</p><a href="https://www.wetgiw.gov.pl" target="_blank" rel="noopener">wetgiw.gov.pl ↗</a></article><article class="lb-acard"><div class="lb-ahead"><h3>Inspekcja Jakości Handlowej (IJHARS)</h3></div><p>Jakość handlowa i znakowanie artykułów rolno-spożywczych w produkcji i obrocie, od 1.07.2020 także w sklepach, na bazarach, w restauracjach i cateringu. Kontrola graniczna jakości handlowej, rolnictwo ekologiczne i produkty regionalne.</p><a href="https://www.gov.pl/web/ijhars" target="_blank" rel="noopener">gov.pl/web/ijhars ↗</a></article><article class="lb-acard"><div class="lb-ahead"><h3>Inspekcja Ochrony Roślin i Nasiennictwa (PIORiN)</h3></div><p>Zdrowie roślin, obrót i stosowanie środków ochrony roślin oraz nasiennictwo.</p><a href="https://www.gov.pl/web/piorin" target="_blank" rel="noopener">gov.pl/web/piorin ↗</a></article><article class="lb-acard"><div class="lb-ahead"><h3>Inspekcja Handlowa (UOKiK)</h3></div><p>Prawa konsumenta i reklamacje. Od 1.07.2020 nie kontroluje już jakości handlowej żywności, przejęła to IJHARS.</p><a href="https://uokik.gov.pl" target="_blank" rel="noopener">uokik.gov.pl ↗</a></article><article class="lb-acard"><div class="lb-ahead"><h3>Krajowa Administracja Skarbowa i KOWR</h3></div><p>KAS: odprawa celna przy imporcie i akcyza na alkohol. KOWR: rejestr przedsiębiorców wytwarzających wino.</p><a href="https://www.gov.pl/web/kas" target="_blank" rel="noopener">gov.pl/web/kas ↗</a></article><article class="lb-acard"><div class="lb-ahead"><h3>ARiMR</h3></div><p>Rejestr zwierząt gospodarskich i numer producenta.</p><a href="https://www.gov.pl/web/arimr" target="_blank" rel="noopener">gov.pl/web/arimr ↗</a></article></div></div>
+  <div class="lb-sec" id="lbAudits"><h2>Audyty i certyfikaty</h2><p class="lb-sub">Prawo nie wymaga tych certyfikatów. Najczęściej wymagają ich sieci handlowe i klienci, a o wyborze standardu decyduje odbiorca. Wersje sprawdzone 28.11.2026.</p><div class="lb-agrid"><article class="lb-acard" data-aid="brc"><div class="lb-ahead"><h3>BRCGS Food Safety</h3><span class="lb-ver">Issue 9</span></div><p class="lb-awho"><b>Dla kogo:</b> Producenci żywności, także pakujący i przetwarzający.</p><p>Wydanie 9 z 1.08.2022, audyty od 1.02.2023. Od 10.08.2026 obowiązuje nowe stanowisko: obuwie ochronne tam, gdzie chroni produkt (pkt 7.4.2). Wydanie 10 jest w przygotowaniu. Audyt może być ogłoszony albo nieogłoszony.</p><a href="https://www.brcgs.com/" target="_blank" rel="noopener">Strona właściciela standardu ↗</a></article><article class="lb-acard" data-aid="brcp"><div class="lb-ahead"><h3>BRCGS Packaging Materials</h3><span class="lb-ver">Issue 7</span></div><p class="lb-awho"><b>Dla kogo:</b> Producenci opakowań i materiałów do kontaktu z żywnością.</p><p>Wydanie 7 z 28.10.2024, audyty od 28.04.2025.</p><a href="https://www.brcgs.com/" target="_blank" rel="noopener">Strona właściciela standardu ↗</a></article><article class="lb-acard" data-aid="brcs"><div class="lb-ahead"><h3>BRCGS Storage & Distribution oraz Agents & Brokers</h3><span class="lb-ver">Issue 4 · Issue 3</span></div><p class="lb-awho"><b>Dla kogo:</b> Magazyny, chłodnie, transport, hurtownie i pośrednicy handlowi.</p><p>Oba standardy dostosowano do wymagań GFSI z 2024 r. Nowe stanowiska obowiązują od 10.08.2026.</p><a href="https://www.brcgs.com/" target="_blank" rel="noopener">Strona właściciela standardu ↗</a></article><article class="lb-acard" data-aid="ifs"><div class="lb-ahead"><h3>IFS Food</h3><span class="lb-ver">wersja 8</span></div><p class="lb-awho"><b>Dla kogo:</b> Producenci żywności i firmy pakujące żywność nieopakowaną.</p><p>Wersja 8 z kwietnia 2023, obowiązkowa od 1.01.2024. Co najmniej co trzeci audyt musi być nieogłoszony. Obowiązuje doktryna (wytyczne interpretacyjne) w wersji 5 z 2026 r.</p><a href="https://www.ifs-certification.com/" target="_blank" rel="noopener">Strona właściciela standardu ↗</a></article><article class="lb-acard" data-aid="ifsl"><div class="lb-ahead"><h3>IFS Logistics, Broker, Wholesale, PACsecure</h3><span class="lb-ver">Logistics 3 · Broker 3.2 · PACsecure 3</span></div><p class="lb-awho"><b>Dla kogo:</b> Logistyka i magazyny (Logistics), pośrednicy (Broker), hurt i cash & carry (Wholesale), producenci opakowań (PACsecure).</p><p>W 2026 r. IFS wydał nowe doktryny do Logistics 3, Broker 3.2 i PACsecure 3 bez zmiany samych standardów.</p><a href="https://www.ifs-certification.com/" target="_blank" rel="noopener">Strona właściciela standardu ↗</a></article><article class="lb-acard" data-aid="fssc"><div class="lb-ahead"><h3>FSSC 22000</h3><span class="lb-ver">wersja 7</span></div><p class="lb-awho"><b>Dla kogo:</b> Producenci żywności, pasz, opakowań, firmy transportowe i magazynowe.</p><p>Wersja 7 z maja 2026 zastąpiła wersję 6. Firmy z certyfikatem wersji 6 mają 12 miesięcy na przejście. System opiera się na ISO 22000 i programach wstępnych ISO/TS 22002.</p><a href="https://www.fssc.com/" target="_blank" rel="noopener">Strona właściciela standardu ↗</a></article><article class="lb-acard" data-aid="iso"><div class="lb-ahead"><h3>ISO 22000</h3><span class="lb-ver">2018 + zmiana 1:2024</span></div><p class="lb-awho"><b>Dla kogo:</b> Każda firma w łańcuchu żywnościowym.</p><p>Norma systemu zarządzania bezpieczeństwem żywności. Zmiana z 2024 r. dodała uwzględnianie zmian klimatu (pkt 4.1 i 4.2). Sama norma ISO 22000 nie jest uznana przez GFSI, uznany jest FSSC 22000.</p><a href="https://www.iso.org/iso-22000-food-safety-management.html" target="_blank" rel="noopener">Strona właściciela standardu ↗</a></article><article class="lb-acard" data-aid="gap"><div class="lb-ahead"><h3>GLOBALG.A.P. IFA</h3><span class="lb-ver">wersja 6 (Smart i GFS)</span></div><p class="lb-awho"><b>Dla kogo:</b> Gospodarstwa: owoce, warzywa, kwiaty, akwakultura, uprawy polowe.</p><p>Wersja 6 zastąpiła 5.2 od 1.01.2024 dla owoców i warzyw, kwiatów, chmielu i akwakultury. Edycja GFS jest uznana przez GFSI, edycja Smart ma uproszczone listy kontrolne.</p><a href="https://www.globalgap.org/" target="_blank" rel="noopener">Strona właściciela standardu ↗</a></article><article class="lb-acard" data-aid="sqf"><div class="lb-ahead"><h3>SQF</h3><span class="lb-ver">Edition 9</span></div><p class="lb-awho"><b>Dla kogo:</b> Producenci i dystrybutorzy, częściej przy eksporcie do USA i Kanady.</p><p>Edition 9 jest aktualnie audytowanym wydaniem.</p><a href="https://www.sqfi.com/" target="_blank" rel="noopener">Strona właściciela standardu ↗</a></article><article class="lb-acard" data-aid="haccp"><div class="lb-ahead"><h3>Codex Alimentarius – Ogólne zasady higieny żywności (HACCP)</h3><span class="lb-ver">CXC 1-1969, rew. 2020</span></div><p class="lb-awho"><b>Dla kogo:</b> Każda firma spożywcza, to podstawa wymagań HACCP z art. 5 rozporządzenia 852/2004.</p><p>Na tym dokumencie opierają się wszystkie powyższe standardy i polskie kontrole sanitarne.</p><a href="https://codex.fao.org" target="_blank" rel="noopener">Strona właściciela standardu ↗</a></article></div></div>
+  <div class="lb-sec" id="lbLinks"><h2>Urzędy i oficjalne źródła</h2><p class="lb-sub">Każdy link prowadzi do oryginalnej strony instytucji.</p><div class="oblocks"><details class="oblock glass glow"><summary><h3>Polska – urzędy i inspekcje</h3></summary><ul class="olist"><li><a class="olink" href="https://www.gov.pl/web/gis" target="_blank" rel="noopener noreferrer"><b>Główny Inspektorat Sanitarny</b><span>Nadzór nad bezpieczeństwem żywności i suplementów.</span><em>gov.pl ↗</em></a></li><li><a class="olink" href="https://www.gov.pl/web/gis/ostrzezenia" target="_blank" rel="noopener noreferrer"><b>GIS – ostrzeżenia publiczne</b><span>Aktualne komunikaty o wycofaniach i zagrożeniach.</span><em>gov.pl ↗</em></a></li><li><a class="olink" href="https://www.wetgiw.gov.pl" target="_blank" rel="noopener noreferrer"><b>Główny Inspektorat Weterynarii</b><span>Żywność pochodzenia zwierzęcego, zakłady i ubojnie.</span><em>wetgiw.gov.pl ↗</em></a></li><li><a class="olink" href="https://www.gov.pl/web/ijhars" target="_blank" rel="noopener noreferrer"><b>Inspekcja Jakości Handlowej (IJHARS)</b><span>Jakość handlowa i znakowanie artykułów rolno-spożywczych.</span><em>gov.pl ↗</em></a></li><li><a class="olink" href="https://www.gov.pl/web/piorin" target="_blank" rel="noopener noreferrer"><b>Inspekcja Ochrony Roślin i Nasiennictwa</b><span>Zdrowie roślin, środki ochrony roślin, nasiona.</span><em>gov.pl ↗</em></a></li><li><a class="olink" href="https://www.gov.pl/web/rolnictwo" target="_blank" rel="noopener noreferrer"><b>Ministerstwo Rolnictwa i Rozwoju Wsi</b><span>Polityka rolna i przepisy dla producentów żywności.</span><em>gov.pl ↗</em></a></li><li><a class="olink" href="https://www.gov.pl/web/zdrowie" target="_blank" rel="noopener noreferrer"><b>Ministerstwo Zdrowia</b><span>Przepisy zdrowotne, w tym dotyczące żywności.</span><em>gov.pl ↗</em></a></li><li><a class="olink" href="https://uokik.gov.pl" target="_blank" rel="noopener noreferrer"><b>UOKiK</b><span>Prawa konsumenta i reklamacje.</span><em>uokik.gov.pl ↗</em></a></li><li><a class="olink" href="https://isap.sejm.gov.pl" target="_blank" rel="noopener noreferrer"><b>ISAP – Internetowy System Aktów Prawnych</b><span>Polskie ustawy i rozporządzenia (Sejm RP).</span><em>isap.sejm.gov.pl ↗</em></a></li></ul></details><details class="oblock glass glow"><summary><h3>Unia Europejska</h3></summary><ul class="olist"><li><a class="olink" href="https://eur-lex.europa.eu/homepage.html?locale=pl" target="_blank" rel="noopener noreferrer"><b>EUR-Lex</b><span>Prawo UE, m.in. rozporządzenia 178/2002 i 1169/2011.</span><em>eur-lex.europa.eu ↗</em></a></li><li><a class="olink" href="https://www.efsa.europa.eu/pl" target="_blank" rel="noopener noreferrer"><b>EFSA</b><span>Europejski Urząd ds. Bezpieczeństwa Żywności.</span><em>efsa.europa.eu ↗</em></a></li><li><a class="olink" href="https://food.ec.europa.eu" target="_blank" rel="noopener noreferrer"><b>Komisja Europejska – bezpieczeństwo żywności</b><span>Polityka UE od pola do stołu.</span><em>food.ec.europa.eu ↗</em></a></li><li><a class="olink" href="https://food.ec.europa.eu/safety/rasff_en" target="_blank" rel="noopener noreferrer"><b>RASFF</b><span>Unijny system wczesnego ostrzegania o żywności i paszach.</span><em>food.ec.europa.eu ↗</em></a></li><li><a class="olink" href="https://webgate.ec.europa.eu/rasff-window/screen/consumers" target="_blank" rel="noopener noreferrer"><b>RASFF Consumers’ Portal</b><span>Ostrzeżenia RASFF dla konsumentów.</span><em>webgate.ec.europa.eu ↗</em></a></li></ul></details><details class="oblock glass glow"><summary><h3>Świat</h3></summary><ul class="olist"><li><a class="olink" href="https://codex.fao.org" target="_blank" rel="noopener noreferrer"><b>Codex Alimentarius (FAO/WHO)</b><span>Międzynarodowe normy i kodeksy praktyki.</span><em>codex.fao.org ↗</em></a></li><li><a class="olink" href="https://www.who.int/health-topics/food-safety" target="_blank" rel="noopener noreferrer"><b>WHO – bezpieczeństwo żywności</b><span>Światowa Organizacja Zdrowia.</span><em>who.int ↗</em></a></li><li><a class="olink" href="https://www.iso.org/iso-22000-food-safety-management.html" target="_blank" rel="noopener noreferrer"><b>ISO – bezpieczeństwo żywności</b><span>Normy ISO, w tym ISO 22000.</span><em>iso.org ↗</em></a></li></ul></details><details class="oblock glass glow"><summary><h3>Inne programy uznane przez GFSI</h3></summary><ul class="olist"><li><a class="olink" href="https://mygfsi.com/how-to-implement/recognition/certification-programme-owners/" target="_blank" rel="noopener noreferrer"><b>GFSI – Global Food Safety Initiative</b><span>Lista uznanych programów certyfikacji.</span><em>mygfsi.com ↗</em></a></li><li><a class="olink" href="https://www.primusgfs.com/" target="_blank" rel="noopener noreferrer"><b>PrimusGFS</b><span>Produkcja i przetwórstwo owoców i warzyw.</span><em>primusgfs.com ↗</em></a></li><li><a class="olink" href="https://www.canadagap.ca/" target="_blank" rel="noopener noreferrer"><b>CanadaGAP</b><span>Bezpieczeństwo owoców i warzyw.</span><em>canadagap.ca ↗</em></a></li><li><a class="olink" href="https://grms.org/" target="_blank" rel="noopener noreferrer"><b>Global Red Meat Standard</b><span>Ubój i przetwórstwo mięsa czerwonego.</span><em>grms.org ↗</em></a></li><li><a class="olink" href="https://www.globalseafood.org/" target="_blank" rel="noopener noreferrer"><b>Global Seafood Alliance</b><span>Przetwórstwo ryb i owoców morza.</span><em>globalseafood.org ↗</em></a></li><li><a class="olink" href="https://www.jfsm.or.jp/eng/" target="_blank" rel="noopener noreferrer"><b>JFS-C (JFSM)</b><span>Japan Food Safety Management Association.</span><em>jfsm.or.jp ↗</em></a></li><li><a class="olink" href="https://www.freshcare.com.au/" target="_blank" rel="noopener noreferrer"><b>Freshcare</b><span>Bezpieczeństwo i jakość produktów świeżych.</span><em>freshcare.com.au ↗</em></a></li><li><a class="olink" href="https://grmalliance.org/" target="_blank" rel="noopener noreferrer"><b>GRMA</b><span>Suplementy diety (NSF/ANSI 455-2).</span><em>grmalliance.org ↗</em></a></li></ul></details></div></div>
+  <div class="lb-sec"><h2>Jak to działa</h2><div class="lb-how">
+   <div class="lb-step"><b>1</b><p>Wpisz pytanie zwykłymi słowami, np. „piekarnia – co muszę mieć”.</p></div>
+   <div class="lb-step"><b>2</b><p>Biblioteka rozpoznaje branżę według PKD 2025 i wybiera przepisy z ponad 200 aktów prawa polskiego i UE.</p></div>
+   <div class="lb-step"><b>3</b><p>Czytasz skrót, a pełny tekst otwierasz w ISAP albo EUR-Lex.</p></div></div>
+   <p class="lb-note">Przepisy są dostępne od pakietu BASIC. To skrót, a nie porada prawna. Zawsze sprawdź aktualny tekst aktu w źródle.</p></div>
+
+</div></div></section>
+</main>
+<script>
+/* ---------- Biblioteka przepisów + muzyka tylko w tej zakładce ---------- */
+(function(){
+var R=null,G=null,loading=null;
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+var norm=function(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l");};
+var answer,CORE,T;
+var AUD=[{"id": "brc", "n": "BRCGS Food Safety", "v": "Issue 9", "b": ["mie", "mle", "jaj", "roś", "die", "nap", "ryb"]}, {"id": "brcp", "n": "BRCGS Packaging Materials", "v": "Issue 7", "b": ["opa"]}, {"id": "brcs", "n": "BRCGS Storage & Distribution oraz Agents & Brokers", "v": "Issue 4 · Issue 3", "b": ["hur", "det"]}, {"id": "ifs", "n": "IFS Food", "v": "wersja 8", "b": ["mie", "mle", "jaj", "roś", "die", "nap", "ryb"]}, {"id": "ifsl", "n": "IFS Logistics, Broker, Wholesale, PACsecure", "v": "Logistics 3 · Broker 3.2 · PACsecure 3", "b": ["hur", "det", "opa"]}, {"id": "fssc", "n": "FSSC 22000", "v": "wersja 7", "b": ["mie", "mle", "jaj", "roś", "die", "nap", "ryb", "pas", "opa", "hur"]}, {"id": "iso", "n": "ISO 22000", "v": "2018 + zmiana 1:2024", "b": ["mie", "mle", "jaj", "roś", "die", "nap", "ryb", "pas", "opa", "hur", "gas", "det", "usl", "rol"]}, {"id": "gap", "n": "GLOBALG.A.P. IFA", "v": "wersja 6 (Smart i GFS)", "b": ["rol", "ryb"]}, {"id": "sqf", "n": "SQF", "v": "Edition 9", "b": ["roś", "mie", "mle", "die", "nap", "hur", "opa"]}, {"id": "haccp", "n": "Codex Alimentarius – Ogólne zasady higieny żywności (HACCP)", "v": "CXC 1-1969, rew. 2020", "b": ["rol", "ryb", "mie", "mle", "jaj", "roś", "die", "nap", "pas", "opa", "hur", "det", "gas", "usl"]}];
+var AUDRX={brc:/\bbrc|brcgs/,brcp:/brcgs? ?pack|opakowan.*brc|brc.*opakowan/,brcs:/storage|brokers?|agents/,ifs:/\bifs\b|ifs food/,ifsl:/ifs ?(logist|broker|wholesale|pac)|pacsecure/,fssc:/fssc/,iso:/iso ?22000|\biso\b/,gap:/global ?g\.?a\.?p|globalgap/,sqf:/\bsqf/,haccp:/haccp|codex/};
+function loggedIn(){return !!window.__lbAllowed;}
+var lastAsk=null;
+function init(){ if(loading) return loading; loading=fetch("/quality/przepisy/dane.json").then(function(r){return r.json();}).then(function(d){ R=d.R; G=d.G; build(); }); return loading; }
+function build(){
+var SYN={rol:["rolni","gospodarst","upraw","pszczel","miod","zboz","sadown","hodowl","ferma drob","bydl","swin"],ryb:["ryb","akwakult","losos","sledz","krewet","owoce morza","wedzarn"],mie:["mies","uboj","rzezn","kielbas","wedlin","drob","kurczak","wolow","wieprz","rozbior","garmaz"],mle:["mlek","mlecz","sery","ser ","jogurt","lody","lodzi","masl","smietan","twarog"],jaj:["jaj","jajk","nioski"],"roś":["piekar","chleb","pieczyw","ciast","cukier","cukrow","slodycz","czekolad","kawa","kawy","herbat","przypraw","olej","makaron","maka","mlyn","owoc","warzyw","dzem","sok","mrozon","przetwor"],die:["suplement","diet","niemowl","dla dzieci","bezglut","zamiennik","wegan","roslinne","nowa zywnosc","gotowe dania","odzywk"],nap:["napoj","woda","wody","piw","wino","win ","wodk","alkohol","spirytus","browar","energetyk","destylarn"],pas:["pasz","karma","karmy","dla zwierzat","petfood"],opa:["opakow","folia","tworzyw","butelk","kontakt z zywn","materialy do kontaktu","szklo","papier","puszk"],hur:["hurt","magazyn","chlodn","transport","logisty","dystryb","import","eksport","kierowc","przewoz","pakowan"],det:["sklep","handel","detal","internet","online","allegro","targowisk","rhd","rolniczy handel","sprzedaz bezposred","bazar","market","mol"],gas:["restaurac","gastronom","bar ","kawiarn","pizzer","foodtruck","food truck","catering","stolowk","szkol","szpital","przedszkol","kuchni","hotel","bistro","kebab","cukiern"],usl:["laborator","weteryn","serwis","maszyn","akredyt","badania wody"]};
+var TOP={etykiet:["znakow"],alergen:["znakow","1169"],haccp:["higien","852/2004"],rejestrac:["rejestr","zatwierdz"],zglosz:["rejestr","powiadom"],zatwierdz:["zatwierdz","rejestr"],mikrobiolog:["2073"],pestycyd:["pozostalosc","396/2005"],dodatk:["dodatk","1333/2008"],skladnik:["znakow"],temperatur:["higien"],kontrol:["kontrol","2017/625"],kar:["kar","bezpieczenstwie zywnosci"],oswiadcz:["oswiadcz","1924/2006"],ekolog:["ekolog","2018/848"],woda:["wod"],gmo:["genetycznie","gmo"]};
+var STOP=new Set("jak dla czy jest mam moja moje moj firma firmy sie potrzebuje chce chcialbym musze musi muszy mieć miec trzeba jakie jaki jaka które ktore oraz albo lub przy przez pod nad ile gdzie kiedy co to".split(" "));
+function branchOf(n){var best=null,bs=0;for(var id in SYN){var s=0;for(var k of SYN[id])if((" "+n+" ").includes(k))s+=k.length;if(s>bs){bs=s;best=id;}}return best;}
+var stem=w=>w.length>5?w.slice(0,w.length-2):w.length>3?w.slice(0,w.length-1):w;
+var CORE={rol:[0,147,1,10,8,158,17,68,66,80,189],ryb:[1,149,25,26,151,152,156,157,61,58],mie:[1,149,58,59,60,79,155,187,140,199,77,190,116],mle:[1,149,21,138,71,58,59,205,142,156],jaj:[195,196,189,1,149,58,104,10,186],"roś":[0,147,57,163,160,167,156,102,106,107,108,109,197,113],die:[87,173,0,88,174,175,176,172,165,166,89,0,57],nap:[96,97,210,211,30,31,200,29,32,114,121],pas:[12,212,213,131,132,133,190,135,126],opa:[179,180,181,182,183,184,185,40,95],hur:[147,149,0,153,130,57,58,101,48],det:[0,57,163,66,67,68,72,73,48,55,24],gas:[0,57,147,148,163,100,98,99,156,51],usl:[156,94,138,104,105,3,8,150],all:[0,147,145,163,148,150,57,2]};
+var NICHE=[15,209,124];
+var T=R.map(r=>norm(r.t+" "+r.d+" "+r.r));
+function answer(text){var n=norm(text).replace(/[–—,.;:!?()]/g," ").replace(/\s+/g," ").trim();
+ var br=branchOf(n);var words=n.split(" ").filter(w=>w.length>=3&&!STOP.has(w));var terms=words.map(stem);
+ for(var w of words)for(var k in TOP)if(w.startsWith(k))terms=terms.concat(TOP[k]);
+ terms=[...new Set(terms)];
+ var cl=CORE[br||"all"],niche=/pochodzen|geograf|tradycyj|regional/.test(n);
+ var sc=R.map((r,i)=>{if(br&&!(r.x||r.b.includes(br)))return null;var s=0;for(var t of terms)if(T[i].includes(t))s+=t.length>4?2:1;if(r.x)s*=.6;var p=cl.indexOf(i);if(p>=0)s+=4-p*.25;else if(s&&br&&!r.x)s+=1;if(!niche&&NICHE.includes(i))s=0;return {r,s,i};}).filter(Boolean);
+ var hit=sc.filter(o=>o.s>=1.5).sort((a,b)=>b.s-a.s||a.i-b.i);
+ return {br:br?G.find(g=>g.id===br):null,acts:hit.slice(0,7).map(o=>o.r),text};}
+
+window.__lbAnswer=answer; window.__lbCore=CORE;
+["Jaja – znakowanie","Piekarnia","Suplement diety","Foodtruck","Opakowania","Sklep internetowy"].forEach(function(t){var b=document.createElement("button");b.type="button";b.className="lb-chip";b.textContent=t;b.onclick=function(){$("lbQ").value=t;ask(t);};$("lbEx").appendChild(b);});
+G.forEach(function(g){var b=document.createElement("button");b.type="button";b.className="lb-chip";b.dataset.id=g.id;b.textContent=g.s;b.setAttribute("aria-pressed","false");b.onclick=function(){init().then(function(){pick(g.id);});};$("lbBr").appendChild(b);});
+}
+function audCard(a){var n=norm(a.text||""),ids=[];for(var k in AUDRX)if(AUDRX[k].test(n))ids.push(k);var askAud=/audyt|certyfik|gfsi|standard/.test(n);
+ document.querySelectorAll("#lbAudits .lb-acard").forEach(function(c){c.classList.toggle("hit",ids.indexOf(c.dataset.aid)>=0);});
+ var br=a.br&&a.br.id,list=AUD.filter(function(x){return ids.length?ids.indexOf(x.id)>=0:(br&&x.b.indexOf(br)>=0&&(askAud||x.id!=="haccp"));});
+ if(!list.length) return "";
+ return '<div class="lb-card lb-wide"><h3>Audyty i certyfikaty'+(ids.length?'':' dla tej branży')+'</h3><p class="lb-q">Nie wymaga ich prawo, tylko klienci i sieci handlowe. Szczegóły i linki są niżej w sekcji „Audyty i certyfikaty”.</p><ul class="lb-alist">'+list.map(function(x){return '<li><b>'+esc(x.n)+'</b> · '+esc(x.v)+'</li>';}).join("")+'</ul><button class="lb-more" type="button" data-scroll="lbAudits">Przejdź do audytów ↓</button></div>';}
+function gate(){var res=$("lbRes");res.innerHTML='<div class="lb-card lb-wide lb-gate"><h3>Biblioteka jest dla członków</h3><p>Każdy może ją obejrzeć, ale wyszukiwanie i odpowiedzi są dostępne po zalogowaniu. Konto jest bezpłatne.</p><a class="lb-gbtn p" href="#portal" data-go="portal" data-auth="signin" id="lbLogin">Zaloguj się →</a><a class="lb-gbtn s" href="#portal" data-go="portal" data-auth="signup" id="lbSignup">Załóż darmowe konto</a></div>';res.hidden=false;window.__lbPending=true;}
+function render(a,all){var g=a.br,res=$("lbRes"),acts=all?a.full:a.acts;
+ var L='<div class="lb-card"><h3>'+esc(g?g.n:"Wszystkie branże")+'</h3>'+(a.text?'<p class="lb-q">Pytanie: „'+esc(a.text)+'”</p>':'<p class="lb-q">Wybrana branża</p>')+
+ (g?'<dl><dt>Kto nadzoruje</dt><dd>'+esc(g.nad)+'</dd><dt>Rejestracja albo zatwierdzenie</dt><dd>'+esc(g.reg)+'</dd><dt>Kody PKD 2025</dt><dd>'+esc(g.pkd)+'</dd></dl>':'<dl><dt>Nie rozpoznano branży</dt><dd>Pokazuję przepisy wspólne dla każdej firmy spożywczej. Dopisz, czym się zajmujesz, np. „piekarnia” albo „sklep internetowy”, albo wybierz branżę poniżej.</dd></dl>')+
+ '<p class="lb-always">Każda firma spożywcza musi się zarejestrować przed rozpoczęciem działalności, stosować zasady higieny i HACCP (852/2004) oraz zapewnić identyfikowalność (178/2002).</p></div>';
+ var P='<div class="lb-card"><ol class="lb-list">'+acts.map(function(r){return '<li><a href="'+esc(r.u)+'" target="_blank" rel="noopener">'+esc(r.t)+'</a><div class="lb-meta"><span class="lb-tag '+(r.k==="Ustawa"?"u":r.k==="Prawo UE"?"e":"r")+'">'+esc(r.k==="Rozporządzenie krajowe"?"Rozporządzenie":r.k)+'</span><span>'+esc(r.r)+'</span>'+(r.x?'<span>· wszystkie branże</span>':'')+'</div></li>';}).join("")+'</ol>'+(!all&&a.full.length>acts.length?'<button class="lb-more" id="lbMore" type="button">Pokaż wszystkie ('+a.full.length+')</button>':'')+'</div>';
+ res.innerHTML=L+P+audCard(a);res.hidden=false;var m=$("lbMore");if(m)m.onclick=function(){render(a,true);};}
+function full(br){return R.filter(function(r){return br?(r.b.indexOf(br)>=0||r.x):r.x;}).sort(function(x,y){return x.x-y.x;});}
+function setBr(id){document.querySelectorAll("#lbBr .lb-chip").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.id===id?"true":"false");});}
+function ask(text){if(!text.trim())return;lastAsk={t:"q",v:text};if(!loggedIn()){gate();$("lbRes").scrollIntoView({behavior:"smooth",block:"nearest"});return;}init().then(function(){var a=window.__lbAnswer(text);a.full=full(a.br&&a.br.id);setBr(a.br?a.br.id:null);render(a);$("lbRes").scrollIntoView({behavior:"smooth",block:"nearest"});});}
+function pick(id){lastAsk={t:"b",v:id};if(!loggedIn()){setBr(id);gate();$("lbRes").scrollIntoView({behavior:"smooth",block:"nearest"});return;}var g=G.filter(function(x){return x.id===id;})[0];var core=window.__lbCore[id].map(function(i){return R[i];}).filter(function(r){return r.x||r.b.indexOf(id)>=0;});var seen=new Set(core),f=core.concat(full(id).filter(function(r){return !seen.has(r);}));setBr(id);render({br:g,text:"",acts:core.slice(0,8),full:f});$("lbRes").scrollIntoView({behavior:"smooth",block:"nearest"});}
+$("lbForm").addEventListener("submit",function(e){e.preventDefault();ask($("lbQ").value);});
+
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-scroll]");if(!b)return;var t=document.getElementById(b.dataset.scroll);if(t){e.preventDefault();t.scrollIntoView({behavior:"smooth",block:"start"});}});
+window.__lbStart=function(){window.__lbAllowed=true;init();};
+})();
+</script>
+<script>
+(async()=>{
+  try{
+    if(!(await window.QualityAuth.isAuthenticated())){location.href="/quality/login/?next="+encodeURIComponent(location.pathname);return}
+    const headers=await window.QualityAuth.headers({"content-type":"application/json"});
+    const r=await fetch("/api/quality-assistant",{method:"POST",headers,body:JSON.stringify({action:"status",specialist:"legal"})});
+    const d=await r.json().catch(()=>({}));const s=d.status||{};const m=s.membership||{};const plan=m.quality_plans||{};
+    const ok=s.unlimited||(m.status==="active"&&(!m.period_end||Date.parse(m.period_end)>Date.now())&&Number(plan.tier_rank)>=1);
+    document.getElementById("wait").hidden=true;
+    if(!ok){document.getElementById("lock").hidden=false;return}
+    document.getElementById("biblioteka").hidden=false;window.__lbStart();
+  }catch(e){document.getElementById("wait").textContent="Zaloguj się, aby korzystać z przepisów."}
+})();
+</script>
+</body>
+</html>

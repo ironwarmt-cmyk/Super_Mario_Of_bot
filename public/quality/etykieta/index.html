@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Weryfikacja etykiety pod kątem wymagań prawnych dla producenta (VIP) – QA Support</title>
+<title>Weryfikacja etykiety dla producenta – QA Support</title>
 <script src="/quality/auth.js"></script>
 <style>
 :root{--bg:#07111c;--panel:#0d1b2a;--panel2:#10263a;--line:#203b54;--text:#f5f7fa;--muted:#9eb0c1;--accent:#3bd6a2;--blue:#54a7ff;--pink:#ff4fd8;--danger:#ff6b6b;--orange:#ff9f43;--gold:#e8c66a}
@@ -56,12 +56,12 @@ ol.find li:last-child{border:0}
 .laws{list-style:none;margin:0;padding:0}.laws li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.laws li:last-child{border:0}.laws b{color:var(--gold)}
 @media print{body{background:#fff;color:#000}.noprint,#f,#mine,.lockbox{display:none!important}.card{border:1px solid #ccc;background:#fff}.law,.muted{color:#333}.txt{background:#f4f4f4}}
 </style>
-<script defer src="/quality/experience.js?v=20261129-1"></script>
+<script defer src="/quality/experience.js?v=20261129-2"></script>
 <script src="/quality/pwa.js" defer></script>
 </head>
 <body>
 <main>
-  <div class="eyebrow">💠 VIP · dla producenta i podmiotu odpowiedzialnego</div>
+  <div class="eyebrow">Prawo · weryfikacja etykiety dla producenta</div>
   <h1>Etykieta zgodna z wymaganiami prawa</h1>
   <p class="lead">Kontrola projektu etykiety przed drukiem i przed kontrolą IJHARS, sanepidu lub weterynarii. Dodaj zdjęcie lub skan, opisz proces technologiczny i sposób sprzedaży. Bielik sprawdzi każde zdanie, przecinek, liczbę i jednostkę według ustaw i rozporządzeń UE i PL. Dostaniesz strzałki z numerami, artykuły prawne, sankcje i listę dokumentów, które musisz mieć jako producent.</p>
   <span class="badge" id="quota">Sprawdzam pakiet…</span>
@@ -69,9 +69,9 @@ ol.find li:last-child{border:0}
   <div class="card lockbox noprint">🔒 <b>Zamknięte środowisko.</b> <span class="muted">Zdjęcie nie opuszcza Twojego urządzenia – tekst odczytujemy w przeglądarce. Do analizy trafia tylko tekst etykiety i opis procesu, a sprawdza je Bielik na naszym serwerze, bez zewnętrznych usług AI.</span></div>
 
   <div class="card lock" id="notVip" hidden>
-    <h2>Ta funkcja jest w pakiecie VIP</h2>
-    <p class="muted">W VIP etykietę sprawdza Bielik według bazy prawnej: rozporządzenia 1169/2011, 1333/2008, 1924/2006, 828/2014, 1829/2003, 2018/775, dyrektyw 2011/91/UE i 2002/46/WE oraz przepisów krajowych. W pozostałych pakietach możesz zadać pytanie o etykietę w Quality Copilocie.</p>
-    <div class="row"><a class="btn" href="/quality/assistant/?specialist=labelling">Quality Copilot →</a><a class="btn" href="/quality/checkout/?kind=plan&amp;ref=vip">Przejdź na VIP →</a></div>
+    <h2>Weryfikacja etykiety jest dostępna od pakietu BASIC</h2>
+    <p class="muted">Limity w miesiącu: BASIC 3, PRO 10, VIP 30 analiz. Etykietę sprawdza Bielik według bazy prawnej: rozporządzenia 1169/2011, 1333/2008, 1924/2006, 828/2014, 1829/2003, 2018/775, dyrektyw 2011/91/UE i 2002/46/WE oraz przepisów krajowych. </p>
+    <div class="row"><a class="btn" href="/quality/checkout/?kind=plan&amp;ref=basic">Wybierz pakiet →</a><a class="btn" href="/quality/account/">Moje konto →</a></div>
   </div>
 
   <form id="f" hidden>
@@ -172,7 +172,7 @@ $("f").addEventListener("submit",async e=>{
     const ctx={rola:$("c_rola").value,kanal:$("c_kanal").value,opak:$("c_opak").value,pow:$("c_pow").value,rynek:$("c_rynek").value};
     try{localStorage.setItem("qa_label_ctx",JSON.stringify(ctx))}catch{}
     const {r,d}=await api({action:"label_check",product:$("product").value,process:$("process").value,label_text:$("label_text").value,ctx});
-    if(!r.ok||!d.ok){const up=d.code==="plan"||d.code==="limit";$("out").innerHTML=`<div class="msg err">${esc(d.error||("Błąd "+r.status))}${up?' <a href="/quality/checkout/?kind=plan&amp;ref=vip">Pakiet VIP</a>':''}</div>`;return}
+    if(!r.ok||!d.ok){const up=d.code==="plan"||d.code==="limit";$("out").innerHTML=`<div class="msg err">${esc(d.error||("Błąd "+r.status))}${up?' <a href="/quality/checkout/?kind=plan&amp;ref=pro">Większy pakiet</a>':''}</div>`;return}
     if(shot) await putImg(d.job.id,{...shot,text:$("label_text").value});
     $("out").innerHTML=`<div class="msg">⏳ <b>${esc(d.notice)}</b>${d.preview?`<br><span class="muted">Wstępna kontrola znalazła ${d.preview} rzeczy do sprawdzenia – pełny wynik po analizie Bielika.</span>`:""}</div>`;
     refreshJobs();quota();
@@ -269,14 +269,14 @@ $("vImg").onclick=()=>{$("fig").hidden=false;$("txt").hidden=true};
 $("vTxt").onclick=()=>{$("fig").hidden=true;$("txt").hidden=false};
 $("vPrint").onclick=()=>{$("txt").hidden=false;setTimeout(()=>window.print(),50)};
 
-async function quota(){const {d}=await api({action:"label_quota"}).catch(()=>({d:{}}));if(d.ok)$("quota").textContent=d.unlimited?"Analizy etykiet: bez limitu":`VIP: ${Math.max(0,d.limit-d.used)} z ${d.limit} analiz w tym miesiącu`}
+async function quota(){const {d}=await api({action:"label_quota"}).catch(()=>({d:{}}));if(d.ok)$("quota").textContent=d.unlimited?"Analizy etykiet: bez limitu":`${d.plan}: zostało ${Math.max(0,d.limit-d.used)} z ${d.limit} analiz w tym miesiącu`}
 (async()=>{
   try{
     if(!(await window.QualityAuth.isAuthenticated())){location.href="/quality/login/?next="+encodeURIComponent(location.pathname+location.search);return}
     const {d}=await api({action:"status",specialist:"labelling"});
     const s=d.status||{};const m=s.membership||{};const plan=m.quality_plans||{};
-    const vip=s.unlimited||(m.status==="active"&&Number(plan.tier_rank)===3);
-    if(!vip){$("quota").textContent=`Twój pakiet: ${plan.name_pl||"brak"}`;$("notVip").hidden=false;return}
+    const ok=s.unlimited||(m.status==="active"&&(!m.period_end||Date.parse(m.period_end)>Date.now())&&Number(plan.tier_rank)>=1);
+    if(!ok){$("quota").textContent=`Twój pakiet: ${plan.name_pl||"FREE"}`;$("notVip").hidden=false;return}
     $("f").hidden=false;$("mine").hidden=false;quota();refreshJobs();
     const jid=new URLSearchParams(location.search).get("job");if(jid)openJob(jid);
   }catch{$("quota").textContent="Zaloguj się, aby korzystać z weryfikacji etykiety"}

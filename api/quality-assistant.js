@@ -468,7 +468,7 @@ export default async function handler(req, res) {
       return json(res, out.status || 200, out.body);
     }
     if (action === "label_quota") {
-      return json(res, 200, { ok: true, ...(await labelQuota(user.id)), unlimited: UNLIMITED.has(Number(user.id)) });
+      return json(res, 200, { ok: true, ...(await labelQuota(user.id)), unlimited: UNLIMITED.has(Number(user.id)), limits: { BASIC: 3, PRO: 10, VIP: 30 } });
     }
     if (action === "jobs") {
       const kind = ["document", "answer", "label"].includes(req.body?.kind) ? req.body.kind : undefined;
