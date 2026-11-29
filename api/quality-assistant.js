@@ -370,11 +370,11 @@ async function callQualityAI({ specialist, locale, history, message, mode = "" }
   };
 }
 
-async function sendToBielikLabelJob({ image, email, note }) {
+async function sendToBielikLabelJob({ image, email, note, ...extra }) {
   try {
     const r = await fetch(`${process.env.BIELIK_URL || "https://czat.jembezpiecznie.com"}/label-job`, {
       method: "POST", headers: { "content-type": "application/json", origin: "https://jembezpiecznie.com" },
-      body: JSON.stringify({ image, email, note }), signal: AbortSignal.timeout(20000),
+      body: JSON.stringify({ image, email, note, ...extra }), signal: AbortSignal.timeout(20000),
     });
     const b = await r.json().catch(() => ({}));
     if (r.ok && b?.ok) return { ok: true, id: b.id || null, message: b.message || "Etykieta jest w trakcie analizy Bielika. Wynik przyjdzie na Twój adres e-mail." };
@@ -485,7 +485,7 @@ export default async function handler(req, res) {
       // Analiza prawna Bielika (telefon, /label-job): zdjęcie + e-mail konta, wynik przychodzi mailem. Zdjęcia nie zapisujemy.
       if (out.body?.ok && typeof image === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(image) && image.length <= 6_000_000) {
         out.body.bielik_mail = identity.email
-          ? await sendToBielikLabelJob({ image, email: identity.email, note: `QA Support · ${String(input.product || "").slice(0, 120)} · proces: ${String(input.process || "").slice(0, 600)}` })
+          ? await sendToBielikLabelJob({ image, email: identity.email, note: `QA Support · ${String(input.product || "").slice(0, 120)} · proces: ${String(input.process || "").slice(0, 600)}`, label_text: String(input.label_text || "").slice(0, 8000), product: String(input.product || "").slice(0, 200), process: String(input.process || "").slice(0, 2500), ctx: input.ctx || {}, source: "qa-support" })
           : { ok: false, message: "Analiza Bielika na e-mail działa tylko przy logowaniu e-mailem (nie przez Telegram)." };
       }
       return json(res, out.status || 200, out.body);
