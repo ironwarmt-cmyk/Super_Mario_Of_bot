@@ -54,16 +54,25 @@ ol.find li:last-child{border:0}
 .verdict{margin:10px 0 6px;padding:14px 16px;border-radius:14px;font-weight:800}.v-stop{background:#ff6b6b1f;border:1px solid #ff6b6b66;color:#ffb3b3}.v-popraw{background:#ff9f431c;border:1px solid #ff9f4366;color:#ffd0a0}.v-ok{background:#3bd6a21c;border:1px solid #3bd6a266;color:#a8f0d6}
 .risk{margin-top:6px;font-size:12.5px;color:#ffb3b3}
 .laws{list-style:none;margin:0;padding:0}.laws li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.laws li:last-child{border:0}.laws b{color:var(--gold)}
+.rp h3{font-size:15px;margin:16px 0 8px}.rp-meta{font-size:13px;color:var(--muted)}
+.rp-row{display:grid;grid-template-columns:minmax(120px,38%) 1fr 92px;gap:10px;align-items:center;font-size:13.5px;margin:6px 0}.rp-row b{font-size:13px;text-align:right}
+.rp-bar{height:10px;border-radius:99px;background:var(--panel2);overflow:hidden}.rp-bar i{display:block;height:100%}
+.rp-cnt{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.rp-cnt span{border:1px solid;border-radius:999px;padding:4px 10px;font-size:13px}
+.rp-t{width:100%;border-collapse:collapse;font-size:13px}.rp-t th{background:var(--panel2);text-align:left;padding:7px;font-weight:800}.rp-t td{border-top:1px solid var(--line);padding:7px;vertical-align:top}.rp-t .muted{font-size:12px}
+@media(max-width:620px){.rp-t{font-size:12px}.rp-row{grid-template-columns:1fr 70px}.rp-row .rp-bar{grid-column:1/3;grid-row:2}}
+.rp-dec{margin:10px 0 0}
+.pdfbtn{margin-top:12px}
 @media print{body{background:#fff;color:#000}.noprint,#f,#mine,.lockbox{display:none!important}.card{border:1px solid #ccc;background:#fff}.law,.muted{color:#333}.txt{background:#f4f4f4}}
 </style>
 <script defer src="/quality/experience.js?v=20261129-2"></script>
+<script src="/quality/etykieta/raport.js?v=20261129-3"></script>
 <script src="/quality/pwa.js" defer></script>
 </head>
 <body>
 <main>
   <div class="eyebrow">Prawo · weryfikacja etykiety dla producenta</div>
   <h1>Etykieta zgodna z wymaganiami prawa</h1>
-  <p class="lead">Kontrola projektu etykiety przed drukiem i przed kontrolą IJHARS, sanepidu lub weterynarii. Dodaj zdjęcie lub skan, opisz proces technologiczny i sposób sprzedaży. Bielik sprawdzi każde zdanie, przecinek, liczbę i jednostkę według ustaw i rozporządzeń UE i PL. Dostaniesz strzałki z numerami, artykuły prawne, sankcje i listę dokumentów, które musisz mieć jako producent.</p>
+  <p class="lead">Kontrola projektu etykiety przed drukiem i przed kontrolą IJHARS, sanepidu lub weterynarii. Dodaj zdjęcie lub skan, opisz proces technologiczny i sposób sprzedaży. Bielik sprawdzi każde zdanie, przecinek, liczbę i jednostkę według ustaw i rozporządzeń UE i PL. Dostaniesz strzałki z numerami, artykuły prawne, sankcje, kartę kontrolną 15 kryteriów, plan działań korygujących (CAPA) i raport PDF „Przeanalizowane przez Jem Bezpiecznie”.</p>
   <span class="badge" id="quota">Sprawdzam pakiet…</span>
 
   <div class="card lockbox noprint">🔒 <b>Zamknięte środowisko.</b> <span class="muted">Zdjęcie nie opuszcza Twojego urządzenia – tekst odczytujemy w przeglądarce. Do analizy trafia tylko tekst etykiety i opis procesu, a sprawdza je Bielik na naszym serwerze, bez zewnętrznych usług AI.</span></div>
@@ -113,11 +122,13 @@ ol.find li:last-child{border:0}
       <div class="verdict" id="rVerdict"></div>
       <div class="sum" id="rSum"></div>
       <p class="muted" id="rNote"></p>
-      <div class="tabs noprint"><button class="btn small ghost" id="vImg" type="button">Etykieta ze strzałkami</button><button class="btn small ghost" id="vTxt" type="button">Tekst z numerami</button><button class="btn small ghost" id="vPrint" type="button">Drukuj / PDF</button></div>
+      <button class="btn pdfbtn noprint" id="vPdf" type="button" hidden>📄 Pobierz raport PDF – „Przeanalizowane przez Jem Bezpiecznie”</button>
+      <div class="tabs noprint"><button class="btn small ghost" id="vImg" type="button">Etykieta ze strzałkami</button><button class="btn small ghost" id="vTxt" type="button">Tekst z numerami</button><button class="btn small ghost" id="vPrint" type="button">Drukuj</button></div>
       <div class="fig" id="fig"></div>
       <div class="txt" id="txt" hidden></div>
     </div>
-    <div class="card"><h2>Uwagi i podstawa prawna</h2><ol class="find" id="find"></ol></div>
+    <div class="card" id="rReportCard" hidden><h2>Raport według procedury analizy etykiet</h2><div id="rReport"></div></div>
+    <div class="card"><h2>Uwagi i podstawa prawna <small>(numery jak na etykiecie i w raporcie)</small></h2><ol class="find" id="find"></ol></div>
     <div class="card" id="proofCard"><h2>Dokumenty, które musisz mieć na kontrolę</h2><ul class="laws" id="proof"></ul></div>
     <div class="card"><h2>Przepisy użyte w analizie</h2><ul class="laws" id="laws"></ul>
       <p class="muted">Analiza pomaga przygotować etykietę, ale nie zastępuje opinii prawnej ani decyzji organu kontroli. Elementów, których nie widać w tekście (wielkość czcionki, pogrubienie, pole widzenia), nie da się sprawdzić z samego odczytu – są oznaczone do sprawdzenia.</p></div>
@@ -251,10 +262,16 @@ async function openJob(id){
   const V={stop:"⛔ Nie wprowadzaj do obrotu, dopóki nie poprawisz etykiety – są uchybienia dotyczące bezpieczeństwa (np. alergeny lub termin „należy spożyć do”).",popraw:"⚠️ Popraw etykietę przed drukiem – są niezgodności z przepisami lub brakujące dane obowiązkowe.",ok:"✅ Nie znaleziono niezgodności w tekście. Sprawdź jeszcze punkty oznaczone „do sprawdzenia” na projekcie do druku."};
   const vk=res.verdict||(F.some(f=>f.st==="błąd"||f.st==="brak")?"popraw":"ok");
   $("rVerdict").className="verdict v-"+vk;$("rVerdict").textContent=V[vk];
+  const R=res.report;lastReport=R||null;lastSvg=null;
+  if(R&&window.JBReport){
+    const vc={stop:"stop",popraw:"popraw",weryfikacja:"popraw",ok:"ok"}[R.verdict.key]||"popraw";
+    $("rVerdict").className="verdict v-"+vc;$("rVerdict").innerHTML=`${R.verdict.key==="stop"?"⛔":R.verdict.key==="popraw"?"⚠️":"✅"} <b>${esc(R.verdict.label)}</b><br><span style="font-weight:500">${esc(R.verdict.text)}</span>`;
+    $("rReport").innerHTML=window.JBReport.html(R);$("rReportCard").hidden=false;$("vPdf").hidden=false;
+  }else{$("rReportCard").hidden=true;$("vPdf").hidden=true}
   $("rSum").innerHTML=["błąd","brak","uwaga","ok"].filter(k=>cnt[k]).map(k=>`<span class="chip c-${k}">${STL[k]}: ${cnt[k]}</span>`).join("");
   $("rNote").textContent=res.bielik_parts===res.bielik_total?"Wynik: reguły automatyczne + pełna analiza Bielika.":res.bielik_parts?`Bielik przeanalizował ${res.bielik_parts} z ${res.bielik_total} części; reszta to reguły automatyczne.`:"Bielik był niedostępny przez dobę – wynik pochodzi z reguł automatycznych. Limit nie przepada: możesz wysłać etykietę ponownie.";
   const s=await getImg(id);
-  if(s&&s.words){const {svg,placed}=drawFigure(s,F);$("fig").innerHTML=svg;$("fig").hidden=false;$("vImg").hidden=false;if(!placed)$("rNote").textContent+=" Nie udało się dopasować fragmentów do zdjęcia – zobacz widok tekstu."}
+  if(s&&s.words){const {svg,placed}=drawFigure(s,F);lastSvg=placed?svg:null;$("fig").innerHTML=svg;$("fig").hidden=false;$("vImg").hidden=false;if(!placed)$("rNote").textContent+=" Nie udało się dopasować fragmentów do zdjęcia – zobacz widok tekstu."}
   else{$("fig").hidden=true;$("vImg").hidden=true}
   $("txt").innerHTML=drawText(j.label_text||"",F);$("txt").hidden=!!(s&&s.words);
   const L=Object.fromEntries((res.laws||[]).map(l=>[l.id,l]));
@@ -268,6 +285,9 @@ async function openJob(id){
 $("vImg").onclick=()=>{$("fig").hidden=false;$("txt").hidden=true};
 $("vTxt").onclick=()=>{$("fig").hidden=true;$("txt").hidden=false};
 $("vPrint").onclick=()=>{$("txt").hidden=false;setTimeout(()=>window.print(),50)};
+let lastReport=null,lastSvg=null;
+$("vPdf").onclick=async()=>{if(!lastReport)return;const b=$("vPdf"),t=b.textContent;b.disabled=true;b.textContent="Przygotowuję PDF…";
+  try{await window.JBReport.pdf(lastReport,{svg:lastSvg})}catch(e){alert("Nie udało się przygotować PDF: "+(e.message||e))}finally{b.disabled=false;b.textContent=t}};
 
 async function quota(){const {d}=await api({action:"label_quota"}).catch(()=>({d:{}}));if(d.ok)$("quota").textContent=d.unlimited?"Analizy etykiet: bez limitu":`${d.plan}: zostało ${Math.max(0,d.limit-d.used)} z ${d.limit} analiz w tym miesiącu`}
 (async()=>{
