@@ -370,6 +370,18 @@ async function callQualityAI({ specialist, locale, history, message, mode = "" }
   };
 }
 
+async function sendToBielikLabelJob({ image, email, note }) {
+  try {
+    const r = await fetch(`${process.env.BIELIK_URL || "https://czat.jembezpiecznie.com"}/label-job`, {
+      method: "POST", headers: { "content-type": "application/json", origin: "https://jembezpiecznie.com" },
+      body: JSON.stringify({ image, email, note }), signal: AbortSignal.timeout(20000),
+    });
+    const b = await r.json().catch(() => ({}));
+    if (r.ok && b?.ok) return { ok: true, id: b.id || null, message: b.message || "Etykieta jest w trakcie analizy Bielika. Wynik przyjdzie na Twój adres e-mail." };
+    return { ok: false, message: b?.error ? `Bielik nie przyjął zdjęcia: ${b.error}` : "Bielik jest teraz niedostępny – analiza e-mail nie została wysłana. Raport w module powstanie normalnie." };
+  } catch { return { ok: false, message: "Bielik jest teraz niedostępny – analiza e-mail nie została wysłana. Raport w module powstanie normalnie." }; }
+}
+
 export default async function handler(req, res) {
   if (req.method === "GET") {
     return json(res, 200, {
@@ -468,7 +480,14 @@ export default async function handler(req, res) {
     }
     // Weryfikacja etykiety (VIP): tekst z OCR na urządzeniu + opis procesu → kolejka Bielika.
     if (action === "label_check") {
-      const out = await enqueueLabel({ telegramUserId: user.id, unlimited: UNLIMITED.has(Number(user.id)), input: req.body || {} });
+      const { image, ...input } = req.body || {};
+      const out = await enqueueLabel({ telegramUserId: user.id, unlimited: UNLIMITED.has(Number(user.id)), input });
+      // Analiza prawna Bielika (telefon, /label-job): zdjęcie + e-mail konta, wynik przychodzi mailem. Zdjęcia nie zapisujemy.
+      if (out.body?.ok && typeof image === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(image) && image.length <= 6_000_000) {
+        out.body.bielik_mail = identity.email
+          ? await sendToBielikLabelJob({ image, email: identity.email, note: `QA Support · ${String(input.product || "").slice(0, 120)} · proces: ${String(input.process || "").slice(0, 600)}` })
+          : { ok: false, message: "Analiza Bielika na e-mail działa tylko przy logowaniu e-mailem (nie przez Telegram)." };
+      }
       return json(res, out.status || 200, out.body);
     }
     if (action === "label_job") {

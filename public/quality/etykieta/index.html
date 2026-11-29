@@ -75,7 +75,7 @@ ol.find li:last-child{border:0}
   <p class="lead">Kontrola projektu etykiety przed drukiem i przed kontrolą IJHARS, sanepidu lub weterynarii. Dodaj zdjęcie lub skan, opisz proces technologiczny i sposób sprzedaży. Bielik sprawdzi każde zdanie, przecinek, liczbę i jednostkę według ustaw i rozporządzeń UE i PL. Dostaniesz strzałki z numerami, artykuły prawne, sankcje, kartę kontrolną 15 kryteriów, plan działań korygujących (CAPA) i raport PDF „Przeanalizowane przez Jem Bezpiecznie”.</p>
   <span class="badge" id="quota">Sprawdzam pakiet…</span>
 
-  <div class="card lockbox noprint">🔒 <b>Zamknięte środowisko.</b> <span class="muted">Zdjęcie nie opuszcza Twojego urządzenia – tekst odczytujemy w przeglądarce. Do analizy trafia tylko tekst etykiety i opis procesu, a sprawdza je Bielik na naszym serwerze, bez zewnętrznych usług AI.</span></div>
+  <div class="card lockbox noprint">🔒 <b>Jak chronimy dane.</b> <span class="muted">Tekst odczytujemy w przeglądarce. Raport w module powstaje z tekstu etykiety i opisu procesu: reguły kontrolne Jem Bezpiecznie + Bielik, a gdy Bielik nie odpowiada – model AI w chmurze z wyszukiwaniem tylko w źródłach prawnych i naukowych. Jeśli zaznaczysz „Analiza Bielika na e-mail”, zdjęcie trafia do Bielika w naszym zamkniętym środowisku i nie jest zapisywane w QA Support.</span></div>
 
   <div class="card lock" id="notVip" hidden>
     <h2>Weryfikacja etykiety jest dostępna od pakietu BASIC</h2>
@@ -109,6 +109,7 @@ ol.find li:last-child{border:0}
       <textarea id="process" required maxlength="2500" placeholder="Surowce i receptura → przygotowanie (np. peklowanie, nastrzyk, mieszanie) → obróbka cieplna (temperatura, czas) → wędzenie / chłodzenie / zamrażanie → pakowanie (próżnia, atmosfera ochronna, słoik) → przechowywanie i trwałość → gdzie sprzedawany (Polska, eksport)."></textarea>
       <div class="muted" id="procLen">0 znaków (minimum 40)</div>
     </div>
+    <label class="muted" style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="toBielik" checked style="width:auto;margin-top:3px"> <span><b>Analiza Bielika na e-mail</b> – dodatkowo wyślij zdjęcie etykiety do Bielika; jego analizę prawną dostaniesz na adres e-mail konta w ciągu ok. 15 minut (tylko przy logowaniu e-mailem, nie przez Telegram).</span></label>
     <button class="btn" id="go" type="submit" disabled>Wyślij do analizy</button>
     <div id="out"></div>
   </form>
@@ -182,10 +183,11 @@ $("f").addEventListener("submit",async e=>{
   try{
     const ctx={rola:$("c_rola").value,kanal:$("c_kanal").value,opak:$("c_opak").value,pow:$("c_pow").value,rynek:$("c_rynek").value};
     try{localStorage.setItem("qa_label_ctx",JSON.stringify(ctx))}catch{}
-    const {r,d}=await api({action:"label_check",product:$("product").value,process:$("process").value,label_text:$("label_text").value,ctx});
+    const toB=$("toBielik")&&$("toBielik").checked&&shot&&shot.img;
+    const {r,d}=await api({action:"label_check",product:$("product").value,process:$("process").value,label_text:$("label_text").value,ctx,...(toB?{image:shot.img}:{})});
     if(!r.ok||!d.ok){const up=d.code==="plan"||d.code==="limit";$("out").innerHTML=`<div class="msg err">${esc(d.error||("Błąd "+r.status))}${up?' <a href="/quality/checkout/?kind=plan&amp;ref=pro">Większy pakiet</a>':''}</div>`;return}
     if(shot) await putImg(d.job.id,{...shot,text:$("label_text").value});
-    $("out").innerHTML=`<div class="msg">⏳ <b>${esc(d.notice)}</b>${d.preview?`<br><span class="muted">Wstępna kontrola znalazła ${d.preview} rzeczy do sprawdzenia – pełny wynik po analizie Bielika.</span>`:""}</div>`;
+    $("out").innerHTML=`<div class="msg">⏳ <b>${esc(d.notice)}</b>${d.preview?`<br><span class="muted">Wstępna kontrola znalazła ${d.preview} rzeczy do sprawdzenia – pełny wynik po analizie.</span>`:""}${d.bielik_mail?`<br>${d.bielik_mail.ok?"📧 ":"⚠️ "}<span class="muted">${esc(d.bielik_mail.message)}</span>`:""}</div>`;
     refreshJobs();quota();
   }catch(err){$("out").innerHTML=`<div class="msg err">${esc(err.message||err)}</div>`}
   finally{$("go").textContent="Wyślij do analizy";check()}
@@ -269,7 +271,7 @@ async function openJob(id){
     $("rReport").innerHTML=window.JBReport.html(R);$("rReportCard").hidden=false;$("vPdf").hidden=false;
   }else{$("rReportCard").hidden=true;$("vPdf").hidden=true}
   $("rSum").innerHTML=["błąd","brak","uwaga","ok"].filter(k=>cnt[k]).map(k=>`<span class="chip c-${k}">${STL[k]}: ${cnt[k]}</span>`).join("");
-  $("rNote").textContent=res.bielik_parts===res.bielik_total?"Wynik: reguły automatyczne + pełna analiza Bielika.":res.bielik_parts?`Bielik przeanalizował ${res.bielik_parts} z ${res.bielik_total} części; reszta to reguły automatyczne.`:"Bielik był niedostępny przez dobę – wynik pochodzi z reguł automatycznych. Limit nie przepada: możesz wysłać etykietę ponownie.";
+  $("rNote").textContent=res.report?.engine?("Analiza: "+res.report.engine+"."):res.bielik_parts===res.bielik_total?"Wynik: reguły automatyczne + pełna analiza Bielika.":res.bielik_parts?`Bielik przeanalizował ${res.bielik_parts} z ${res.bielik_total} części; reszta to reguły automatyczne.`:"Wynik pochodzi z reguł automatycznych.";
   const s=await getImg(id);
   if(s&&s.words){const {svg,placed}=drawFigure(s,F);lastSvg=placed?svg:null;$("fig").innerHTML=svg;$("fig").hidden=false;$("vImg").hidden=false;if(!placed)$("rNote").textContent+=" Nie udało się dopasować fragmentów do zdjęcia – zobacz widok tekstu."}
   else{$("fig").hidden=true;$("vImg").hidden=true}
