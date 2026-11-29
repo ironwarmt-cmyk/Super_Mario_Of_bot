@@ -124,6 +124,7 @@ ol.find li:last-child{border:0}
       <div class="sum" id="rSum"></div>
       <p class="muted" id="rNote"></p>
       <button class="btn pdfbtn noprint" id="vPdf" type="button" hidden>📄 Pobierz raport PDF – „Przeanalizowane przez Jem Bezpiecznie”</button>
+      <button class="btn ghost pdfbtn noprint" id="vMail" type="button" hidden>📧 Wyślij raport PDF na mój e-mail</button>
       <div class="tabs noprint"><button class="btn small ghost" id="vImg" type="button">Etykieta ze strzałkami</button><button class="btn small ghost" id="vTxt" type="button">Tekst z numerami</button><button class="btn small ghost" id="vPrint" type="button">Drukuj</button></div>
       <div class="fig" id="fig"></div>
       <div class="txt" id="txt" hidden></div>
@@ -183,8 +184,8 @@ $("f").addEventListener("submit",async e=>{
   try{
     const ctx={rola:$("c_rola").value,kanal:$("c_kanal").value,opak:$("c_opak").value,pow:$("c_pow").value,rynek:$("c_rynek").value};
     try{localStorage.setItem("qa_label_ctx",JSON.stringify(ctx))}catch{}
-    const toB=$("toBielik")&&$("toBielik").checked&&shot&&shot.img;
-    const {r,d}=await api({action:"label_check",product:$("product").value,process:$("process").value,label_text:$("label_text").value,ctx,...(toB?{image:shot.img}:{})});
+    const wantMail=!$("toBielik")||$("toBielik").checked,toB=wantMail&&shot&&shot.img;
+    const {r,d}=await api({action:"label_check",product:$("product").value,process:$("process").value,label_text:$("label_text").value,ctx,mail_report:wantMail,...(toB?{image:shot.img}:{})});
     if(!r.ok||!d.ok){const up=d.code==="plan"||d.code==="limit";$("out").innerHTML=`<div class="msg err">${esc(d.error||("Błąd "+r.status))}${up?' <a href="/quality/checkout/?kind=plan&amp;ref=pro">Większy pakiet</a>':''}</div>`;return}
     if(shot) await putImg(d.job.id,{...shot,text:$("label_text").value});
     $("out").innerHTML=`<div class="msg">⏳ <b>${esc(d.notice)}</b>${d.preview?`<br><span class="muted">Wstępna kontrola znalazła ${d.preview} rzeczy do sprawdzenia – pełny wynik po analizie.</span>`:""}${d.bielik_mail?`<br>${d.bielik_mail.ok?"📧 ":"⚠️ "}<span class="muted">${esc(d.bielik_mail.message)}</span>`:""}</div>`;
@@ -268,8 +269,8 @@ async function openJob(id){
   if(R&&window.JBReport){
     const vc={stop:"stop",popraw:"popraw",weryfikacja:"popraw",ok:"ok"}[R.verdict.key]||"popraw";
     $("rVerdict").className="verdict v-"+vc;$("rVerdict").innerHTML=`${R.verdict.key==="stop"?"⛔":R.verdict.key==="popraw"?"⚠️":"✅"} <b>${esc(R.verdict.label)}</b><br><span style="font-weight:500">${esc(R.verdict.text)}</span>`;
-    $("rReport").innerHTML=window.JBReport.html(R);$("rReportCard").hidden=false;$("vPdf").hidden=false;
-  }else{$("rReportCard").hidden=true;$("vPdf").hidden=true}
+    $("rReport").innerHTML=window.JBReport.html(R);$("rReportCard").hidden=false;$("vPdf").hidden=false;$("vMail").hidden=false;
+  }else{$("rReportCard").hidden=true;$("vPdf").hidden=true;$("vMail").hidden=true}
   $("rSum").innerHTML=["błąd","brak","uwaga","ok"].filter(k=>cnt[k]).map(k=>`<span class="chip c-${k}">${STL[k]}: ${cnt[k]}</span>`).join("");
   $("rNote").textContent=res.report?.engine?("Analiza: "+res.report.engine+"."):res.bielik_parts===res.bielik_total?"Wynik: reguły automatyczne + pełna analiza Bielika.":res.bielik_parts?`Bielik przeanalizował ${res.bielik_parts} z ${res.bielik_total} części; reszta to reguły automatyczne.`:"Wynik pochodzi z reguł automatycznych.";
   const s=await getImg(id);
@@ -288,6 +289,10 @@ $("vImg").onclick=()=>{$("fig").hidden=false;$("txt").hidden=true};
 $("vTxt").onclick=()=>{$("fig").hidden=true;$("txt").hidden=false};
 $("vPrint").onclick=()=>{$("txt").hidden=false;setTimeout(()=>window.print(),50)};
 let lastReport=null,lastSvg=null,lastJobId=null;
+$("vMail").onclick=async()=>{if(!lastJobId)return;const b=$("vMail"),t=b.textContent;b.disabled=true;b.textContent="Wysyłam…";
+  try{const sh=await getImg(lastJobId).catch(()=>null);const {d}=await api({action:"label_mail",job_id:lastJobId,...(sh&&sh.img?{image:sh.img}:{})});
+    b.textContent=d.ok?`✅ Wysłano na ${d.email}`:"⚠️ "+(d.error||"Nie udało się wysłać");}catch(e){b.textContent="⚠️ Nie udało się wysłać"}
+  finally{setTimeout(()=>{b.disabled=false;b.textContent=t},6000)}};
 $("vPdf").onclick=async()=>{if(!lastReport)return;const b=$("vPdf"),t=b.textContent;b.disabled=true;b.textContent="Przygotowuję PDF…";
   try{const sh=await getImg(lastReport&&lastJobId).catch(()=>null);await window.JBReport.pdf(lastReport,{svg:lastSvg,photo:sh&&sh.img})}catch(e){alert("Nie udało się przygotować PDF: "+(e.message||e))}finally{b.disabled=false;b.textContent=t}};
 

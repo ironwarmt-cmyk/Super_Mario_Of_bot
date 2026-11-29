@@ -482,8 +482,11 @@ export default async function handler(req, res) {
     if (action === "label_check") {
       const { image, ...input } = req.body || {};
       const okImg = typeof image === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(image) && image.length <= 6_000_000;
-      const out = await enqueueLabel({ telegramUserId: user.id, unlimited: UNLIMITED.has(Number(user.id)), input, mail: okImg && identity.email ? { email: identity.email, img: /^data:image\/(jpeg|png)/.test(image) ? image : null } : null });
+      // Raport PDF na e-mail: zawsze, gdy konto ma adres (chyba że użytkownik odznaczył); zdjęcie – jeśli przesłane.
+      const wantMail = identity.email && input.mail_report !== false;
+      const out = await enqueueLabel({ telegramUserId: user.id, unlimited: UNLIMITED.has(Number(user.id)), input, mail: wantMail ? { email: identity.email, img: okImg && /^data:image\/(jpeg|png)/.test(image) ? image : null } : null });
       // Analiza prawna Bielika (telefon, /label-job): zdjęcie + e-mail konta, wynik przychodzi mailem. Zdjęcia nie zapisujemy.
+      if (out.body?.ok && wantMail && !okImg) out.body.bielik_mail = { ok: true, message: `Raport PDF wyślemy na ${identity.email} po zakończeniu analizy.` };
       if (out.body?.ok && okImg) {
         out.body.bielik_mail = identity.email
           ? await sendToBielikLabelJob({ image, email: identity.email, note: `QA Support · ${String(input.product || "").slice(0, 120)} · proces: ${String(input.process || "").slice(0, 600)}`, label_text: String(input.label_text || "").slice(0, 8000), product: String(input.product || "").slice(0, 200), process: String(input.process || "").slice(0, 2500), ctx: input.ctx || {}, source: "qa-support" })
@@ -491,6 +494,19 @@ export default async function handler(req, res) {
         if (identity.email) out.body.bielik_mail.message += ` Raport PDF z modułu wyślemy też na ${identity.email} po zakończeniu analizy.`;
       }
       return json(res, out.status || 200, out.body);
+    }
+    if (action === "label_mail") {
+      const out = await labelJob(user.id, String(req.body?.job_id || ""));
+      if (!out.body?.ok) return json(res, out.status || 404, out.body);
+      const rep = out.body.job?.result?.report;
+      if (!rep) return json(res, 409, { ok: false, error: "Raport nie jest jeszcze gotowy." });
+      if (!identity.email) return json(res, 400, { ok: false, error: "Konto nie ma adresu e-mail (logowanie przez Telegram). Pobierz PDF przyciskiem w module." });
+      const img = typeof req.body?.image === "string" && /^data:image\/(jpeg|png);base64,/.test(req.body.image) && req.body.image.length <= 6_000_000 ? req.body.image : null;
+      try {
+        const { mailReport } = await import("../lib/label-pdf.js");
+        const sent = await mailReport({ email: identity.email, report: rep, photo: img, jobId: out.body.job.id });
+        return json(res, sent ? 200 : 503, sent ? { ok: true, email: identity.email } : { ok: false, error: "Wysyłka poczty jest chwilowo niedostępna." });
+      } catch (e) { console.error("label_mail_failed", e?.message || e); return json(res, 500, { ok: false, error: "Nie udało się wysłać raportu." }); }
     }
     if (action === "label_job") {
       const out = await labelJob(user.id, String(req.body?.job_id || ""));
