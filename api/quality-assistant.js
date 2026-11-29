@@ -22,6 +22,7 @@ import { loadQualityKnowledge } from "../lib/quality-knowledge.js";
 import crypto from "node:crypto";
 import { enqueueDocument, answerOrQueue, jobsFor, jobFile, processJobs, enqueueLabel, labelJob, labelQuota } from "../lib/quality-jobs.js";
 import { aiText } from "../lib/ai-call.js";
+import { SOURCES_RULE, WEB_SEARCH_TOOL } from "../lib/trusted-sources.js";
 
 // Zdjęcie etykiety w Quality Copilocie: ocena przez model z obsługą obrazów. Autor: MT
 const LABEL_GUIDE = `\n\nUŻYTKOWNIK PRZESŁAŁ ZDJĘCIE (najczęściej etykiety produktu spożywczego). Oceniasz etykietę z perspektywy PRODUCENTA (podmiotu odpowiedzialnego z art. 8 rozp. 1169/2011), według procedury Jem Bezpiecznie: 10 kroków instrukcji roboczej i karty kontrolnej 15 kryteriów. Opisuj tylko to, co widać; czego nie widać lub nie da się zmierzyć ze zdjęcia (wysokość litery „x”, wysokość cyfr ilości nominalnej, pole widzenia, pogrubienie), oznacz jako „WER – do weryfikacji na proofie 1:1”.
@@ -346,7 +347,7 @@ function currentPeriodStartIso(){
 async function callQualityAI({ specialist, locale, history, message, mode = "" }) {
   const internalKnowledge = await loadQualityKnowledge(specialist);
   const instructions =
-    buildQualityAgentInstructions(specialist, locale) +
+    buildQualityAgentInstructions(specialist, locale) + SOURCES_RULE +
     "\n\nINTERNAL IMPLEMENTATION KNOWLEDGE\n" +
     "Use the following project material as internal implementation context. It is not proof that an external legal or certification requirement is current; verify current external requirements with official sources when live search is available.\n\n" +
     internalKnowledge;
@@ -589,9 +590,9 @@ export default async function handler(req, res) {
           const locale = profile?.locale || "pl";
           const past = (history || []).slice(-6).map((m) => `${m.role === "assistant" ? "Copilot" : "Klient"}: ${String(m.content || "").slice(0, 1200)}`).join("\n");
           const out = await aiText({
-            instructions: buildQualityAgentInstructions(specialist, locale) + LABEL_GUIDE,
+            instructions: buildQualityAgentInstructions(specialist, locale) + LABEL_GUIDE + SOURCES_RULE,
             input: (past ? `Dotychczasowa rozmowa:\n${past}\n\n` : "") + `Pytanie klienta: ${message}`,
-            images: [image], timeoutMs: 55000
+            images: [image], tools: WEB_SEARCH_TOOL, timeoutMs: 55000
           });
           await saveQualityAssistantMessage(user.id, specialist, "assistant", out.text, { engine: "vision", model: out.model });
           const after = await heartbeatQualityAssistantSession(user.id);
