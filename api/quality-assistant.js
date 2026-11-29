@@ -22,7 +22,7 @@ import { loadQualityKnowledge } from "../lib/quality-knowledge.js";
 import crypto from "node:crypto";
 import { enqueueDocument, answerOrQueue, jobsFor, jobFile, processJobs, enqueueLabel, labelJob, labelQuota } from "../lib/quality-jobs.js";
 import { aiText } from "../lib/ai-call.js";
-import { SOURCES_RULE, WEB_SEARCH_TOOL } from "../lib/trusted-sources.js";
+import { SOURCES_RULE, WEB_SEARCH_TOOL, keepTrusted, isTrustedUrl } from "../lib/trusted-sources.js";
 
 // Zdjęcie etykiety w Quality Copilocie: ocena przez model z obsługą obrazów. Autor: MT
 const LABEL_GUIDE = `\n\nUŻYTKOWNIK PRZESŁAŁ ZDJĘCIE (najczęściej etykiety produktu spożywczego). Oceniasz etykietę z perspektywy PRODUCENTA (podmiotu odpowiedzialnego z art. 8 rozp. 1169/2011), według procedury Jem Bezpiecznie: 10 kroków instrukcji roboczej i karty kontrolnej 15 kryteriów. Opisuj tylko to, co widać; czego nie widać lub nie da się zmierzyć ze zdjęcia (wysokość litery „x”, wysokość cyfr ilości nominalnej, pole widzenia, pogrubienie), oznacz jako „WER – do weryfikacji na proofie 1:1”.
@@ -363,8 +363,8 @@ async function callQualityAI({ specialist, locale, history, message, mode = "" }
   if(!text)throw new Error("AI nie zwróciło odpowiedzi.");
 
   return {
-    text,
-    sources:extractSources(ai.payload),
+    text:keepTrusted(text),
+    sources:(extractSources(ai.payload)||[]).filter((x)=>isTrustedUrl(typeof x==="string"?x:x?.url||"")),
     model:ai.model,
     provider:ai.provider
   };
@@ -594,6 +594,7 @@ export default async function handler(req, res) {
             input: (past ? `Dotychczasowa rozmowa:\n${past}\n\n` : "") + `Pytanie klienta: ${message}`,
             images: [image], tools: WEB_SEARCH_TOOL, timeoutMs: 55000
           });
+          out.text = keepTrusted(out.text);
           await saveQualityAssistantMessage(user.id, specialist, "assistant", out.text, { engine: "vision", model: out.model });
           const after = await heartbeatQualityAssistantSession(user.id);
           return json(res, 200, { ok: true, specialist, answer: out.text, engine: "vision", sources: [], status: markUnlimited(user.id, after) });
