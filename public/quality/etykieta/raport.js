@@ -121,7 +121,6 @@
       H("Rozdział 1. Przedmiot opinii, materiał badawczy i podstawy prawne"),
       P(`Opinia zawiera analizę formalno-prawną i regulacyjną oznakowania produktu „${m.name || r.product}” z perspektywy podmiotu odpowiedzialnego za informację na etykiecie (art. 8 rozp. 1169/2011, art. 17 rozp. 178/2002). Kontekst sprzedaży: ${r.ctxText}.`),
       r.process ? P(`Opis procesu technologicznego podany przez producenta: ${r.process}`) : null,
-      opt.figure ? { stack: [{ image: opt.figure, fit: [515, 250], alignment: "center", margin: [0, 6, 0, 2] }, { text: "Ryc. 1. Materiał badawczy — etykieta z numerowanymi oznaczeniami ustaleń (numery odpowiadają pozycjom w rozdziałach 3 i 4).", style: "caption" }], unbreakable: true } : null,
       { text: "1.1. Dane identyfikacyjne z badanej etykiety (stan zastany)", style: "h3" },
       tbl([130, "*"], [[th("Atrybut etykiety"), th("Treść odczytana z etykiety")],
         ["Nazwa", m.name || "—"], ["Masa netto / partia / kod", [m.net && `Masa netto: ${m.net}`, m.lot && `Nr partii: ${m.lot}`, m.ean && `Kod: ${m.ean}`].filter(Boolean).join(" · ") || "—"],
@@ -130,6 +129,7 @@
       { text: "1.2. Wykaz aktów prawnych objętych badaniem", style: "h3", margin: [0, 8, 0, 3] },
       { ul: r.acts.map((a) => ({ text: a, style: "p" })) },
 
+      opt.figure ? { stack: [H("Ryc. 1. Materiał badawczy – badana etykieta"), { image: opt.figure, fit: [515, 640], alignment: "center", margin: [0, 2, 0, 6] }, { text: opt.figureArrows ? "Numerowane oznaczenia odpowiadają pozycjom ustaleń w rozdziałach 3 i 4 (kolor: czerwony – niezgodność, pomarańczowy – brak lub uchybienie, żółty – do weryfikacji, zielony – zgodne)." : "Zdjęcie etykiety przesłane do analizy. Numery ustaleń w rozdziałach 3 i 4 odnoszą się do fragmentów tekstu etykiety.", style: "caption" }], pageBreak: "before" } : null,
       H("Rozdział 2. Matryca zgodności etykiety (karta kontrolna – 15 kryteriów)", { pageBreak: "before" }),
       tbl([20, 120, 95, 52, "*"], [[th("Lp."), th("Obszar kontroli"), th("Podstawa prawna"), th("Wynik"), th("Syntetyczne ustalenie")],
         ...r.karta.map((k) => [String(k.n), { text: k.t, bold: true, fontSize: 7.5 }, { text: k.podstawa.join("; ") || "—", fontSize: 7 }, { text: [{ text: k.wynik, bold: true, color: WCOL[k.wynik] }, k.worst && k.wynik === "NIE" ? { text: `\n${CLS[k.worst]}`, fontSize: 6.5, color: C[k.worst] } : ""], fontSize: 8 }, { text: [k.ustalenie, k.items.length ? { text: ` [uwagi: ${k.items.join(", ")}]`, color: C.muted } : ""], fontSize: 7.5 }])]),
@@ -192,15 +192,25 @@
     const blob = new Blob([svgText], { type: "image/svg+xml" }), url = URL.createObjectURL(blob);
     try {
       const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
-      const k = Math.min(1, 1800 / img.width), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.85);
+      const k = Math.min(2, 3000 / img.width), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+      try { g.filter = "contrast(1.12) saturate(1.05) brightness(1.03)"; } catch {}
+      g.drawImage(img, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.93);
     } catch { return null; } finally { URL.revokeObjectURL(url); }
   }
-  async function pdf(r, { svg } = {}) {
+  async function enhancePhoto(src) {
+    try {
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const g = c.getContext("2d");
+      try { g.filter = "contrast(1.12) saturate(1.05) brightness(1.03)"; } catch {}
+      g.drawImage(img, 0, 0); return c.toDataURL("image/jpeg", 0.93);
+    } catch { return src; }
+  }
+  async function pdf(r, { svg, photo } = {}) {
     if (!G.pdfMake) { await loadScript("https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/pdfmake.min.js"); await loadScript("https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.js"); }
-    const figure = svg ? await svgToPng(svg) : null;
-    const name = `Raport_etykiety_${(r.meta?.name || r.product || "produkt").replace(/[^\p{L}\d]+/gu, "_").slice(0, 40)}_${r.number}.pdf`;
-    G.pdfMake.createPdf(docDefinition(r, { figure })).download(name);
+    const figure = svg ? await svgToPng(svg) : photo ? await enhancePhoto(photo) : null;
+    const name = `Raport_etykiety_${(r.product || r.meta?.name || "produkt").replace(/[^\p{L}\d]+/gu, "_").slice(0, 40)}_${r.number}.pdf`;
+    G.pdfMake.createPdf(docDefinition(r, { figure, figureArrows: !!svg })).download(name);
   }
   G.JBReport = { html, pdf, docDefinition };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -481,12 +481,14 @@ export default async function handler(req, res) {
     // Weryfikacja etykiety (VIP): tekst z OCR na urządzeniu + opis procesu → kolejka Bielika.
     if (action === "label_check") {
       const { image, ...input } = req.body || {};
-      const out = await enqueueLabel({ telegramUserId: user.id, unlimited: UNLIMITED.has(Number(user.id)), input });
+      const okImg = typeof image === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(image) && image.length <= 6_000_000;
+      const out = await enqueueLabel({ telegramUserId: user.id, unlimited: UNLIMITED.has(Number(user.id)), input, mail: okImg && identity.email ? { email: identity.email, img: /^data:image\/(jpeg|png)/.test(image) ? image : null } : null });
       // Analiza prawna Bielika (telefon, /label-job): zdjęcie + e-mail konta, wynik przychodzi mailem. Zdjęcia nie zapisujemy.
-      if (out.body?.ok && typeof image === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(image) && image.length <= 6_000_000) {
+      if (out.body?.ok && okImg) {
         out.body.bielik_mail = identity.email
           ? await sendToBielikLabelJob({ image, email: identity.email, note: `QA Support · ${String(input.product || "").slice(0, 120)} · proces: ${String(input.process || "").slice(0, 600)}`, label_text: String(input.label_text || "").slice(0, 8000), product: String(input.product || "").slice(0, 200), process: String(input.process || "").slice(0, 2500), ctx: input.ctx || {}, source: "qa-support" })
-          : { ok: false, message: "Analiza Bielika na e-mail działa tylko przy logowaniu e-mailem (nie przez Telegram)." };
+          : { ok: false, message: "Wysyłka raportu na e-mail działa tylko przy logowaniu e-mailem (nie przez Telegram). Raport i PDF są w module." };
+        if (identity.email) out.body.bielik_mail.message += ` Raport PDF z modułu wyślemy też na ${identity.email} po zakończeniu analizy.`;
       }
       return json(res, out.status || 200, out.body);
     }

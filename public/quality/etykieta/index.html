@@ -65,7 +65,7 @@ ol.find li:last-child{border:0}
 @media print{body{background:#fff;color:#000}.noprint,#f,#mine,.lockbox{display:none!important}.card{border:1px solid #ccc;background:#fff}.law,.muted{color:#333}.txt{background:#f4f4f4}}
 </style>
 <script defer src="/quality/experience.js?v=20261129-2"></script>
-<script src="/quality/etykieta/raport.js?v=20261129-3"></script>
+<script src="/quality/etykieta/raport.js?v=20261129-4"></script>
 <script src="/quality/pwa.js" defer></script>
 </head>
 <body>
@@ -75,7 +75,7 @@ ol.find li:last-child{border:0}
   <p class="lead">Kontrola projektu etykiety przed drukiem i przed kontrolą IJHARS, sanepidu lub weterynarii. Dodaj zdjęcie lub skan, opisz proces technologiczny i sposób sprzedaży. Bielik sprawdzi każde zdanie, przecinek, liczbę i jednostkę według ustaw i rozporządzeń UE i PL. Dostaniesz strzałki z numerami, artykuły prawne, sankcje, kartę kontrolną 15 kryteriów, plan działań korygujących (CAPA) i raport PDF „Przeanalizowane przez Jem Bezpiecznie”.</p>
   <span class="badge" id="quota">Sprawdzam pakiet…</span>
 
-  <div class="card lockbox noprint">🔒 <b>Jak chronimy dane.</b> <span class="muted">Tekst odczytujemy w przeglądarce. Raport w module powstaje z tekstu etykiety i opisu procesu: reguły kontrolne Jem Bezpiecznie + Bielik, a gdy Bielik nie odpowiada – model AI w chmurze z wyszukiwaniem tylko w źródłach prawnych i naukowych. Jeśli zaznaczysz „Analiza Bielika na e-mail”, zdjęcie trafia do Bielika w naszym zamkniętym środowisku i nie jest zapisywane w QA Support.</span></div>
+  <div class="card lockbox noprint">🔒 <b>Jak chronimy dane.</b> <span class="muted">Tekst odczytujemy w przeglądarce. Raport w module powstaje z tekstu etykiety i opisu procesu: reguły kontrolne Jem Bezpiecznie + Bielik, a gdy Bielik nie odpowiada – model AI w chmurze z wyszukiwaniem tylko w źródłach prawnych i naukowych. Jeśli zaznaczysz „Raport PDF i analiza Bielika na e-mail”, zdjęcie trafia do Bielika w naszym zamkniętym środowisku i jest trzymane w QA Support tylko do wysłania raportu PDF, potem je usuwamy.</span></div>
 
   <div class="card lock" id="notVip" hidden>
     <h2>Weryfikacja etykiety jest dostępna od pakietu BASIC</h2>
@@ -109,7 +109,7 @@ ol.find li:last-child{border:0}
       <textarea id="process" required maxlength="2500" placeholder="Surowce i receptura → przygotowanie (np. peklowanie, nastrzyk, mieszanie) → obróbka cieplna (temperatura, czas) → wędzenie / chłodzenie / zamrażanie → pakowanie (próżnia, atmosfera ochronna, słoik) → przechowywanie i trwałość → gdzie sprzedawany (Polska, eksport)."></textarea>
       <div class="muted" id="procLen">0 znaków (minimum 40)</div>
     </div>
-    <label class="muted" style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="toBielik" checked style="width:auto;margin-top:3px"> <span><b>Analiza Bielika na e-mail</b> – dodatkowo wyślij zdjęcie etykiety do Bielika; jego analizę prawną dostaniesz na adres e-mail konta w ciągu ok. 15 minut (tylko przy logowaniu e-mailem, nie przez Telegram).</span></label>
+    <label class="muted" style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="toBielik" checked style="width:auto;margin-top:3px"> <span><b>Raport PDF i analiza Bielika na e-mail</b> – po zakończeniu analizy wyślemy raport PDF (ze zdjęciem etykiety) na adres e-mail konta, a Bielik prześle swoją analizę prawną w ciągu ok. 15 minut. Zdjęcie trzymamy tylko do wysyłki, potem je usuwamy. Działa przy logowaniu e-mailem.</span></label>
     <button class="btn" id="go" type="submit" disabled>Wyślij do analizy</button>
     <div id="out"></div>
   </form>
@@ -264,7 +264,7 @@ async function openJob(id){
   const V={stop:"⛔ Nie wprowadzaj do obrotu, dopóki nie poprawisz etykiety – są uchybienia dotyczące bezpieczeństwa (np. alergeny lub termin „należy spożyć do”).",popraw:"⚠️ Popraw etykietę przed drukiem – są niezgodności z przepisami lub brakujące dane obowiązkowe.",ok:"✅ Nie znaleziono niezgodności w tekście. Sprawdź jeszcze punkty oznaczone „do sprawdzenia” na projekcie do druku."};
   const vk=res.verdict||(F.some(f=>f.st==="błąd"||f.st==="brak")?"popraw":"ok");
   $("rVerdict").className="verdict v-"+vk;$("rVerdict").textContent=V[vk];
-  const R=res.report;lastReport=R||null;lastSvg=null;
+  const R=res.report;lastReport=R||null;lastSvg=null;lastJobId=id;
   if(R&&window.JBReport){
     const vc={stop:"stop",popraw:"popraw",weryfikacja:"popraw",ok:"ok"}[R.verdict.key]||"popraw";
     $("rVerdict").className="verdict v-"+vc;$("rVerdict").innerHTML=`${R.verdict.key==="stop"?"⛔":R.verdict.key==="popraw"?"⚠️":"✅"} <b>${esc(R.verdict.label)}</b><br><span style="font-weight:500">${esc(R.verdict.text)}</span>`;
@@ -287,9 +287,9 @@ async function openJob(id){
 $("vImg").onclick=()=>{$("fig").hidden=false;$("txt").hidden=true};
 $("vTxt").onclick=()=>{$("fig").hidden=true;$("txt").hidden=false};
 $("vPrint").onclick=()=>{$("txt").hidden=false;setTimeout(()=>window.print(),50)};
-let lastReport=null,lastSvg=null;
+let lastReport=null,lastSvg=null,lastJobId=null;
 $("vPdf").onclick=async()=>{if(!lastReport)return;const b=$("vPdf"),t=b.textContent;b.disabled=true;b.textContent="Przygotowuję PDF…";
-  try{await window.JBReport.pdf(lastReport,{svg:lastSvg})}catch(e){alert("Nie udało się przygotować PDF: "+(e.message||e))}finally{b.disabled=false;b.textContent=t}};
+  try{const sh=await getImg(lastReport&&lastJobId).catch(()=>null);await window.JBReport.pdf(lastReport,{svg:lastSvg,photo:sh&&sh.img})}catch(e){alert("Nie udało się przygotować PDF: "+(e.message||e))}finally{b.disabled=false;b.textContent=t}};
 
 async function quota(){const {d}=await api({action:"label_quota"}).catch(()=>({d:{}}));if(d.ok)$("quota").textContent=d.unlimited?"Analizy etykiet: bez limitu":`${d.plan}: zostało ${Math.max(0,d.limit-d.used)} z ${d.limit} analiz w tym miesiącu`}
 (async()=>{
