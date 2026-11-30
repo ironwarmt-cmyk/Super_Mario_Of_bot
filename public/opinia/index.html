@@ -32,7 +32,7 @@ textarea{min-height:70px}
 </div>
 <script>
 (function(){
-  var K=new URLSearchParams(location.search).get('k')||'', SK='jb-opinia-v1:'+K;
+  var Q=new URLSearchParams(location.search), K=Q.get('k')||'', NOQA=Q.get('qa')==='0', SK='jb-opinia-v1:'+K;
   var S=[
     {t:'Pierwsze wrażenie',q:[
       ['r_strona','Strona jembezpiecznie.com – czy od razu wiadomo, do czego służy?'],
@@ -69,6 +69,7 @@ textarea{min-height:70px}
   function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstChild}
   var root=document.getElementById('form');
   S.forEach(function(sec){
+    if(NOQA&&/^QA Support/.test(sec.t))return;
     var c=el('<div class="card"><h2>'+sec.t+'</h2>'+(sec.d?'<div class="muted">'+sec.d+'</div>':'')+'</div>');
     sec.q.forEach(function(q){
       var id=q[0],typ=q[2]||'rate',box=el('<div class="q"><label class="t">'+q[1]+'</label></div>');
