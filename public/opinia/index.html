@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Twoja ocena – miesiąc z Jem Bezpiecznie</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="https://jembezpiecznie.com/favicon.svg">
+<style>
+:root{--bg:#050807;--panel:#0d1311;--line:#26302c;--txt:#eef2f0;--muted:#9aa8a1;--g:#5bba8a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:22px 16px 80px}
+.brand{font:900 30px/1 Impact,"Arial Narrow",sans-serif;letter-spacing:.5px}.brand i{font-style:normal;color:var(--g)}
+.bar{height:8px;background:#fff;margin:10px 0 6px}
+.lead{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0}
+h2{font-size:18px;margin:0 0 4px;color:var(--g);text-transform:uppercase;letter-spacing:.04em}
+.q{border-top:1px solid var(--line);padding:12px 0}.q:first-of-type{border-top:0}
+.q label.t{display:block;font-weight:700;margin-bottom:6px}
+.stars{display:flex;gap:6px;flex-wrap:wrap}.stars button{min-width:44px;height:40px;border-radius:10px;border:1px solid var(--line);background:#121a17;color:var(--txt);font-weight:700}
+.stars button.on{background:var(--g);color:#05110b;border-color:var(--g)}.stars .na{min-width:auto;padding:0 10px;font-weight:500;color:var(--muted)}
+.stars .na.on{background:#3a4440;color:#fff;border-color:#3a4440}
+textarea,input[type=text],select{width:100%;background:#0a0f0d;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;margin-top:8px}
+textarea{min-height:70px}
+.nps button{min-width:38px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font-weight:800;font-size:17px;background:var(--g);color:#05110b;margin-top:10px}
+.muted{color:var(--muted);font-size:14px}.ok{border-color:var(--g)}
+.chk{display:flex;gap:8px;align-items:flex-start;margin-top:8px}.chk input{margin-top:4px}
+.save{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding-top:16px}
+</style></head><body><div class="w">
+<div class="brand">JEM <i>BEZPIECZNIE</i></div><div class="bar"></div>
+<p class="lead"><b>Miesiąc testów – Twoja ocena.</b> Wypełniaj formularz na bieżąco, gdy korzystasz z aplikacji. Odpowiedzi zapisują się na tym urządzeniu, więc możesz wracać ile razy chcesz. Na koniec miesiąca kliknij „Wyślij ocenę”. Każda odpowiedź jest opcjonalna, a szczerość jest najcenniejsza.</p>
+<div id="form"></div>
+<div class="card" id="sent" hidden><h2>Dziękujemy!</h2><p>Twoja ocena do nas trafiła. Przeczytamy każde słowo, a zmiany, które z niej wynikną, zobaczysz w aplikacji. Zespół Jem Bezpiecznie</p></div>
+</div>
+<script>
+(function(){
+  var K=new URLSearchParams(location.search).get('k')||'', SK='jb-opinia-v1:'+K;
+  var S=[
+    {t:'Pierwsze wrażenie',q:[
+      ['r_strona','Strona jembezpiecznie.com – czy od razu wiadomo, do czego służy?'],
+      ['r_rejestracja','Rejestracja i logowanie – czy poszło bez problemu?'],
+      ['t_pierwsze','Co Cię zaskoczyło na plus, a co na minus w pierwszych minutach?','txt']]},
+    {t:'Aplikacja Jem Bezpiecznie',q:[
+      ['r_plan','Kreator planu posiłków (budżet, dni, alergie, przepisy)'],
+      ['r_zakupy','Lista zakupów i porównanie cen w sklepach'],
+      ['r_lodowka','Lodówka i skan paragonu'],
+      ['r_etykiety','Zdjęcie etykiety: alergeny i skład'],
+      ['r_wycofania','Alerty o produktach wycofanych (GIS, RASFF)'],
+      ['r_asystent','Asystent – trafność i zrozumiałość odpowiedzi'],
+      ['t_app','Czego brakuje w aplikacji albo co działa nie tak, jak oczekujesz?','txt']]},
+    {t:'QA Support – pakiet VIP (dla firm)',d:'Jeśli nie pracujesz w branży spożywczej, zaznacz „nie korzystałem”.',q:[
+      ['r_przepisy','Biblioteka przepisów prawa'],
+      ['r_analiza','Analiza etykiety z raportem PDF'],
+      ['r_copilot','Quality Copilot'],
+      ['r_akademia','Akademia, szkolenia i certyfikaty'],
+      ['r_dokumenty','Dokumenty dla firmy'],
+      ['t_qa','Co byś zmienił w QA Support?','txt']]},
+    {t:'Błędy i problemy',q:[
+      ['t_bledy','Opisz błędy: co robiłeś, co się stało, czego się spodziewałeś (zrzuty ekranu wyślij na JemBezpiecznie@yahoo.com)','txt'],
+      ['s_urzadzenie','Na czym korzystałeś najczęściej?','sel',['','Telefon – iPhone','Telefon – Android','Komputer','Tablet']]]},
+    {t:'Podsumowanie',q:[
+      ['nps','Jak bardzo prawdopodobne, że polecisz Jem Bezpiecznie znajomym? (0 – wcale, 10 – na pewno)','nps'],
+      ['s_cena','Ile byłbyś gotów płacić miesięcznie za aplikację?','sel',['','Nic – tylko darmowa wersja','do 10 zł','10–25 zł','25–45 zł','powyżej 45 zł']],
+      ['t_strona','Co na stronie jembezpiecznie.com zmienić w pierwszej kolejności?','txt'],
+      ['t_top3','Trzy rzeczy, które dodałbyś albo poprawił (od najważniejszej)','txt'],
+      ['t_inne','Coś jeszcze?','txt'],
+      ['c_kontakt','Zgadzam się na kontakt w sprawie mojej opinii','chk']]}
+  ];
+  var A={};try{A=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
+  function save(){try{localStorage.setItem(SK,JSON.stringify(A))}catch(e){}}
+  function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstChild}
+  var root=document.getElementById('form');
+  S.forEach(function(sec){
+    var c=el('<div class="card"><h2>'+sec.t+'</h2>'+(sec.d?'<div class="muted">'+sec.d+'</div>':'')+'</div>');
+    sec.q.forEach(function(q){
+      var id=q[0],typ=q[2]||'rate',box=el('<div class="q"><label class="t">'+q[1]+'</label></div>');
+      if(typ==='rate'||typ==='nps'){
+        var row=el('<div class="stars'+(typ==='nps'?' nps':'')+'"></div>'),vals=typ==='nps'?[0,1,2,3,4,5,6,7,8,9,10]:[1,2,3,4,5];
+        vals.forEach(function(v){var b=el('<button type="button">'+(typ==='rate'?v+'★':v)+'</button>');b.onclick=function(){A[id]=v;save();paint()};b.dataset.v=v;row.appendChild(b)});
+        if(typ==='rate'){var na=el('<button type="button" class="na">nie korzystałem</button>');na.onclick=function(){A[id]='nd';save();paint()};na.dataset.v='nd';row.appendChild(na)}
+        function paint(){[].forEach.call(row.children,function(b){b.classList.toggle('on',String(A[id])===b.dataset.v)})}
+        paint();box.appendChild(row);
+        if(typ==='rate'){var t=el('<input type="text" placeholder="Krótki komentarz (opcjonalnie)">');t.value=A[id+'_k']||'';t.oninput=function(){A[id+'_k']=t.value;save()};box.appendChild(t)}
+      }else if(typ==='txt'){var ta=el('<textarea></textarea>');ta.value=A[id]||'';ta.oninput=function(){A[id]=ta.value;save()};box.appendChild(ta)}
+      else if(typ==='sel'){var s=el('<select></select>');q[3].forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=o||'– wybierz –';s.appendChild(op)});s.value=A[id]||'';s.onchange=function(){A[id]=s.value;save()};box.appendChild(s)}
+      else if(typ==='chk'){var l=el('<label class="chk"><input type="checkbox"> <span>'+q[1]+'</span></label>');box.firstChild.remove();var cb=l.querySelector('input');cb.checked=!!A[id];cb.onchange=function(){A[id]=cb.checked;save()};box.appendChild(l)}
+      c.appendChild(box);
+    });
+    root.appendChild(c);
+  });
+  var sv=el('<div class="save"><button class="btn" type="button">Wyślij ocenę</button><div class="muted" style="text-align:center;margin-top:6px">Odpowiedzi zapisują się automatycznie na tym urządzeniu.</div></div>');
+  root.appendChild(sv);
+  sv.querySelector('button').onclick=function(){
+    var b=this;b.disabled=true;b.textContent='Wysyłam…';
+    fetch('/api/community?mode=feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:K,answers:A,website:''})})
+      .then(function(r){return r.json()}).then(function(j){
+        if(!j.ok)throw new Error(j.error||'');
+        try{localStorage.removeItem(SK)}catch(e){}
+        root.hidden=true;document.getElementById('sent').hidden=false;scrollTo(0,0);
+      }).catch(function(e){b.disabled=false;b.textContent='Wyślij ocenę';alert('Nie udało się wysłać. '+(e.message||'Spróbuj ponownie za chwilę.')+' Odpowiedzi są zapisane na tym urządzeniu.')});
+  };
+})();
+</script></body></html>
