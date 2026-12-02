@@ -6,6 +6,9 @@
   "engines": {
     "node": ">=20"
   },
+  "scripts": {
+    "test:label": "node tests/label-regression.mjs"
+  },
   "dependencies": {
     "@vercel/oidc": "4.0.1",
     "docx": "^9.8.1",

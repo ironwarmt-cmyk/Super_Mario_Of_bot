@@ -22,6 +22,7 @@ import { loadQualityKnowledge } from "../lib/quality-knowledge.js";
 import crypto from "node:crypto";
 import { enqueueDocument, answerOrQueue, jobsFor, jobFile, processJobs, enqueueLabel, labelJob, labelQuota } from "../lib/quality-jobs.js";
 import { aiText } from "../lib/ai-call.js";
+import { BIELIK_RULES, ruleFindings, cleanCtx as cleanLabelCtx } from "../lib/label-law.js";
 import { SOURCES_RULE, WEB_SEARCH_TOOL, keepTrusted, isTrustedUrl } from "../lib/trusted-sources.js";
 
 // Zdjęcie etykiety w Quality Copilocie: ocena przez model z obsługą obrazów. Autor: MT
@@ -370,6 +371,14 @@ async function callQualityAI({ specialist, locale, history, message, mode = "" }
   };
 }
 
+/** Skrót wyników reguł dla Bielika na telefonie: co potwierdzono na etykiecie i co już zgłoszono (bez powtórzeń). */
+function labelPrechecks(input) {
+  try {
+    const r = ruleFindings({ text: String(input.label_text || "").slice(0, 8000), product: input.product, process: input.process, ctx: cleanLabelCtx(input.ctx || {}) });
+    return { confirmed: r.filter((f) => f.st === "ok" && f.frag).map((f) => ({ law: f.law, frag: String(f.frag).slice(0, 80) })).slice(0, 40), found: r.filter((f) => f.st !== "ok").map((f) => ({ law: f.law, st: f.st, frag: String(f.frag || "").slice(0, 80), msg: String(f.msg).slice(0, 240) })).slice(0, 40) };
+  } catch { return null; }
+}
+
 async function sendToBielikLabelJob({ image, email, note, ...extra }) {
   try {
     const r = await fetch(`${process.env.BIELIK_URL || "https://czat.jembezpiecznie.com"}/label-job`, {
@@ -489,7 +498,9 @@ export default async function handler(req, res) {
       if (out.body?.ok && wantMail && !okImg) out.body.bielik_mail = { ok: true, message: `Raport PDF wyślemy na ${identity.email} po zakończeniu analizy.` };
       if (out.body?.ok && okImg) {
         out.body.bielik_mail = identity.email
-          ? await sendToBielikLabelJob({ image, email: identity.email, note: `QA Support · ${String(input.product || "").slice(0, 120)} · proces: ${String(input.process || "").slice(0, 600)}`, label_text: String(input.label_text || "").slice(0, 8000), product: String(input.product || "").slice(0, 200), process: String(input.process || "").slice(0, 2500), ctx: input.ctx || {}, source: "qa-support" })
+          ? await sendToBielikLabelJob({ image, email: identity.email, note: `QA Support · ${String(input.product || "").slice(0, 120)} · proces: ${String(input.process || "").slice(0, 600)}`, label_text: String(input.label_text || "").slice(0, 8000), product: String(input.product || "").slice(0, 200), process: String(input.process || "").slice(0, 2500), ctx: input.ctx || {}, source: "qa-support",
+              // Zasady oceny i wyniki reguł dla analizy na telefonie (te same, co w kolejce): bez fałszywych „braków” i błędów OCR.
+              guidelines: BIELIK_RULES, ocr: out.body.ocr || null, prechecks: labelPrechecks(input) })
           : { ok: false, message: "Wysyłka raportu na e-mail działa tylko przy logowaniu e-mailem (nie przez Telegram). Raport i PDF są w module." };
         if (identity.email) out.body.bielik_mail.message += ` Raport PDF z modułu wyślemy też na ${identity.email} po zakończeniu analizy.`;
       }
