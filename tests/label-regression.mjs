@@ -69,4 +69,22 @@ const ok = (cond, msg) => { assert.ok(cond, msg); passed++; };
   ok(R[0] && /odczyt/i.test(R.find((f) => f.law === "FIC-13-1" && /odczyt/i.test(f.msg))?.msg || ""), "raport ostrzega o jakości odczytu");
   ok(report.ocr.level === ocr.level && /odczyt/i.test(report.verdict.text + report.verdict.label), "werdykt mówi o jakości odczytu");
 }
+// ---- Olej rzepakowy rafinowany (raporty JB-ETY-20261203-CD7EE2 i -D5DC95, odczyt OCR 77%) ----
+{
+  const text = fs.readFileSync(new URL("olej-darilo-ocr.txt", dir), "utf8");
+  const p2 = "Olej rzepakowy rafinowany", c2 = { pow: "duza", opak: "opakowany", rola: "paczkujacy", kanal: "b2b", rynek: "pl" };
+  const ocr = ocrQuality(text, 77);
+  const rules = ruleFindings({ text, product: p2, process: "Olej rzepakowy 100% konfekcjonowany do butelek pet o pojemności 5 litrów", ctx: c2 });
+  const report = buildReport({ findings: mergeFindings(text, [rules], { ocr }), text, product: p2, process: "x", ctx: c2, ocr });
+  const R = report.findings;
+  ok(!R.some((f) => f.law === "FIC-17" && f.frag === "md"), "szum OCR „md” nie jest kodem w nazwie");
+  ok(/Olej rzepakowy rafinowany/.test(report.title), "tytuł z nazwy podanej przy zleceniu, nie z szumu OCR");
+  ok(!R.some((f) => f.law === "FIC-23" && f.cls === "zgodne" && /0\s?g/.test(f.frag)), "„0g” z tabeli nie jest ilością netto");
+  ok(R.some((f) => f.law === "FIC-24" && f.cls === "zgodne"), "odesłanie „data na górnej części butelki” uznane");
+  ok(R.some((f) => f.law === "UE-PARTIA" && /art\. 5/.test(f.msg)), "data jako oznaczenie partii – warunek dzień i miesiąc");
+  ok(R.some((f) => f.law === "PL-GMO") && !R.some((f) => f.law === "GMO-13"), "„bez GMO” oceniane według ustawy z 2019, nie rozp. 1829/2003");
+  ok(R.some((f) => f.law === "FIC-7" && /pierwszego tłoczenia/i.test(f.msg)), "rafinowany + „z pierwszego tłoczenia” zawsze zgłaszane");
+  ok(report.nutrition.length > 0 && !R.some((f) => f.law === "FIC-32"), "tabela odżywcza wykryta mimo braku nagłówka i „100 9”");
+  ok(report.counts.krytyczna === 0, "brak fałszywych niezgodności krytycznych");
+}
 console.log(`OK – ${passed} sprawdzeń`);

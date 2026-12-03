@@ -123,7 +123,7 @@
       r.process ? P(`Opis procesu technologicznego podany przez producenta: ${r.process}`) : null,
       { text: "1.1. Dane identyfikacyjne z badanej etykiety (stan zastany)", style: "h3" },
       tbl([130, "*"], [[th("Atrybut etykiety"), th("Treść odczytana z etykiety")],
-        ["Nazwa", m.name || "—"], ["Masa netto / partia / kod", [m.net && `Masa netto: ${m.net}`, m.lot && `Nr partii: ${m.lot}`, m.ean && `Kod: ${m.ean}`].filter(Boolean).join(" · ") || "—"],
+        ["Nazwa", m.name || (r.product ? `${r.product} (nazwa podana przy zleceniu – nie odczytano jej ze zdjęcia)` : "—")], ["Masa netto / partia / kod", [m.net && `Masa netto: ${m.net}`, m.lot && `Nr partii: ${m.lot}`, m.ean && `Kod: ${m.ean}`].filter(Boolean).join(" · ") || "—"],
         ["Daty i pochodzenie", [m.production && `Data produkcji: ${m.production}`, m.frozen && `Zamrożono dnia: ${m.frozen}`, m.bestBefore, m.origin && `Kraj pochodzenia: ${m.origin}`].filter(Boolean).join(" · ") || "—"],
         ["Znak identyfikacyjny", m.owal || "—"], ["Podmiot odpowiedzialny", m.firm || "—"]]),
       { text: "1.2. Wykaz aktów prawnych objętych badaniem", style: "h3", margin: [0, 8, 0, 3] },
