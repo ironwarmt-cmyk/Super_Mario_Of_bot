@@ -13,27 +13,30 @@
     PL: ["Polska", ["pl"]], PT: ["Portugalia", ["pt"]], RO: ["Rumunia", ["ro"]], SK: ["Słowacja", ["sk"]], SI: ["Słowenia", ["sl"]],
     ES: ["Hiszpania", ["es"]], SE: ["Szwecja", ["sv"]],
   };
-  const LANG_NAME = { pl: "polski", en: "angielski", de: "niemiecki", cs: "czeski", sk: "słowacki", fr: "francuski", nl: "niderlandzki", it: "włoski", es: "hiszpański", pt: "portugalski", hu: "węgierski", ro: "rumuński", bg: "bułgarski", hr: "chorwacki", sl: "słoweński", lt: "litewski", lv: "łotewski", et: "estoński", fi: "fiński", sv: "szwedzki", da: "duński", el: "grecki", mt: "maltański" };
+  const LANG_NAME = { pl: "polski", en: "angielski", de: "niemiecki", cs: "czeski", sk: "słowacki", fr: "francuski", nl: "niderlandzki", it: "włoski", es: "hiszpański", pt: "portugalski", hu: "węgierski", ro: "rumuński", bg: "bułgarski", hr: "chorwacki", sl: "słoweński", lt: "litewski", lv: "łotewski", et: "estoński", fi: "fiński", sv: "szwedzki", da: "duński", el: "grecki", mt: "maltański", ru: "rosyjski", uk: "ukraiński" };
+  // Języki do wyboru na etykiecie (treść wpisujesz po polsku – tłumaczy wbudowany tłumacz).
+  const LABEL_LANGS = ["pl", "en", "cs", "sk", "de", "fr", "ru", "uk", "lt", "lv", "et", "hu", "ro", "bg", "hr", "sl", "it", "es", "pt", "nl", "da", "sv", "fi", "el"];
 
   // ---------- Alergeny z zał. II rozp. 1169/2011 ----------
   const ALLERGENS = [
-    ["gluten", "zboża zawierające gluten", "cereals containing gluten", "glutenhaltiges Getreide", "obiloviny obsahující lepek", "obilniny obsahujúce lepok", "céréales contenant du gluten", /pszen|żyt|jęczmie|owies|owsian|orkisz|gluten|kamut|bułk|chleb|pšen|oves|žit|ječm|jačm|wheat|oat|barley|rye|weizen|hafer|roggen|gerste|blé|avoine|seigle/i],
+    ["gluten", "zboża zawierające gluten", "cereals containing gluten", "glutenhaltiges Getreide", "obiloviny obsahující lepek", "obilniny obsahujúce lepok", "céréales contenant du gluten", /pszen|żyt|jęczmie|owies|owsian|orkisz|gluten|kamut|bułk|chleb|pšen|oves|žit|ječm|jačm|wheat|oat|barley|rye|weizen|hafer|roggen|gerste|blé|avoine|seigle|пшени|овс|ячмен|ржан|рожь|глютен/i],
     ["skorupiaki", "skorupiaki", "crustaceans", "Krebstiere", "korýši", "kôrovce", "crustacés", /skorupia|krewet|krab|homar|langust/i],
-    ["jaja", "jaja", "eggs", "Eier", "vejce", "vajcia", "œufs", /jaj|jajk|vejc|vajc|vaj[ií]|eggs?\b|eier?\b|œuf/i],
-    ["ryby", "ryby", "fish", "Fisch", "ryby", "ryby", "poissons", /ryb|łoso|dorsz|tuńczyk|śledź|makrel|sardyn|anchois/i],
-    ["orzeszki_ziemne", "orzeszki ziemne (arachidowe)", "peanuts", "Erdnüsse", "podzemnice olejná (arašídy)", "arašidy", "arachides", /orzesz\w* ziemn|arachid|arašíd|arašid|peanut|erdnuss/i],
-    ["soja", "soja", "soybeans", "Soja", "sója", "sója", "soja", /soj|soi\b|sój|sóji|soy/i],
-    ["mleko", "mleko (w tym laktoza)", "milk (including lactose)", "Milch (einschließlich Laktose)", "mléko (včetně laktózy)", "mlieko (vrátane laktózy)", "lait (y compris le lactose)", /mlek|mlecz|śmietan|masł|ser\b|serw|jogurt|kefir|laktoz|serwatk|kazein|mlék|mléč|mliek|mlieč|másl|masl|smetan|sýr|milk|butter|cream|cheese|milch|sahne|käse|lait|beurre|crème|fromage/i],
-    ["orzechy", "orzechy", "nuts", "Schalenfrüchte", "skořápkové plody", "orechy", "fruits à coque", /migdał|orzech|nerkowc|pekan|pistacj|makadami|brazylij|laskow|włosk|lísk|ořech|orech|lieskov|mandl|hazelnut|almond|walnut|haselnuss|walnuss|noisette|amande|noix/i],
-    ["seler", "seler", "celery", "Sellerie", "celer", "zeler", "céleri", /seler/i],
-    ["gorczyca", "gorczyca", "mustard", "Senf", "hořčice", "horčica", "moutarde", /gorczy|musztard/i],
-    ["sezam", "nasiona sezamu", "sesame seeds", "Sesamsamen", "sezamová semena", "sezamové semená", "graines de sésame", /sezam|sesam|sésam/i],
+    ["jaja", "jaja", "eggs", "Eier", "vejce", "vajcia", "œufs", /jaj|jajk|vejc|vajc|vaj[ií]|eggs?\b|eier?\b|œuf|яйц/i],
+    ["ryby", "ryby", "fish", "Fisch", "ryby", "ryby", "poissons", /ryb|łoso|dorsz|tuńczyk|śledź|makrel|sardyn|anchois|рыб|лосос|треск/i],
+    ["orzeszki_ziemne", "orzeszki ziemne (arachidowe)", "peanuts", "Erdnüsse", "podzemnice olejná (arašídy)", "arašidy", "arachides", /orzesz\w* ziemn|arachid|arašíd|arašid|peanut|erdnuss|арахис/i],
+    ["soja", "soja", "soybeans", "Soja", "sója", "sója", "soja", /soj|soi\b|sój|sóji|soy|сои\b|соя|соев/i],
+    ["mleko", "mleko (w tym laktoza)", "milk (including lactose)", "Milch (einschließlich Laktose)", "mléko (včetně laktózy)", "mlieko (vrátane laktózy)", "lait (y compris le lactose)", /mlek|mlecz|śmietan|masł|ser\b|serw|jogurt|kefir|laktoz|serwatk|kazein|mlék|mléč|mliek|mlieč|másl|masl|smetan|sýr|milk|butter|cream|cheese|milch|sahne|käse|lait|beurre|crème|fromage|молок|молоч|сливоч|сыр|лактоз|сыворот/i],
+    ["orzechy", "orzechy", "nuts", "Schalenfrüchte", "skořápkové plody", "orechy", "fruits à coque", /migdał|orzech|nerkowc|pekan|pistacj|makadami|brazylij|laskow|włosk|lísk|ořech|orech|lieskov|mandl|hazelnut|almond|walnut|haselnuss|walnuss|noisette|amande|noix|орех|фундук|миндал/i],
+    ["seler", "seler", "celery", "Sellerie", "celer", "zeler", "céleri", /seler|celer|zeler|sellerie|celery|céleri|сельдере/i],
+    ["gorczyca", "gorczyca", "mustard", "Senf", "hořčice", "horčica", "moutarde", /gorczy|musztard|hořčic|horčic|senf|mustard|moutarde|горчиц/i],
+    ["sezam", "nasiona sezamu", "sesame seeds", "Sesamsamen", "sezamová semena", "sezamové semená", "graines de sésame", /sezam|sesam|sésam|кунжут/i],
     ["siarczyny", "dwutlenek siarki i siarczyny (powyżej 10 mg/kg lub 10 mg/l w przeliczeniu na SO₂)", "sulphur dioxide and sulphites", "Schwefeldioxid und Sulphite", "oxid siřičitý a siřičitany", "oxid siričitý a siričitany", "anhydride sulfureux et sulfites", /siarczyn|dwutlenek siarki|disiarczyn|e ?22[0-8]/i],
     ["lubin", "łubin", "lupin", "Lupinen", "vlčí bob (lupina)", "vlčí bôb", "lupin", /łubin/i],
     ["mieczaki", "mięczaki", "molluscs", "Weichtiere", "měkkýši", "mäkkýše", "mollusques", /mięczak|małż|ostryg|kalmar|ośmiorni|ślimak/i],
   ];
   const AL_IDX = { pl: 1, en: 2, de: 3, cs: 4, sk: 5, fr: 6 };
-  const allergenName = (key, lang) => { const a = ALLERGENS.find((x) => x[0] === key); return a ? a[AL_IDX[lang] || 1] : key; };
+  const AL_RU = { gluten: "злаки, содержащие глютен", skorupiaki: "ракообразные", jaja: "яйца", ryby: "рыба", orzeszki_ziemne: "арахис", soja: "соя", mleko: "молоко (включая лактозу)", orzechy: "орехи", seler: "сельдерей", gorczyca: "горчица", sezam: "кунжут", siarczyny: "диоксид серы и сульфиты", lubin: "люпин", mieczaki: "моллюски" };
+  const allergenName = (key, lang, card) => { const t = card?.tr?.[lang]?.may?.[key]; if (t) return t; if (lang === "ru") return AL_RU[key] || key; const a = ALLERGENS.find((x) => x[0] === key); return a ? a[AL_IDX[lang] || 1] : key; };
 
   // ---------- Sformułowania prawne (wersje obce – do weryfikacji przez osobę znającą język i przepisy kraju) ----------
   const P = {
@@ -44,12 +47,17 @@
     sk: { ing: "Zloženie", may: "Môže obsahovať", bb: "Minimálna trvanlivosť do", bbe: "Minimálna trvanlivosť do konca", ub: "Spotrebujte do", store: "Skladovanie", net: "Čistá hmotnosť", vol: "Čistý objem", drained: "Hmotnosť pevného podielu", nut: "Výživové údaje na 100 g", nutml: "Výživové údaje na 100 ml", energy: "Energetická hodnota", fat: "Tuky", sat: "z toho nasýtené mastné kyseliny", carb: "Sacharidy", sugar: "z toho cukry", fibre: "Vláknina", protein: "Bielkoviny", salt: "Soľ", op: "Výrobca", imp: "Dovozca", lot: "Šarža", origin: "Krajina pôvodu", map: "Balené v ochrannej atmosfére.", sweet: "Obsahuje sladidlo.", sweets: "Obsahuje sladidlá.", sugsweet: "Obsahuje cukor a sladidlo.", aspart: "Obsahuje zdroj fenylalanínu.", polyol: "Nadmerná konzumácia môže mať laxatívne účinky.", caffeine: "Vysoký obsah kofeínu. Neodporúča sa pre deti a tehotné alebo dojčiace ženy.", azo: "môže nepriaznivo ovplyvňovať činnosť a pozornosť detí", thawed: "rozmrazený", deep: "hlboko zmrazený", refreeze: "Po rozmrazení opätovne nezmrazovať.", frozenOn: "Zmrazené dňa", water: "voda", useBy: "Návod na použitie", afterOpen: "Po otvorení", lotByDate: "Dátum je zároveň číslom šarže.", dateWhere: "pozri obal" },
     fr: { ing: "Ingrédients", may: "Peut contenir", bb: "À consommer de préférence avant le", bbe: "À consommer de préférence avant fin", ub: "À consommer jusqu'au", store: "Conservation", net: "Poids net", vol: "Volume net", drained: "Poids net égoutté", nut: "Déclaration nutritionnelle pour 100 g", nutml: "Déclaration nutritionnelle pour 100 ml", energy: "Énergie", fat: "Matières grasses", sat: "dont acides gras saturés", carb: "Glucides", sugar: "dont sucres", fibre: "Fibres alimentaires", protein: "Protéines", salt: "Sel", op: "Fabricant", imp: "Importateur", lot: "Lot", origin: "Pays d'origine", map: "Conditionné sous atmosphère protectrice.", sweet: "Avec édulcorant.", sweets: "Avec édulcorants.", sugsweet: "Avec sucre et édulcorant.", aspart: "Contient une source de phénylalanine.", polyol: "Une consommation excessive peut avoir des effets laxatifs.", caffeine: "Teneur élevée en caféine. Déconseillé aux enfants et aux femmes enceintes ou allaitantes.", azo: "peut avoir des effets indésirables sur l'activité et l'attention chez les enfants", thawed: "décongelé", deep: "surgelé", refreeze: "Ne pas recongeler un produit décongelé.", frozenOn: "Congelé le", water: "eau", useBy: "Mode d'emploi", afterOpen: "Après ouverture", lotByDate: "La date sert de numéro de lot.", dateWhere: "voir emballage" },
   };
+  P.ru = { ing: "Состав", may: "Может содержать", bb: "Лучше употребить до", bbe: "Лучше употребить до конца", ub: "Употребить до", store: "Хранить", net: "Масса нетто", vol: "Объём нетто", drained: "Масса нетто без жидкости", nut: "Пищевая ценность в 100 г", nutml: "Пищевая ценность в 100 мл", energy: "Энергетическая ценность", fat: "Жиры", sat: "в том числе насыщенные жирные кислоты", carb: "Углеводы", sugar: "в том числе сахара", fibre: "Пищевые волокна", protein: "Белки", salt: "Соль", op: "Изготовитель", imp: "Импортёр", lot: "Партия", origin: "Страна происхождения", map: "Упаковано в защитной атмосфере.", sweet: "Содержит подсластитель.", sweets: "Содержит подсластители.", sugsweet: "Содержит сахар и подсластитель.", aspart: "Содержит источник фенилаланина.", polyol: "Чрезмерное употребление может оказывать слабительное действие.", caffeine: "Высокое содержание кофеина. Не рекомендуется детям, беременным и кормящим женщинам.", azo: "может оказывать отрицательное влияние на активность и внимание детей", thawed: "размороженный", deep: "быстрозамороженный", refreeze: "Повторно не замораживать после размораживания.", frozenOn: "Дата заморозки", water: "вода", useBy: "Способ применения", afterOpen: "После вскрытия", lotByDate: "Дата является номером партии.", dateWhere: "см. на упаковке" };
   const LANGS_WITH_PHRASES = Object.keys(P);
+  // Sformułowania prawne: wbudowane albo od tłumacza (języki bez wbudowanych formuł).
+  const phr = (card, lang) => P[lang] || { ...P.en, ...(card?.tr?.[lang]?.phrases || {}) };
 
   // ---------- Pomocnicze ----------
   const num = (v) => { const t = String(v ?? "").replace(",", ".").trim(); if (!t) return null; const n = Number(t); return Number.isFinite(n) ? n : null; };
   const fmt = (n, d) => (Math.round(n * 10 ** d) / 10 ** d).toFixed(d).replace(".", ",");
   const nameIn = (ing, lang) => (lang === "pl" ? ing.name : (ing.names && ing.names[lang]) || "");
+  // Tekst w języku etykiety: polski z karty; inne – ręczna poprawka użytkownika albo wynik tłumacza.
+  const trv = (card, lang, plVal, manual, key) => (lang === "pl" ? plVal : (manual && manual[lang]) || card?.tr?.[lang]?.[key] || "");
   const MEAT_ORIGIN = /wieprz|świni|baran|owc|koz|drob|drób|kurcz|indy|kacz|gęś/i;
 
   // Zaokrąglenia wartości odżywczej wg wytycznych KE z grudnia 2012 (tolerancje i zaokrąglenia).
@@ -106,6 +114,7 @@
   // Wyróżnienie alergenów: w tekście – WIELKIE LITERY (rozpoznawane przez analizę), w podglądzie – pogrubienie.
   function emphasize(text, keys, html) {
     let out = String(text || ""), hit = false;
+    if (/\*\*[^*]+\*\*/.test(out)) return { text: out.replace(/\*\*([^*]+)\*\*/g, (_, w) => (html ? `<b>${w}</b>` : w.toLocaleUpperCase())), hit: true };
     for (const [key, , , , , , , rx] of ALLERGENS) {
       if (keys && keys.length && !keys.includes(key)) continue;
       const g = new RegExp("(?<![\\p{L}])(?:" + rx.source + ")[\\p{L}]*", "giu");
@@ -116,23 +125,24 @@
 
   /** Wykaz składników w danym języku. */
   function ingredientList(card, lang, html) {
-    const m = masses(card), t = P[lang] || P.pl, miss = [];
+    const m = masses(card), t = phr(card, lang), miss = [];
     const rows = [...m.ings].sort((a, b) => num(b.mass) - num(a.mass));
-    const parts = [];
+    const parts = [], trI = card.tr?.[lang]?.ingredients || [], all = (card.ingredients || []).filter((x) => String(x.name || "").trim());
     for (const i of rows) {
-      let name = nameIn(i, lang);
+      const ti = trI[all.indexOf(i)] || {};
+      let name = nameIn(i, lang) || (lang !== "pl" ? ti.name : "");
       if (!name) { miss.push(i.name); name = `[${i.name} – brak tłumaczenia]`; }
       if (i.isWater) {
         const lostWater = m.total - m.final, rest = num(i.mass) - lostWater;
         if (!(rest / m.final > 0.05)) continue;                     // zał. VII cz. A pkt 1: woda dodana ≤ 5% – nie podaje się
       }
-      let label = i.isAdditive && (i.function || "").trim() ? `${(lang === "pl" ? i.function : i.functions?.[lang] || i.function).trim()}: ${name}` : name;
+      let label = i.isAdditive && (i.function || "").trim() ? `${(lang === "pl" ? i.function : i.functions?.[lang] || ti.function || i.function).trim()}: ${name}` : name;
       const keys = i.allergens || [];
       const emph = emphasize(label, keys.length ? keys : null, html);
       label = emph.text;
       if (keys.length && !emph.hit) label = html ? `<b>${label}</b>` : label.toLocaleUpperCase("pl");
       if (i.quid) label += ` (${quid(i, m)})`;
-      const sub = lang === "pl" ? i.compound : i.compounds?.[lang];
+      const sub = lang === "pl" ? i.compound : i.compounds?.[lang] || ti.compound;
       if ((sub || "").trim()) label += ` (${emphasize(sub.trim(), null, html).text})`;
       parts.push(label);
     }
@@ -141,14 +151,14 @@
 
   /** Wszystkie bloki etykiety w jednym języku. */
   function build(card, lang = "pl", { html = false } = {}) {
-    const t = P[lang] || P.pl, b = {}, warn = [], missing = [];
-    const nm = lang === "pl" ? card.name : card.namesI18n?.[lang];
+    const t = phr(card, lang), b = {}, warn = [], missing = [];
+    const nm = trv(card, lang, card.name, card.namesI18n, "name");
     if (!nm) missing.push("nazwa w tym języku");
     const proc = card.process || {};
     const state = proc.frozen === "thawed" ? `, ${t.thawed}` : proc.frozen === "deep" ? `, ${t.deep}` : "";
     b.name = (nm || `[${card.name || "nazwa"} – brak tłumaczenia]`) + state;
     const il = ingredientList(card, lang, html); b.ingredients = il.text; missing.push(...il.missing.map((x) => `składnik „${x}”`));
-    const may = (card.mayContain || []).map((k) => allergenName(k, lang));
+    const may = (card.mayContain || []).map((k) => allergenName(k, lang, card));
     if (may.length) b.mayContain = `${t.may}: ${may.join(", ")}.`;
     // Ilość netto
     const n = card.net || {};
@@ -157,18 +167,18 @@
       b.net = `${liquid ? t.vol : t.net}: ${String(n.value).replace(".", ",")} ${n.unit}${n.e ? " ℮" : ""}` + (num(n.drained) != null ? ` · ${t.drained}: ${String(n.drained).replace(".", ",")} g` : "");
     }
     // Data (zał. X): do 3 mies. dzień+miesiąc, 3–18 mies. miesiąc+rok, ponad 18 mies. rok.
-    const d = card.durability || {}, where = (lang === "pl" ? d.where : d.wheres?.[lang]) || t.dateWhere;
+    const d = card.durability || {}, where = trv(card, lang, d.where, d.wheres, "where") || t.dateWhere;
     if (d.type === "useby") b.date = `${t.ub}: ${where}`;
     else if (d.type === "min") b.date = `${num(d.months) != null && num(d.months) < 3 ? t.bb : t.bbe}: ${where}`;
-    const st = lang === "pl" ? d.storage : d.storages?.[lang];
+    const st = trv(card, lang, d.storage, d.storages, "storage");
     if ((st || "").trim()) b.storage = `${t.store}: ${st.trim()}`;
-    const ao = lang === "pl" ? d.afterOpening : d.afterOpenings?.[lang];
+    const ao = trv(card, lang, d.afterOpening, d.afterOpenings, "afterOpening");
     if ((ao || "").trim()) b.storage = `${b.storage ? b.storage + " " : ""}${t.afterOpen}: ${ao.trim()}`;
-    const us = lang === "pl" ? d.usage : d.usages?.[lang];
+    const us = trv(card, lang, d.usage, d.usages, "usage");
     if ((us || "").trim()) b.usage = `${t.useBy}: ${us.trim()}`;
     // Partia (dyr. 2011/91/UE art. 5: data zastępuje partię tylko z dniem i miesiącem)
     if (card.lotByDate && d.type && (d.type === "useby" || num(d.months) < 3)) b.lot = t.lotByDate;
-    else b.lot = `${t.lot}: ${(card.lotWhere || "").trim() || "L…"}`;
+    else b.lot = `${t.lot}: ${(trv(card, lang, card.lotWhere, card.lotWheres, "lot") || card.lotWhere || "").trim() || "L…"}`;
     // Podmiot
     const op = card.operator || {};
     if ((op.name || "").trim()) b.operator = `${t.op}: ${op.name.trim()}${op.address ? ", " + op.address.trim() : ""}`;
@@ -176,7 +186,8 @@
     if ((im.name || "").trim()) b.importer = `${t.imp}: ${im.name.trim()}${im.address ? ", " + im.address.trim() : ""}`;
     // Pochodzenie
     const o = card.origin || {};
-    if ((o.country || "").trim()) b.origin = `${t.origin}: ${o.country.trim()}${o.primary && o.primaryOrigin ? `. ${o.primary}: ${o.primaryOrigin}` : ""}`;
+    const oc = trv(card, lang, o.country, null, "originCountry") || o.country, op1 = trv(card, lang, o.primary, null, "primary") || o.primary, op2 = trv(card, lang, o.primaryOrigin, null, "primaryOrigin") || o.primaryOrigin;
+    if ((o.country || "").trim()) b.origin = `${t.origin}: ${String(oc).trim()}${op1 && op2 ? `. ${op1}: ${op2}` : ""}`;
     // Napisy wymagane procesem i składem (zał. III, art. 10)
     const s = [];
     if (proc.map) s.push(t.map);
@@ -252,14 +263,16 @@
     if (card.origin?.country && card.origin?.primary && !card.origin?.primaryOrigin) add("uwaga", "Podano kraj pochodzenia: jeśli składnik podstawowy pochodzi z innego kraju, trzeba to wskazać.", "art. 26 ust. 3, rozp. wyk. 2018/775");
     const sz = minSizes(card);
     add("uwaga", `Na projekcie do druku: mała litera „x” co najmniej ${String(sz.xHeight).replace(".", ",")} mm${sz.digits ? `, cyfry ilości nominalnej co najmniej ${sz.digits} mm` : ""}${sz.eSign ? ", znak ℮ co najmniej 3 mm" : ""}; nazwa i ilość netto w jednym polu widzenia.`, "art. 13, zał. IV; PL rozp. MG (towary paczkowane)");
-    // Języki rynków
+    // Języki etykiety i rynków
+    const LL = labelLangs(card);
+    const translated = (l) => l === "pl" || ((card.namesI18n?.[l] || card.tr?.[l]?.name) && m.ings.every((i, k) => i.names?.[l] || card.tr?.[l]?.ingredients?.[(card.ingredients || []).filter((x) => String(x.name || "").trim()).indexOf(i)]?.name));
+    for (const l of LL) if (!translated(l)) add("brak", `Język ${LANG_NAME[l] || l}: brak tłumaczenia – użyj przycisku „Przetłumacz automatycznie”.`, "art. 15");
+    for (const l of LL) if (l !== "pl" && translated(l)) add("uwaga", `Język ${LANG_NAME[l] || l}: tłumaczenie automatyczne – przed drukiem sprawdza je osoba znająca język i przepisy kraju.`, "art. 15");
+    if (LL.includes("ru")) add("uwaga", "Język rosyjski: kreator tłumaczy treść według wymagań UE. Rynki Euroazjatyckiej Unii Gospodarczej (np. Rosja, Kazachstan) mają własne przepisy (TR TS 022/2011) – kreator ich nie stosuje.", "art. 15; TR TS 022/2011");
     for (const c of markets) {
       const langs = EU[c][1];
-      const have = langs.filter((l) => l === "pl" || (card.namesI18n?.[l] && m.ings.every((i) => i.names?.[l])));
-      if (!have.length) add("brak", `${EU[c][0]}: brak tłumaczenia nazwy i składników na język: ${langs.map((l) => LANG_NAME[l]).join(" / ")}.`, "art. 15");
-      const noPh = langs.filter((l) => !LANGS_WITH_PHRASES.includes(l));
-      if (noPh.length && !have.some((l) => LANGS_WITH_PHRASES.includes(l))) add("uwaga", `${EU[c][0]}: kreator nie ma jeszcze sformułowań prawnych dla języka: ${noPh.map((l) => LANG_NAME[l]).join(" / ")} – nagłówki i formuły trzeba przetłumaczyć ręcznie.`, "art. 15");
-      if (c !== "PL") add("uwaga", `${EU[c][0]}: sprawdź przepisy krajowe (język urzędowy, oznaczenia sektorowe i krajowe). Kreator stosuje wymagania UE i polskie.`, "art. 15 ust. 2, art. 39");
+      if (!langs.some((l) => LL.includes(l))) add("brak", `${EU[c][0]}: etykieta musi mieć treść w języku: ${langs.map((l) => LANG_NAME[l]).join(" / ")}. Zaznacz go w „Języki etykiety”.`, "art. 15");
+      if (c !== "PL") add("uwaga", `${EU[c][0]}: sprawdź przepisy krajowe (oznaczenia sektorowe i krajowe). Kreator stosuje wymagania UE i polskie.`, "art. 15 ust. 2, art. 39");
     }
     return out;
   }
@@ -287,7 +300,8 @@
     return out;
   }
 
-  const API = { EU, LANG_NAME, ALLERGENS: ALLERGENS.map((a) => ({ key: a[0], pl: a[1] })), LANGS_WITH_PHRASES, build, check, compare, nutrition, minSizes, roundNut, masses };
+  function labelLangs(card) { const L = Array.isArray(card.labelLangs) && card.labelLangs.length ? card.labelLangs : ["pl", ...(card.markets || []).flatMap((c) => EU[c]?.[1] || [])]; return [...new Set(["pl", ...L])]; }
+  const API = { EU, LANG_NAME, LABEL_LANGS, labelLangs, ALLERGENS: ALLERGENS.map((a) => ({ key: a[0], pl: a[1] })), LANGS_WITH_PHRASES, build, check, compare, nutrition, minSizes, roundNut, masses };
   if (typeof module === "object" && module.exports) module.exports = API;
   G.JBKreator = API;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -50,7 +50,7 @@ function injectShell(){
         <a href="/quality/support/"><span>?</span><div><b>Wsparcie</b><small>Zgłoszenia i pomoc</small></div></a>
       </div>
     </div>
-    <button class="qa-feedback-fab" id="qaFeedbackFab" type="button" aria-label="Zgłoś problem lub pomysł">✦ Feedback</button>
+    <button class="qa-feedback-fab" id="qaFeedbackFab" type="button" aria-label="Zgłoś problem lub pomysł">✦ Zgłoś uwagę</button>
     <div class="qa-modal-backdrop" id="qaFeedbackBackdrop" hidden>
       <div class="qa-modal" role="dialog" aria-modal="true" aria-labelledby="qaFeedbackTitle">
         <button class="qa-modal-close" id="qaFeedbackClose" type="button">×</button>

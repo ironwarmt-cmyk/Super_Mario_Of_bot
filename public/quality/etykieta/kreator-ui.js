@@ -12,7 +12,8 @@
   const ROLES = [["producent", "Producent pod własną nazwą"], ["marka", "Produkuję pod marką klienta"], ["paczkujacy", "Paczkujący / konfekcjonujący"], ["importer", "Importer spoza UE"], ["dystrybutor", "Dystrybutor pod własną nazwą"]];
   const CHANNELS = [["detal", "Sklepy – konsument"], ["internet", "Sklep internetowy"], ["b2b", "Hurt / przetwórnia (B2B)"], ["gastro", "Gastronomia i żywienie zbiorowe"]];
   const NUT = [["fat", "tłuszcz"], ["sat", "nasycone"], ["carb", "węglowodany"], ["sugar", "cukry"], ["fibre", "błonnik"], ["protein", "białko"], ["salt", "sól"]];
-  const langs = () => [...new Set(["pl", ...card.markets.flatMap((c) => K.EU[c]?.[1] || [])])];
+  const langs = () => K.labelLangs(card);
+  const srcKey = () => JSON.stringify([card.name, card.ingredients.map((i) => [i.name, i.compound, i.function, i.isAdditive]), card.durability?.storage, card.durability?.where, card.durability?.afterOpening, card.durability?.usage, card.lotWhere, card.origin, card.mayContain]);
   const get = (path) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), card);
   const set = (path, v) => { const ks = path.split("."); let o = card; ks.slice(0, -1).forEach((k) => { if (o[k] == null || typeof o[k] !== "object") o[k] = /^\d+$/.test(ks[ks.indexOf(k) + 1]) ? [] : {}; o = o[k]; }); o[ks.at(-1)] = v; };
 
@@ -30,13 +31,14 @@
     <button type="button" class="btn small ghost" data-mode="B">B. Dane do etykiety</button>
     <button type="button" class="btn small ghost" data-mode="C">C. Uzupełnij mój wzór</button></div>
     <p class="muted" id="kModeHelp"></p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><select id="kList" style="flex:1;min-width:180px"></select><button type="button" class="btn small ghost" id="kNew">Nowa karta</button><button type="button" class="btn small ghost" id="kSave">Zapisz kartę</button><button type="button" class="btn small ghost" id="kExport">Eksport JSON</button><label class="btn small ghost" style="margin:0;cursor:pointer">Import JSON<input type="file" id="kImport" accept="application/json,.json" hidden></label></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><select id="kList" style="flex:1;min-width:180px"></select><button type="button" class="btn small ghost" id="kNew">Nowa karta</button><button type="button" class="btn small ghost" id="kSave">Zapisz kartę</button><button type="button" class="btn small ghost" id="kExport">Zapisz do pliku</button><label class="btn small ghost" style="margin:0;cursor:pointer">Wczytaj z pliku<input type="file" id="kImport" accept="application/json,.json" hidden></label></div>
     <div class="muted" id="kSaved"></div></div>
   <div class="card"><h2>1. Produkt i rynek</h2>
     <label>Nazwa prawna, zwyczajowa lub opisowa *</label><input data-k="name" placeholder="np. Kiełbasa wieprzowa parzona, wędzona">
     <label>Marka (nie zastępuje nazwy)</label><input data-k="brand">
     <div class="row"><div><label>Twoja rola</label><select data-k="role">${ROLES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></div>
     <div><label>Komu sprzedajesz</label><select data-k="channel">${CHANNELS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></div></div>
+    <label>Języki na etykiecie <small>(dane wpisujesz po polsku – kreator przetłumaczy)</small></label><div id="kLangSel" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px"></div>
     <label>Kraje sprzedaży (UE)</label><div id="kMarkets" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px"></div>
     <div class="muted" id="kLangs"></div></div>
   <div class="card"><h2>2. Podmiot odpowiedzialny (art. 8)</h2>
@@ -71,20 +73,24 @@
     <label>Może zawierać (tylko z oceny ryzyka linii)</label><div id="kMay" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 10px"></div>
     <label style="display:flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" data-k="mayContainRisk" style="width:auto"> Mam ocenę ryzyka zanieczyszczenia krzyżowego (BRCGS 5.3.6)</label>
     <div class="row"><div><label>Kraj pochodzenia (gdy podajesz lub gdy obowiązkowy)</label><input data-k="origin.country"></div><div><label>Składnik podstawowy</label><input data-k="origin.primary"></div><div><label>Jego pochodzenie</label><input data-k="origin.primaryOrigin"></div></div></div>
-  <div class="card" id="kI18n" hidden><h2>7. Tłumaczenia <small>(dla rynków poza Polską)</small></h2><div id="kI18nBody"></div>
-    <p class="muted">Nagłówki i formuły prawne (składniki, daty, tabela) kreator wstawia sam dla języków: polski, angielski, niemiecki, czeski, słowacki, francuski. Treść produktu (nazwa, składniki) tłumaczysz tutaj. Wersje obcojęzyczne sprawdza osoba znająca język i przepisy kraju.</p></div>
+  <div class="card" id="kI18n" hidden><h2>7. Tłumaczenie automatyczne</h2>
+    <p class="muted" style="margin-top:0">Wszystkie dane wpisujesz po polsku. Wbudowany tłumacz przekłada nazwę, składniki, alergeny i opisy na wybrane języki – z oficjalną terminologią rozporządzenia 1169/2011 w danym języku. Nagłówki i formuły prawne kreator wstawia sam.</p>
+    <button type="button" class="btn small" id="kTranslate">🌐 Przetłumacz automatycznie</button><div class="muted" id="kTrSt" style="margin-top:8px"></div>
+    <details id="kI18nDet" style="margin-top:10px"><summary class="muted">Sprawdź i popraw tłumaczenia</summary><div id="kI18nBody"></div></details>
+    <p class="muted">Tłumaczenie przed drukiem sprawdza osoba znająca język i przepisy kraju sprzedaży.</p></div>
   <div class="card" id="kOut"><h2 id="kOutH">Podgląd etykiety</h2><div id="kLangTabs" style="display:flex;gap:6px;flex-wrap:wrap"></div><div id="kPreview"></div><div id="kChecks"></div>
     <div id="kCmode" hidden><label>Tekst Twojego wzoru (z PDF, skanu lub przepisany)</label><textarea id="kPattern" class="mono"></textarea>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn small ghost" id="kFromAn">Wczytaj tekst z analizy (wgraj PDF lub zdjęcie w zakładce Analiza)</button><button type="button" class="btn small" id="kCompare">Porównaj z kartą produktu</button></div><div id="kCmp"></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <button type="button" class="btn small" id="kCheck">✅ Sprawdź prawnie (analiza etykiety)</button>
       <button type="button" class="btn small ghost" id="kPdf">📄 Pakiet danych PDF</button>
-      <button type="button" class="btn small ghost" id="kCsv">⬇️ Dane CSV</button>
+      <button type="button" class="btn small ghost" id="kCsv">⬇️ Tabela do Excela</button>
       <button type="button" class="btn small ghost" id="kCopy">📋 Kopiuj tekst</button></div>
     <p class="muted">Za informację na etykiecie odpowiada podmiot z art. 8 rozp. 1169/2011. Kreator przygotowuje treść i sprawdza ją; projekt do druku zatwierdzasz w swojej procedurze (BRCGS 5.2.1).</p></div>
 </section>`;
     const f = $("f"); f.parentNode.insertBefore(host, f);
     // Rynki i „może zawierać”
+    $("kLangSel").innerHTML = K.LABEL_LANGS.map((l) => `<label style="display:flex;gap:6px;align-items:center;margin:2px 0;color:var(--text)"><input type="checkbox" data-llang="${l}" style="width:auto" ${l === "pl" ? "checked disabled" : ""}> ${esc(K.LANG_NAME[l] || l)}</label>`).join("");
     $("kMarkets").innerHTML = Object.entries(K.EU).sort((a, b) => a[1][0].localeCompare(b[1][0], "pl")).map(([c, [n]]) => `<label style="display:flex;gap:6px;align-items:center;margin:2px 0;color:var(--text)"><input type="checkbox" data-market="${c}" style="width:auto"> ${n}</label>`).join("");
     $("kMay").innerHTML = K.ALLERGENS.map((a) => `<label style="display:flex;gap:6px;align-items:center;margin:2px 0;color:var(--text)"><input type="checkbox" data-may="${a.key}" style="width:auto"> ${esc(a.pl.split(" (")[0])}</label>`).join("");
     bind();
@@ -95,7 +101,7 @@
     const al = new Set(i.allergens || []);
     return `<div class="card" style="margin:8px 0;padding:12px" data-ing="${n}">
       <div class="row"><div style="flex:3"><label>Składnik ${n + 1}</label><input data-i="${n}.name" value="${esc(i.name)}" placeholder="np. mięso wieprzowe"></div><div><label>Masa, g</label><input data-i="${n}.mass" value="${esc(i.mass)}" inputmode="decimal"></div></div>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">${[["quid", "QUID (%)"], ["isWater", "woda dodana"], ["isAdditive", "dodatek"]].map(([k, t]) => `<label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--text)"><input type="checkbox" data-i="${n}.${k}" ${i[k] ? "checked" : ""} style="width:auto"> ${t}</label>`).join("")}<button type="button" class="btn small ghost" data-del="${n}">Usuń</button></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">${[["quid", "podaj zawartość % (QUID)"], ["isWater", "woda dodana"], ["isAdditive", "dodatek do żywności"]].map(([k, t]) => `<label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--text)"><input type="checkbox" data-i="${n}.${k}" ${i[k] ? "checked" : ""} style="width:auto"> ${t}</label>`).join("")}<button type="button" class="btn small ghost" data-del="${n}">Usuń</button></div>
       ${i.isAdditive ? `<label>Kategoria funkcjonalna (np. przeciwutleniacz)</label><input data-i="${n}.function" value="${esc(i.function)}">` : ""}
       <label>Składniki złożone (gdy surowiec ma własny skład)</label><input data-i="${n}.compound" value="${esc(i.compound)}" placeholder="np. mąka pszenna, woda, sól">
       <label>Alergeny w tym składniku</label><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 8px">${K.ALLERGENS.map((a) => `<label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--text);font-size:13px"><input type="checkbox" data-ia="${n}" value="${a.key}" ${al.has(a.key) ? "checked" : ""} style="width:auto"> ${esc(a.pl.split(" (")[0])}</label>`).join("")}</div>
@@ -107,14 +113,17 @@
   function renderI18n() {
     const L = langs().filter((l) => l !== "pl");
     $("kI18n").hidden = !L.length;
-    $("kLangs").textContent = `Języki etykiety: ${langs().map((l) => K.LANG_NAME[l] || l).join(", ")}. Język ustala państwo sprzedaży (art. 15) – sprawdź przepisy krajowe.`;
+    $("kLangs").textContent = `Etykieta w językach: ${langs().map((l) => K.LANG_NAME[l] || l).join(", ")}. Język wymagany w kraju sprzedaży określa art. 15 i przepisy krajowe.`;
+    const stale = L.filter((l) => card.tr?.[l] && card.trKey !== srcKey()), none = L.filter((l) => !card.tr?.[l]);
+    $("kTrSt").textContent = none.length ? `Do przetłumaczenia: ${none.map((l) => K.LANG_NAME[l]).join(", ")}.` : stale.length ? "Zmieniono dane po polsku – przetłumacz ponownie." : `Przetłumaczono: ${L.map((l) => K.LANG_NAME[l]).join(", ")}.`;
+    const T = (l) => card.tr?.[l] || {}, all = card.ingredients;
     $("kI18nBody").innerHTML = L.map((l) => `<details open><summary><b>${esc(K.LANG_NAME[l] || l)}</b>${K.LANGS_WITH_PHRASES.includes(l) ? "" : " <span class='muted'>(nagłówki i formuły trzeba przetłumaczyć ręcznie)</span>"}</summary>
-      <label>Nazwa produktu</label><input data-k="namesI18n.${l}" value="${esc(card.namesI18n?.[l])}">
-      ${card.ingredients.map((i, n) => (i.name ? `<label>${esc(i.name)}</label><input data-i="${n}.names.${l}" value="${esc(i.names?.[l])}">${i.isAdditive ? `<input data-i="${n}.functions.${l}" value="${esc(i.functions?.[l])}" placeholder="kategoria funkcjonalna: ${esc(i.function)}" style="margin-top:4px">` : ""}${i.compound ? `<input data-i="${n}.compounds.${l}" value="${esc(i.compounds?.[l])}" placeholder="skład: ${esc(i.compound)}" style="margin-top:4px">` : ""}` : "")).join("")}
-      <label>Warunki przechowywania</label><input data-k="durability.storages.${l}" value="${esc(card.durability?.storages?.[l])}" placeholder="${esc(card.durability?.storage)}">
-      <label>Gdzie jest data</label><input data-k="durability.wheres.${l}" value="${esc(card.durability?.wheres?.[l])}" placeholder="${esc(card.durability?.where)}">
-      ${card.durability?.afterOpening ? `<label>Po otwarciu</label><input data-k="durability.afterOpenings.${l}" value="${esc(card.durability?.afterOpenings?.[l])}">` : ""}
-      ${card.durability?.usage ? `<label>Sposób użycia</label><input data-k="durability.usages.${l}" value="${esc(card.durability?.usages?.[l])}">` : ""}</details>`).join("");
+      <label>Nazwa produktu</label><input data-k="namesI18n.${l}" value="${esc(card.namesI18n?.[l] || T(l).name)}" placeholder="${esc(card.name)}">
+      ${all.filter((i) => i.name).map((i) => { const n = all.indexOf(i), ti = (T(l).ingredients || [])[all.filter((x) => String(x.name || "").trim()).indexOf(i)] || {}; return `<label>${esc(i.name)}</label><input data-i="${n}.names.${l}" value="${esc(i.names?.[l] || ti.name)}">${i.isAdditive ? `<input data-i="${n}.functions.${l}" value="${esc(i.functions?.[l] || ti.function)}" placeholder="kategoria funkcjonalna: ${esc(i.function)}" style="margin-top:4px">` : ""}${i.compound ? `<input data-i="${n}.compounds.${l}" value="${esc(i.compounds?.[l] || ti.compound)}" placeholder="skład: ${esc(i.compound)}" style="margin-top:4px">` : ""}`; }).join("")}
+      <label>Warunki przechowywania</label><input data-k="durability.storages.${l}" value="${esc(card.durability?.storages?.[l] || T(l).storage)}" placeholder="${esc(card.durability?.storage)}">
+      <label>Gdzie jest data</label><input data-k="durability.wheres.${l}" value="${esc(card.durability?.wheres?.[l] || T(l).where)}" placeholder="${esc(card.durability?.where)}">
+      ${card.durability?.afterOpening ? `<label>Po otwarciu</label><input data-k="durability.afterOpenings.${l}" value="${esc(card.durability?.afterOpenings?.[l] || T(l).afterOpening)}">` : ""}
+      ${card.durability?.usage ? `<label>Sposób użycia</label><input data-k="durability.usages.${l}" value="${esc(card.durability?.usages?.[l] || T(l).usage)}">` : ""}</details>`).join("");
   }
 
   // ---------- Wynik ----------
@@ -151,6 +160,7 @@
     document.querySelectorAll("#kreator [data-k]").forEach((el) => { const v = get(el.dataset.k); if (el.type === "checkbox") el.checked = !!v; else el.value = v ?? ""; });
     document.querySelectorAll("#kreator [data-market]").forEach((el) => (el.checked = card.markets.includes(el.dataset.market)));
     document.querySelectorAll("#kreator [data-may]").forEach((el) => (el.checked = (card.mayContain || []).includes(el.dataset.may)));
+    document.querySelectorAll("#kreator [data-llang]").forEach((el) => (el.checked = langs().includes(el.dataset.llang)));
     renderIngs(); renderI18n(); render();
   }
   const download = (name, data, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
@@ -177,6 +187,22 @@
     const rows = [["język", "element", "treść"]];
     for (const l of langs()) { const b = K.build(card, l).blocks; [["nazwa", b.name], ["składniki", b.ingredients], ["może zawierać", b.mayContain], ...(b.statements || []).map((s) => ["napis obowiązkowy", s]), ["ilość netto", b.net], ["data", b.date], ["przechowywanie", b.storage], ["sposób użycia", b.usage], ["partia", b.lot], ["pochodzenie", b.origin], ["podmiot", b.operator], ["importer", b.importer], ...(b.nutrition ? b.nutrition.rows.map((r) => [`wartość odżywcza: ${r[0]}`, r[1]]) : [])].filter((r) => r[1]).forEach((r) => rows.push([l, ...r])); }
     download(`Dane_do_etykiety_${slug()}.csv`, "﻿" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n"), "text/csv");
+  }
+
+  // ---------- Tłumacz (serwer: lib/label-translate.js) ----------
+  let busy = false;
+  async function translate(L) {
+    if (busy || !L.length) return;
+    if (!card.name || !card.ingredients.some((i) => i.name)) { $("kTrSt").textContent = "Najpierw wpisz nazwę produktu i składniki."; return; }
+    busy = true; const btn = $("kTranslate"); btn.disabled = true; $("kTrSt").textContent = `Tłumaczę na: ${L.map((l) => K.LANG_NAME[l]).join(", ")}…`;
+    try {
+      const { d } = await window.api({ action: "label_translate", card, langs: L });
+      if (!d.ok) throw new Error(d.error || "Tłumacz niedostępny");
+      card.tr = { ...(card.tr || {}), ...d.tr }; card.trKey = srcKey();
+      $("kTrSt").textContent = `Przetłumaczono: ${Object.keys(d.tr).map((l) => K.LANG_NAME[l]).join(", ")}. Sprawdź tłumaczenia przed drukiem.`;
+      renderI18n(); render();
+    } catch (e) { $("kTrSt").textContent = `Nie udało się przetłumaczyć: ${e.message || e}`; }
+    finally { busy = false; btn.disabled = false; }
   }
 
   // ---------- Tryb C ----------
@@ -216,14 +242,17 @@
       if (el.dataset.k) { set(el.dataset.k, el.type === "checkbox" ? el.checked : el.value); if (/^(durability\.(afterOpening|usage)|name)$/.test(el.dataset.k)) renderI18n(); later(); }
       else if (el.dataset.i) { const [n, ...p] = el.dataset.i.split("."); const ing = card.ingredients[Number(n)]; let o = ing; p.slice(0, -1).forEach((k) => (o = o[k] ||= {})); o[p.at(-1)] = el.type === "checkbox" ? el.checked : el.value; if (p[0] === "isAdditive" || (p[0] === "name" && !el.closest("#kI18n")) || p[0] === "compound") { if (p[0] === "isAdditive") renderIngs(); renderI18n(); } later(); }
       else if (el.dataset.ia != null) { const ing = card.ingredients[Number(el.dataset.ia)]; const s = new Set(ing.allergens || []); el.checked ? s.add(el.value) : s.delete(el.value); ing.allergens = [...s]; later(); }
-      else if (el.dataset.market) { const s = new Set(card.markets); el.checked ? s.add(el.dataset.market) : s.delete(el.dataset.market); if (!s.size) s.add("PL"); card.markets = [...s]; renderI18n(); later(); }
+      else if (el.dataset.market) { const s = new Set(card.markets); el.checked ? s.add(el.dataset.market) : s.delete(el.dataset.market); if (!s.size) s.add("PL"); card.markets = [...s];
+        if (el.checked) { const ll = new Set(langs()); const need = K.EU[el.dataset.market][1]; if (!need.some((l) => ll.has(l))) ll.add(need[0]); card.labelLangs = [...ll]; document.querySelectorAll("#kreator [data-llang]").forEach((x) => (x.checked = ll.has(x.dataset.llang))); }
+        renderI18n(); later(); }
+      else if (el.dataset.llang) { const ll = new Set(langs()); el.checked ? ll.add(el.dataset.llang) : ll.delete(el.dataset.llang); card.labelLangs = [...ll]; renderI18n(); later(); }
       else if (el.dataset.may) { const s = new Set(card.mayContain || []); el.checked ? s.add(el.dataset.may) : s.delete(el.dataset.may); card.mayContain = [...s]; later(); }
     });
     root.addEventListener("change", (e) => { if (e.target.type === "checkbox" || e.target.tagName === "SELECT") e.target.dispatchEvent(new Event("input", { bubbles: true })); });
     root.addEventListener("click", (e) => {
       const t = e.target;
       if (t.dataset.mode) { mode = t.dataset.mode; render(); }
-      else if (t.dataset.lang) { lang = t.dataset.lang; render(); }
+      else if (t.dataset.lang) { lang = t.dataset.lang; if (lang !== "pl" && !card.tr?.[lang]) translate([lang]); render(); }
       else if (t.dataset.del != null) { card.ingredients.splice(Number(t.dataset.del), 1); if (!card.ingredients.length) card.ingredients.push({ name: "", mass: "" }); renderIngs(); renderI18n(); render(); }
     });
     $("kAddIng").onclick = () => { card.ingredients.push({ name: "", mass: "" }); renderIngs(); };
@@ -238,6 +267,7 @@
     $("kCheck").onclick = toAnalysis;
     $("kFromAn").onclick = () => { $("kPattern").value = $("label_text").value || ""; if (!$("kPattern").value) alert("Najpierw wgraj wzór (PDF lub zdjęcie) w zakładce Analiza – odczytany tekst pojawi się tutaj."); };
     $("kCompare").onclick = compare;
+    $("kTranslate").onclick = () => translate(langs().filter((l) => l !== "pl"));
     listCards(); fill();
   }
 

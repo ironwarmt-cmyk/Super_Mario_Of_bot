@@ -41,7 +41,7 @@ const de = K.build(card, "de");
 ok(de.blocks.ingredients.startsWith("Zutaten: Schweinefleisch"), "wersja niemiecka");
 ok(/Zu verbrauchen bis/.test(de.blocks.date), "formuła daty po niemiecku");
 const chk = K.check(card);
-ok(chk.some((x) => x.st === "brak" && /Czechy/.test(x.msg)), "brak czeskiego tłumaczenia wykryty");
+ok(chk.some((x) => x.st === "brak" && /czeski: brak tłumaczenia/.test(x.msg)), "brak czeskiego tłumaczenia wykryty");
 ok(chk.some((x) => /0,9 mm/.test(x.msg)), "powierzchnia < 80 cm² → 0,9 mm");
 ok(chk.some((x) => /cyfry ilości nominalnej co najmniej 4 mm/.test(x.msg)), "300 g → cyfry 4 mm");
 ok(!chk.some((x) => x.st === "brak" && /pochodzenia|chowu/.test(x.msg)), "mięso z krajem pochodzenia – bez braku");
@@ -51,4 +51,15 @@ ok(cb.some((x) => /oceny ryzyka/.test(x.msg)) && cb.some((x) => /już składniki
 ok(K.build(bad, "pl").blocks.date.startsWith("Najlepiej spożyć przed końcem"), "12 miesięcy → „przed końcem”");
 const cmp = K.compare("Kiełbasa wieprzowa parzona\nSkładniki: mięso wieprzowe, sól\n300 g\nPrzykład Sp. z o.o., ul. Polna 1", pl);
 ok(cmp.find((x) => x.what === "Data" && !x.ok) && cmp.find((x) => x.what === "Wykaz składników" && x.ok), "tryb C: brak daty wykryty, wykaz jest");
+// Tłumaczenie z serwera (tr) i język rosyjski
+const tc = { ...card, labelLangs: ["pl", "en", "ru", "uk"], tr: {
+  ru: { name: "Колбаса варёная свиная", ingredients: [{ name: "свинина" }, { name: "вода" }, { name: "соль" }, { name: "горчица" }, { name: "аскорбинат натрия", function: "антиоксидант" }], storage: "при температуре от 0 °C до 4 °C", where: "дата на боковой стороне упаковки", may: { seler: "сельдерей" } },
+  uk: { name: "Ковбаса варена свиняча", ingredients: [{ name: "свинина" }, { name: "вода" }, { name: "сіль" }, { name: "гірчиця", compound: "**гірчиця**, оцет" }, { name: "аскорбат натрію", function: "антиоксидант" }], phrases: { ing: "Склад", may: "Може містити", ub: "Вжити до" }, may: { seler: "селера" } } } };
+const ru = K.build(tc, "ru");
+ok(ru.blocks.ingredients.startsWith("Состав: свинина (91%)") && /ГОРЧИЦА/.test(ru.blocks.ingredients) && /антиоксидант: аскорбинат натрия/.test(ru.blocks.ingredients), "rosyjski: formuły wbudowane + tłumaczenie z serwera, alergen wyróżniony");
+ok(ru.blocks.mayContain === "Может содержать: сельдерей." && /^Употребить до: дата на боковой/.test(ru.blocks.date), "rosyjski: może zawierać i data");
+const uk = K.build(tc, "uk");
+ok(uk.blocks.ingredients.startsWith("Склад: свинина") && /ГІРЧИЦЯ, оцет/.test(uk.blocks.ingredients) && uk.blocks.mayContain === "Може містити: селера.", "ukraiński: formuły od tłumacza, znaczniki alergenów **");
+const ck = K.check(tc);
+ok(ck.some((x) => /rosyjski: tłumaczenie automatyczne/.test(x.msg)) && ck.some((x) => /TR TS 022/.test(x.msg)) && ck.some((x) => /angielski: brak tłumaczenia/.test(x.msg)) && ck.some((x) => /Niemcy: etykieta musi mieć treść w języku: niemiecki/.test(x.msg)), "kontrola języków etykiety i rynków");
 console.log(`OK – ${n} sprawdzeń`);

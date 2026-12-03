@@ -407,6 +407,14 @@ export default async function handler(req, res) {
 
   // Worker kolejki VIP (Supabase cron co minutę, nagłówek x-bot-secret jak w /api/maintenance).
   // Przegląd tygodniowy analizy etykiet (Supabase cron w poniedziałek): lekcje do zatwierdzenia + zmiany w prawie.
+  // Tłumacz kreatora etykiet – wywołanie serwerowe (testy, nagrania): ten sam kod co dla użytkownika.
+  if (req.body?.action === "label_translate_server") {
+    const token = process.env.TELEGRAM_BOT_TOKEN || "";
+    const expected = token ? crypto.createHash("sha256").update(token).digest("hex") : "";
+    if (!expected || req.headers["x-bot-secret"] !== expected) return json(res, 401, { ok: false, error: "Unauthorized" });
+    const { translateCard } = await import("../lib/label-translate.js");
+    return json(res, 200, await translateCard(req.body?.card || {}, req.body?.langs || []));
+  }
   if (req.body?.action === "label_learning_digest") {
     const token = process.env.TELEGRAM_BOT_TOKEN || "";
     const expected = token ? crypto.createHash("sha256").update(token).digest("hex") : "";
@@ -515,6 +523,17 @@ export default async function handler(req, res) {
           : { ok: false, message: "Wysyłka raportu na e-mail działa tylko przy logowaniu e-mailem (nie przez Telegram). Raport i PDF są w module." };
       }
       return json(res, out.status || 200, out.body);
+    }
+    // Kreator etykiety: tłumaczenie karty produktu (wpisanej po polsku) na wybrane języki etykiety.
+    if (action === "label_translate") {
+      if (!UNLIMITED.has(Number(user.id))) {
+        const { labelQuota } = await import("../lib/quality-jobs.js");
+        const q = await labelQuota(user.id).catch(() => ({ tier: 0 }));
+        if (!q.tier) return json(res, 402, { ok: false, error: "Kreator etykiety jest dostępny od pakietu BASIC." });
+      }
+      const { translateCard } = await import("../lib/label-translate.js");
+      const out = await translateCard(req.body?.card || {}, req.body?.langs || []);
+      return json(res, out.ok ? 200 : 502, out);
     }
     if (action === "label_mail") {
       const out = await labelJob(user.id, String(req.body?.job_id || ""));
