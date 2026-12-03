@@ -46,7 +46,7 @@ function injectShell(){
         <a href="/quality/training/"><span>▣</span><div><b>Akademia</b><small>Szkolenia, testy, certyfikaty</small></div></a>
         <a href="/quality/emergency/"><span>⏱</span><div><b>Audyt za 7 dni</b><small>Emergency: plan, checklisty, CAPA</small></div></a>
         <a href="/quality/game/"><span>🐭</span><div><b>Trening audytu</b><small>Gra Myszka Audytorka</small></div></a>
-        <a href="/quality/account/"><span>◎</span><div><b>Konto i pakiet</b><small>Płatności, grupy Telegram, dane</small></div></a>
+        <a href="/quality/account/"><span>◎</span><div><b>Konto i pakiet</b><small>Płatności, grupy, dane</small></div></a>
         <a href="/quality/support/"><span>?</span><div><b>Wsparcie</b><small>Zgłoszenia i pomoc</small></div></a>
       </div>
     </div>
