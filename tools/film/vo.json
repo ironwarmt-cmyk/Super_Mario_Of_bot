@@ -1,46 +1,37 @@
 {
- "style": "Doświadczony polski lektor reklamowy, mężczyzna, ekspert branży spożywczej. Pewny siebie, ciepły, wiarygodny, wyjaśnia spokojnie i wyraźnie krok po kroku, jak w dobrym poradniku na Instagramie. Krótka pauza po każdym zdaniu.",
+ "style": "Doświadczony polski lektor filmów instruktażowych, mężczyzna, ekspert jakości żywności. Mówi spokojnie, wyraźnie i nieśpiesznie, ciepło i rzeczowo, jak w dobrym szkoleniu krok po kroku. Naturalna intonacja, krótkie pauzy między zdaniami.",
  "ads": [
   {
-   "id": "jbs-p",
+   "id": "kr",
    "voice": "Charon",
    "lines": [
-    "Akcja na start! Pięć pierwszych osób dostaje miesiąc Premium, a kolejne pięć miesiąc Pro. Zobacz, co zrobić."
-   ]
-  },
-  {
-   "id": "jbs-1",
-   "voice": "Charon",
-   "lines": [
-    "Krok pierwszy. Obserwuj Jem Bezpiecznie na Instagramie i na TikToku."
-   ]
-  },
-  {
-   "id": "jbs-2",
-   "voice": "Charon",
-   "lines": [
-    "Krok drugi. Opublikuj na Instagramie post albo rolkę, nie relację. W opisie odpowiedz własnymi słowami na pytanie: czy wędzony ser zawsze widział dym? Najlepiej dodaj zdjęcie wędzonego produktu z twojej lodówki."
-   ]
-  },
-  {
-   "id": "jbs-3",
-   "voice": "Charon",
-   "lines": [
-    "Krok trzeci. Oznacz w tym poście nasze konto, Jem Bezpiecznie."
-   ]
-  },
-  {
-   "id": "jbs-4",
-   "voice": "Charon",
-   "lines": [
-    "Krok czwarty. Jeśli jesteś w pierwszej dziesiątce, napiszemy do ciebie na Instagramie. Odpisz adresem e-mail z aplikacji. Nie masz konta? Załóż je za darmo. W ciągu czterdziestu ośmiu godzin włączymy ci plan na miesiąc."
-   ]
-  },
-  {
-   "id": "jbs-f",
-   "voice": "Charon",
-   "lines": [
-    "Liczy się kolejność. Pełne zasady znajdziesz w linku w bio."
+    "W tym filmie pokażę krok po kroku, jak w QA Support stworzyć rozbudowaną, wieloskładnikową etykietę w czterech językach: polskim, angielskim, czeskim i rosyjskim. Wszystkie dane wpisujemy wyłącznie po polsku. Resztę zrobi wbudowany tłumacz.",
+    "Otwieramy zakładkę Etykieta i wybieramy Kreator etykiety. Tryb A oznacza etykietę od zera: wypełniamy kartę produktu, a treść etykiety powstaje automatycznie.",
+    "Krok pierwszy: produkt i rynek. Wpisujemy nazwę prawną albo opisową produktu. Pamiętaj, że marka nie zastępuje nazwy, dlatego wpisujemy ją w osobnym polu.",
+    "Teraz języki etykiety. Polski jest zaznaczony zawsze. Dodajemy angielski, czeski i rosyjski. Dane dalej wpisujemy tylko po polsku.",
+    "Zaznaczamy kraje sprzedaży: Polskę i Czechy. Kreator sprawdzi, czy każdy rynek ma na etykiecie swój język urzędowy.",
+    "Krok drugi: podmiot odpowiedzialny za informację o żywności. Podajemy nazwę i adres firmy, zgodnie z artykułem ósmym rozporządzenia o informowaniu konsumentów.",
+    "Krok trzeci: receptura. Każdy składnik wpisujemy z masą w chwili użycia, w gramach. Kolejność w wykazie składników ustali kreator, od największego udziału.",
+    "Przy każdym składniku zaznaczamy alergeny z załącznika drugiego. Na etykiecie zostaną automatycznie wyróżnione pogrubieniem, w każdym języku.",
+    "Płatki owsiane, czekolada i orzechy występują w nazwie produktu, więc zaznaczamy QUID. Kreator sam policzy ich zawartość procentową.",
+    "Czekolada to składnik złożony. Wpisujemy jej skład ze specyfikacji dostawcy, również po polsku.",
+    "Wodę oznaczamy jako wodę dodaną. Jeśli po wypieku stanowi mniej niż pięć procent produktu, nie trafi do wykazu składników.",
+    "Wodorowęglan sodu to dodatek do żywności. Zaznaczamy to pole i wpisujemy kategorię funkcjonalną: substancja spulchniająca.",
+    "Wypiek odparowuje część wody, dlatego wpisujemy ubytek masy. W tym przykładzie dwanaście procent.",
+    "Wartość odżywczą liczymy z receptury. Przy surowcu rozwijamy pole i wpisujemy dane na sto gramów ze specyfikacji dostawcy.",
+    "Tak samo uzupełniamy pozostałe surowce. Tabelę wartości odżywczej, razem z zaokrągleniami według wytycznych Komisji Europejskiej, kreator policzy sam.",
+    "Krok czwarty: proces i opakowanie. Opis procesu przyda się później w analizie prawnej. Podajemy też ilość netto, powierzchnię opakowania i znak e.",
+    "Krok piąty: trwałość i przechowywanie. Wybieramy datę minimalnej trwałości, okres z badań przechowalniczych, miejsce daty, warunki przechowywania i oznaczenie partii.",
+    "Krok szósty: informacja „może zawierać”. Dodajemy ją tylko na podstawie oceny ryzyka zanieczyszczenia krzyżowego na linii produkcyjnej.",
+    "Krok siódmy: tłumaczenie. Jednym przyciskiem wbudowany tłumacz przekłada nazwę, składniki, alergeny i opisy na angielski, czeski i rosyjski, z oficjalną terminologią przepisów.",
+    "Tłumaczenia możemy rozwinąć, sprawdzić i w razie potrzeby poprawić ręcznie. Przed drukiem zawsze powinna je zweryfikować osoba znająca język i przepisy kraju sprzedaży.",
+    "Gotowe. Oto etykieta po polsku. Alergeny są pogrubione, a zawartość procentowa składników i tabela wartości odżywczej policzone z receptury.",
+    "Pod podglądem jest lista kontrolna wymagań Unii Europejskiej i rynków sprzedaży, z podstawą prawną przy każdym punkcie.",
+    "Przełączamy język. Wersja angielska powstała z tych samych polskich danych.",
+    "Wersja czeska, na rynek czeski.",
+    "I wersja rosyjska. Nagłówki i formuły prawne kreator wstawia sam.",
+    "Na koniec zapisujemy kartę i pobieramy pakiet danych w PDF dla grafika lub drukarni. Przycisk Sprawdź prawnie przekazuje gotową etykietę do analizy.",
+    "Tak powstaje kompletna etykieta w czterech językach. Dane wpisujesz raz, po polsku, a projekt do druku zatwierdzasz w swojej procedurze."
    ]
   }
  ]
