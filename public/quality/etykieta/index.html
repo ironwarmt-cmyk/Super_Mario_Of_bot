@@ -84,9 +84,9 @@ ol.find li:last-child{border:0}
   </div>
 
   <form id="f" hidden>
-    <div class="card"><h2>1. Zdjęcie lub skan etykiety <small>(JPG, PNG)</small></h2>
-      <div class="drop" id="drop"><b>📷 Zrób zdjęcie lub wybierz plik</b><br><span class="muted">Najlepiej całą etykietę, prosto, ostro i bez odblasków.</span></div>
-      <input type="file" id="file" accept="image/*" hidden>
+    <div class="card"><h2>1. Zdjęcie, skan lub plik etykiety <small>(JPG, PNG, PDF)</small></h2>
+      <div class="drop" id="drop"><b>📷 Zrób zdjęcie lub wybierz plik (także PDF)</b><br><span class="muted">Najlepiej całą etykietę, prosto, ostro i bez odblasków.</span></div>
+      <input type="file" id="file" accept="image/*,application/pdf,.pdf" hidden>
       <img id="preview" alt="Podgląd etykiety">
       <div id="ocrBox" hidden><div class="muted" id="ocrMsg">Odczytuję tekst…</div><div class="bar"><i id="ocrBar"></i></div></div>
     </div>
@@ -154,18 +154,43 @@ async function getImg(id){try{const db=await idb();return await new Promise(ok=>
 
 // ---- OCR w przeglądarce ----
 let shot=null; // {img,w,h,words:[[t,x0,y0,x1,y1]]}
-function loadScript(src){return new Promise((ok,no)=>{if(window.Tesseract)return ok();const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("Nie udało się wczytać modułu odczytu tekstu"));document.head.appendChild(s)})}
+function loadScript(src,glob="Tesseract"){return new Promise((ok,no)=>{if(window[glob])return ok();const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("Nie udało się wczytać modułu odczytu tekstu"));document.head.appendChild(s)})}
 function shrink(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,2000/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
   // Kopia do OCR: małe zdjęcia powiększone (dłuższy bok 2400–3000 px), skala szarości i rozciągnięcie kontrastu – mniej zniekształceń odczytu.
   const kk=Math.min(3000/Math.max(im.width,im.height),Math.max(1,2400/Math.max(im.width,im.height)));const o=document.createElement("canvas");o.width=Math.round(im.width*kk);o.height=Math.round(im.height*kk);const x=o.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(im,0,0,o.width,o.height);
   try{const d=x.getImageData(0,0,o.width,o.height),p=d.data;let lo=255,hi=0;const g=new Uint8ClampedArray(p.length/4);for(let i=0,j=0;i<p.length;i+=4,j++){const v=.299*p[i]+.587*p[i+1]+.114*p[i+2];g[j]=v;if(v<lo)lo=v;if(v>hi)hi=v}const r=Math.max(1,hi-lo);for(let i=0,j=0;i<p.length;i+=4,j++){const v=(g[j]-lo)*255/r;p[i]=p[i+1]=p[i+2]=v}x.putImageData(d,0,0)}catch{}
   ok({img:c.toDataURL("image/jpeg",.88),ocr:o.toDataURL("image/png"),kk:kk/k,w:c.width,h:c.height})};im.onerror=()=>no(new Error("To nie jest obraz"));im.src=fr.result};fr.readAsDataURL(file)})}
 let ocrConf=null,ocrEdited=false;
+// PDF (np. projekt etykiety z drukarni): pierwsze strony renderowane do obrazu w przeglądarce; jeśli plik ma warstwę tekstową, tekst brany wprost z niej.
+const PDFJS="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/";
+function isPdf(f){return f&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name||""))}
+async function pdfToImage(file){
+  await loadScript(PDFJS+"pdf.min.js","pdfjsLib");
+  pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.js";
+  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  const n=Math.min(doc.numPages,3),pages=[],texts=[];
+  for(let i=1;i<=n;i++){
+    const pg=await doc.getPage(i),v1=pg.getViewport({scale:1});
+    const vp=pg.getViewport({scale:Math.min(4,2400/Math.max(v1.width,v1.height))});
+    const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:x,viewport:vp}).promise;pages.push(c);
+    try{const tc=await pg.getTextContent();let line="",out=[];for(const it of tc.items){line+=it.str;if(it.hasEOL){out.push(line);line=""}else if(it.str&&!/\s$/.test(it.str))line+=" "}if(line)out.push(line);texts.push(out.join("\n").replace(/[ \t]+/g," ").replace(/ \n/g,"\n"))}catch{}
+  }
+  if(!pages.length)throw new Error("PDF nie ma stron");
+  const W=Math.max(...pages.map(c=>c.width)),H=pages.reduce((a,c)=>a+c.height,0);
+  const all=document.createElement("canvas");all.width=W;all.height=H;const ax=all.getContext("2d");ax.fillStyle="#fff";ax.fillRect(0,0,W,H);
+  let y=0;for(const c of pages){ax.drawImage(c,0,y);y+=c.height}
+  const blob=await new Promise(ok=>all.toBlob(ok,"image/jpeg",.92));
+  return {blob,text:texts.join("\n\n").trim()};
+}
 $("drop").onclick=()=>$("file").click();
 $("file").onchange=async()=>{
-  const f=$("file").files[0];if(!f)return;
+  let f=$("file").files[0];if(!f)return;
   $("ocrBox").hidden=false;$("ocrMsg").textContent="Przygotowuję zdjęcie…";$("ocrBar").style.width="5%";
   try{
+    let pdfText="";
+    if(isPdf(f)){$("ocrMsg").textContent="Otwieram plik PDF…";const r=await pdfToImage(f);f=r.blob;pdfText=r.text}
     const s=await shrink(f);$("preview").src=s.img;$("preview").style.display="block";
     await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
     $("ocrMsg").textContent="Odczytuję tekst na Twoim urządzeniu… (pierwszy raz pobiera się słownik języka polskiego)";
@@ -174,9 +199,10 @@ $("file").onchange=async()=>{
     const words=(data.words||[]).filter(w=>w.text&&w.text.trim()).map(w=>[w.text,w.bbox.x0*sc,w.bbox.y0*sc,w.bbox.x1*sc,w.bbox.y1*sc]);
     const {ocr:_o,kk:_k,...keep}=s;shot={...keep,words};
     ocrConf=Number.isFinite(data.confidence)?Math.round(data.confidence):null;ocrEdited=false;
+    if(pdfText.length>=30){ocrConf=null;data.text=pdfText}
     $("label_text").value=(data.text||"").replace(/\n{3,}/g,"\n\n").trim();
     const weak=ocrConf!=null&&ocrConf<75;
-    $("ocrMsg").innerHTML=`Odczytano ${words.length} słów${ocrConf!=null?` (pewność odczytu ${ocrConf}%)`:""}. ${weak?'<b style="color:#b45309">Odczyt niepewny – porównaj tekst ze zdjęciem i popraw zniekształcone słowa i liczby (daty, kJ/kcal, masa) albo zrób ostrzejsze zdjęcie: prosto, bez odblasków, cała etykieta w kadrze. Błędy odczytu mogą dać fałszywe niezgodności.</b>':"Sprawdź tekst poniżej."}`;$("ocrBar").style.width="100%";
+    $("ocrMsg").innerHTML=(pdfText.length>=30?"Tekst pobrany bezpośrednio z pliku PDF (bez OCR). ":"")+`Odczytano ${words.length} słów${ocrConf!=null?` (pewność odczytu ${ocrConf}%)`:""}. ${weak?'<b style="color:#b45309">Odczyt niepewny – porównaj tekst ze zdjęciem i popraw zniekształcone słowa i liczby (daty, kJ/kcal, masa) albo zrób ostrzejsze zdjęcie: prosto, bez odblasków, cała etykieta w kadrze. Błędy odczytu mogą dać fałszywe niezgodności.</b>':"Sprawdź tekst poniżej."}`;$("ocrBar").style.width="100%";
     $("step2").hidden=false;check();
   }catch(e){$("ocrMsg").textContent="Nie udało się odczytać tekstu: "+(e.message||e)+". Możesz wpisać tekst etykiety ręcznie.";$("step2").hidden=false}
 };
