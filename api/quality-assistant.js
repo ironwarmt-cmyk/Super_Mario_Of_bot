@@ -550,7 +550,7 @@ export default async function handler(req, res) {
         if (!q.tier) return json(res, 402, { ok: false, error: "Kreator etykiety jest dostępny od pakietu BASIC." });
       }
       const { detectLayout } = await import("../lib/label-format.js");
-      const out = await detectLayout({ image: req.body?.image, multi: !!req.body?.multi, langs: Array.isArray(req.body?.langs) ? req.body.langs.slice(0, 8).map(String) : ["pl"], nutrition: req.body?.nutrition !== false });
+      const out = await detectLayout({ image: req.body?.image, multi: !!req.body?.multi, langs: Array.isArray(req.body?.langs) ? req.body.langs.slice(0, 8).map(String) : ["pl"], nutrition: req.body?.nutrition !== false, widthMm: Number(req.body?.widthMm) || null, heightMm: Number(req.body?.heightMm) || null, digitsMm: Number(req.body?.digitsMm) || null });
       return json(res, out.ok ? 200 : 502, out);
     }
     if (action === "label_mail") {

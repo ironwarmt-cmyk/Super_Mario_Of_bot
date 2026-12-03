@@ -300,7 +300,7 @@
     const btn = $("kfAi"); btn.disabled = true; st("Analizuję wzór i proponuję rozmieszczenie pól…");
     try {
       const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      const { d } = await window.api({ action: "label_format_detect", image: c.toDataURL("image/jpeg", 0.85), multi: !!fmt.multi, langs: UI().langs(), nutrition: !UI().card().nutritionExempt });
+      const { d } = await window.api({ action: "label_format_detect", image: c.toDataURL("image/jpeg", 0.85), multi: !!fmt.multi, langs: UI().langs(), nutrition: !UI().card().nutritionExempt, widthMm: fmt.widthMm, heightMm: fmt.widthMm * img.height / img.width, digitsMm: K().minSizes(UI().card()).digits });
       if (!d?.ok || !d.boxes?.length) throw new Error(d?.error || "brak propozycji");
       fmt.boxes = d.boxes; sel = -1; redraw(); st(`Zaproponowano ${d.boxes.length} pól. Sprawdź je – przesuń lub popraw rozmiar, jeśli trzeba.`);
     } catch (e) { st("Nie udało się zaproponować rozmieszczenia: " + (e.message || e) + ". Zaznacz pola ręcznie."); }
