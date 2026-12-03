@@ -34,6 +34,7 @@ textarea{min-height:110px;resize:vertical}textarea.mono{font:14px/1.5 ui-monospa
 /* wynik */
 #result{display:none}
 .sum{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.fb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.fb button{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}.fb button.on{border-color:var(--accent);font-weight:800}.fb input{flex:1;min-width:160px;font-size:13px;padding:5px 8px}
 .chip{font-size:13px;font-weight:800;padding:5px 11px;border-radius:999px}
 .c-błąd{background:#ff6b6b22;color:var(--danger)}.c-brak{background:#ff9f4322;color:var(--orange)}.c-uwaga{background:#e8c66a22;color:var(--gold)}.c-ok{background:#3bd6a222;color:var(--accent)}
 .fig{background:#fff;border-radius:14px;overflow:hidden;margin-top:12px}
@@ -114,6 +115,7 @@ ol.find li:last-child{border:0}
     <div id="out"></div>
   </form>
 
+  <div class="card noprint" id="learn" hidden><h2 id="nauka">Nauka systemu</h2><p class="muted">Lekcje z ocen użytkowników. Ustalenia modelu zgodne z lekcją są odrzucane (2+ oceny „Błędne”) albo obniżane do „do weryfikacji” (1 ocena) od razu. Ustalenia reguł automatu zmieniają się dopiero po zatwierdzeniu. Odrzucona lekcja przestaje działać.</p><ul class="jobs" id="lessons"></ul></div>
   <div class="card noprint" id="mine" hidden><h2>Moje analizy</h2><ul class="jobs" id="jobs"><li class="muted">Brak</li></ul></div>
 
   <section id="result">
@@ -284,7 +286,22 @@ function drawText(text,F){
   spans.forEach(s=>{if(s.s<p)return;out+=esc(text.slice(p,s.s))+`<mark class="m-${s.f.st}">${esc(text.slice(s.s,s.e))}</mark><sup class="s-${s.f.st}">${s.f.n}</sup>`;p=s.e});
   return out+esc(text.slice(p));
 }
-let resTimer=null;
+let resTimer=null,fbJob=null;
+// ---- Uczenie się: oceny ustaleń ----
+async function loadFeedback(id){fbJob=id;try{const {d}=await api({action:"label_feedback_list",job_id:id});(d.feedback||[]).forEach(x=>{const el=document.querySelector(`.fb[data-n="${x.finding_n}"]`);if(!el)return;el.querySelectorAll("button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===x.verdict));el.querySelector("[data-st]").textContent=x.verdict==="false"?"Oceniono jako błędne"+(x.comment?` – ${x.comment}`:""):"Oceniono jako trafne"})}catch{}}
+async function sendFeedback(el,verdict){const st=el.querySelector("[data-st]"),inp=el.querySelector("input");st.textContent="Zapisuję…";
+  try{const {d}=await api({action:"label_feedback",job_id:fbJob,n:Number(el.dataset.n),verdict,comment:verdict==="false"?inp.value:""});if(!d.ok)throw new Error(d.error);
+    el.querySelectorAll("button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===verdict));st.textContent=verdict==="false"?"Dziękujemy – system nie będzie powtarzał tego błędu.":"Dziękujemy – ocena zapisana.";inp.hidden=true;el.querySelector("[data-save]").hidden=true}
+  catch(e){st.textContent="Nie udało się zapisać oceny."}}
+$("find").addEventListener("click",e=>{const el=e.target.closest(".fb");if(!el)return;const v=e.target.dataset.v;
+  if(v==="true")sendFeedback(el,"true");
+  else if(v==="false"){el.querySelector("input").hidden=false;el.querySelector("[data-save]").hidden=false;el.querySelector("input").focus()}
+  else if(e.target.hasAttribute("data-save"))sendFeedback(el,"false")});
+// ---- Nauka systemu (administrator) ----
+const LST={auto:"czeka na zatwierdzenie",approved:"zatwierdzona",rejected:"odrzucona"};
+async function loadLessons(){try{const {r,d}=await api({action:"label_lessons"});if(!d.ok)return;$("learn").hidden=false;
+  const L=d.lessons||[];$("lessons").innerHTML=L.length?L.map(l=>`<li><div><b>${esc(l.law)}</b> <span class="muted">[${esc(l.src||"?")}] ✗ ${l.votes_false} · ✓ ${l.votes_true} · ${LST[l.status]||l.status}${l.status==="approved"?` (${l.action==="drop"?"usuwa":"obniża"})`:""}</span><div style="margin-top:4px">${esc(String(l.example_msg).slice(0,260))}</div>${l.comments?.length?`<div class="muted">Uzasadnienia: ${l.comments.map(esc).join(" · ")}</div>`:""}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-ls="${esc(l.id)}" data-st="approved" data-ac="drop">Zatwierdź: usuwaj</button><button class="btn small" data-ls="${esc(l.id)}" data-st="approved" data-ac="downgrade">Zatwierdź: obniżaj</button><button class="btn small" data-ls="${esc(l.id)}" data-st="rejected">Odrzuć</button></div></li>`).join(""):'<li class="muted">Brak ocen – lekcje pojawią się, gdy użytkownicy ocenią ustalenia w raportach.</li>'}catch{}}
+$("lessons").addEventListener("click",async e=>{const b=e.target.closest("button[data-ls]");if(!b)return;b.disabled=true;await api({action:"label_lesson_set",lesson_id:b.dataset.ls,status:b.dataset.st,lesson_action:b.dataset.ac||""}).catch(()=>null);loadLessons()});
 // Jeden schemat etapów analizy – ten sam po wysłaniu, w podglądzie i w raporcie.
 const STEPS=["Przyjęto","Kontrola reguł","Analiza prawna","Raport PDF"];
 function stepsHtml(stage,pr){return `<ol style="display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:10px 0 0">${STEPS.map((t,i)=>{const n=i+1,done=n<stage||stage===4,cur=n===stage&&stage<4;const lab=n===3&&pr&&cur?`${t} ${pr.done}/${pr.total}`:t;return `<li style="padding:4px 10px;border-radius:999px;font-size:13px;border:1px solid ${done?"#16a34a":cur?"#d97706":"var(--line)"};color:${done?"#16a34a":cur?"#d97706":"var(--muted)"}">${done?"✓":cur?"⏳":n} ${esc(lab)}</li>`}).join("")}</ol>`}
@@ -318,7 +335,8 @@ async function openJob(id){
   else{$("fig").hidden=true;$("vImg").hidden=true}
   $("txt").innerHTML=drawText(j.label_text||"",F);$("txt").hidden=!!(s&&s.words);
   const L=Object.fromEntries((res.laws||[]).map(l=>[l.id,l]));
-  $("find").innerHTML=F.map(f=>{const l=L[f.law]||{};return `<li><div class="num s-${f.st}">${f.n}</div><div><span class="chip c-${f.st}">${STL[f.st]}</span> ${f.frag?`<span class="q">${esc(f.frag)}</span>`:'<span class="muted">brak na etykiecie</span>'}<div style="margin-top:6px">${esc(f.msg)}</div><div class="law">§ <a href="${esc(l.url||"#")}" target="_blank" rel="noopener">${esc(l.act||f.law)}, ${esc(l.art||"")}</a> – ${esc(l.req||"")}</div>${f.st!=="ok"&&l.risk?.length?`<div class="risk">⚖️ Przy kontroli: ${l.risk.map(esc).join(" ")}</div>`:""}<div class="muted">Źródło uwagi: ${f.src==="Bielik"?"Bielik":"kontrola automatyczna"}</div></div></li>`}).join("");
+  $("find").innerHTML=F.map(f=>{const l=L[f.law]||{};return `<li><div class="num s-${f.st}">${f.n}</div><div><span class="chip c-${f.st}">${STL[f.st]}</span> ${f.frag?`<span class="q">${esc(f.frag)}</span>`:'<span class="muted">brak na etykiecie</span>'}<div style="margin-top:6px">${esc(f.msg)}</div><div class="law">§ <a href="${esc(l.url||"#")}" target="_blank" rel="noopener">${esc(l.act||f.law)}, ${esc(l.art||"")}</a> – ${esc(l.req||"")}</div>${f.st!=="ok"&&l.risk?.length?`<div class="risk">⚖️ Przy kontroli: ${l.risk.map(esc).join(" ")}</div>`:""}<div class="muted">Źródło uwagi: ${f.src==="Bielik"?"Bielik":f.src==="AI (chmura)"?"model AI ze źródłami prawnymi":"kontrola automatyczna"}</div>${f.st!=="ok"?`<div class="fb noprint" data-n="${f.n}"><span class="muted">Ocena ustalenia:</span><button type="button" data-v="true">👍 Trafne</button><button type="button" data-v="false">👎 Błędne</button><input placeholder="Dlaczego błędne? (pomaga systemowi się uczyć)" hidden maxlength="500"><button type="button" data-save hidden>Zapisz</button><span class="muted" data-st></span></div>`:""}</div></li>`}).join("");
+  loadFeedback(j.id);
   const need=[...new Set(F.filter(f=>f.st!=="ok").map(f=>f.law))].map(id=>L[id]).filter(l=>l&&l.proof);
   $("proofCard").hidden=!need.length;
   $("proof").innerHTML=need.map(l=>`<li><b>${esc(l.act)}, ${esc(l.art)}</b><br>${esc(l.proof)}</li>`).join("");
@@ -344,7 +362,7 @@ async function quota(){const {d}=await api({action:"label_quota"}).catch(()=>({d
     const s=d.status||{};const m=s.membership||{};const plan=m.quality_plans||{};
     const ok=s.unlimited||(m.status==="active"&&(!m.period_end||Date.parse(m.period_end)>Date.now())&&Number(plan.tier_rank)>=1);
     if(!ok){$("quota").textContent=`Twój pakiet: ${plan.name_pl||"FREE"}`;$("notVip").hidden=false;return}
-    $("f").hidden=false;$("mine").hidden=false;quota();refreshJobs();
+    $("f").hidden=false;$("mine").hidden=false;quota();refreshJobs();loadLessons();
     const jid=new URLSearchParams(location.search).get("job");if(jid)openJob(jid);
   }catch{$("quota").textContent="Zaloguj się, aby korzystać z weryfikacji etykiety"}
 })();

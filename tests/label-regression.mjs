@@ -4,6 +4,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 import { ruleFindings, mergeFindings, parseBielik, GROUPS, ocrQuality, extractMeta, bielikPrompt } from "../lib/label-law.js";
 import { buildReport } from "../lib/label-report.js";
+import { applyLessons, lessonsPrompt, signature } from "../lib/label-learning.js";
 
 const dir = new URL("./fixtures/", import.meta.url);
 const good = fs.readFileSync(new URL("rumsztyk-dobry.txt", dir), "utf8");
@@ -86,5 +87,21 @@ const ok = (cond, msg) => { assert.ok(cond, msg); passed++; };
   ok(R.some((f) => f.law === "FIC-7" && /pierwszego tłoczenia/i.test(f.msg)), "rafinowany + „z pierwszego tłoczenia” zawsze zgłaszane");
   ok(report.nutrition.length > 0 && !R.some((f) => f.law === "FIC-32"), "tabela odżywcza wykryta mimo braku nagłówka i „100 9”");
   ok(report.counts.krytyczna === 0, "brak fałszywych niezgodności krytycznych");
+}
+// ---- Uczenie się z ocen użytkowników ----
+{
+  const model = { st: "brak", law: "FIC-26", src: "AI (chmura)", frag: "", msg: "Brak wskazania kraju lub miejsca pochodzenia oleju rzepakowego. Do zrobienia: dodać kraj pochodzenia." };
+  const similarModel = { ...model, msg: "Brak informacji o kraju pochodzenia oleju słonecznikowego – dodać kraj pochodzenia." };
+  const rule = { st: "uwaga", law: "FIC-13-2", src: "reguła", frag: "", msg: "Sprawdź na projekcie do druku wysokość małej litery „x” – co najmniej 1,2 mm." };
+  const lesson = (f, o = {}) => ({ law: f.law, signature: signature(f), example_msg: f.msg, status: "auto", action: f.src === "reguła" ? "downgrade" : "drop", votes_false: 1, votes_true: 0, comments: ["nieobowiązkowe dla oleju"], ...o });
+  const one = applyLessons([model], [lesson(model)]);
+  ok(one.length === 1 && one[0].st === "uwaga" && /wcześniej oceniane jako błędne/.test(one[0].msg), "1 ocena „błędne” → ustalenie modelu obniżone do weryfikacji");
+  ok(applyLessons([similarModel], [lesson(model, { votes_false: 2 })]).length === 0, "2 oceny „błędne” → podobne ustalenie modelu odrzucone");
+  ok(applyLessons([model], [lesson(model, { votes_false: 2, votes_true: 3 })]).length === 1, "więcej ocen „trafne” niż „błędne” → lekcja nie działa");
+  ok(applyLessons([model], [lesson(model, { votes_false: 5, status: "rejected" })]).length === 1, "odrzucona lekcja nie działa");
+  ok(applyLessons([rule], [lesson(rule, { votes_false: 5 })])[0].msg === rule.msg, "reguła automatu bez zatwierdzenia – bez zmian");
+  ok(applyLessons([rule], [lesson(rule, { status: "approved", action: "drop" })]).length === 0, "zatwierdzona lekcja usuwa ustalenie reguły");
+  ok(/NIE zgłaszaj/.test(lessonsPrompt([lesson(model)], ["FIC-26"])) && lessonsPrompt([lesson(model)], ["FIC-30"]) === "", "lekcje trafiają do polecenia właściwej części analizy");
+  ok(/LEKCJE Z OCEN/.test(bielikPrompt({ group: GROUPS[1], product: "x", process: "x", text: "Składniki: woda", rules: [], ctx: {}, lessons: [lesson(model)] })), "polecenie dla modelu zawiera lekcje");
 }
 console.log(`OK – ${passed} sprawdzeń`);

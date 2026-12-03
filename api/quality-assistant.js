@@ -406,6 +406,15 @@ export default async function handler(req, res) {
   }
 
   // Worker kolejki VIP (Supabase cron co minutę, nagłówek x-bot-secret jak w /api/maintenance).
+  // Przegląd tygodniowy analizy etykiet (Supabase cron w poniedziałek): lekcje do zatwierdzenia + zmiany w prawie.
+  if (req.body?.action === "label_learning_digest") {
+    const token = process.env.TELEGRAM_BOT_TOKEN || "";
+    const expected = token ? crypto.createHash("sha256").update(token).digest("hex") : "";
+    if (!expected || req.headers["x-bot-secret"] !== expected) return json(res, 401, { ok: false, error: "Unauthorized" });
+    const { weeklyDigest } = await import("../lib/label-watch.js");
+    const out = await weeklyDigest({ adminIds: [...UNLIMITED], adminEmail: process.env.QUALITY_ADMIN_EMAIL || "", publicUrl: process.env.QUALITY_PUBLIC_URL || "https://qasupport.jembezpiecznie.com" }).catch((e) => ({ error: e instanceof Error ? e.message : String(e) }));
+    return json(res, 200, { ok: true, ...out });
+  }
   if (req.body?.action === "process_jobs") {
     const token = process.env.TELEGRAM_BOT_TOKEN || "";
     const expected = token ? crypto.createHash("sha256").update(token).digest("hex") : "";
@@ -519,6 +528,37 @@ export default async function handler(req, res) {
         const sent = await mailReport({ email: identity.email, report: rep, photo: img, jobId: out.body.job.id });
         return json(res, sent ? 200 : 503, sent ? { ok: true, email: identity.email } : { ok: false, error: "Wysyłka poczty jest chwilowo niedostępna." });
       } catch (e) { console.error("label_mail_failed", e?.message || e); return json(res, 500, { ok: false, error: "Nie udało się wysłać raportu." }); }
+    }
+    // Uczenie się: ocena ustalenia raportu („trafne” / „błędne” + komentarz). Treść ustalenia bierzemy z serwera, nie z przeglądarki.
+    if (action === "label_feedback") {
+      const out = await labelJob(user.id, String(req.body?.job_id || ""));
+      if (!out.body?.ok) return json(res, out.status || 404, out.body);
+      const n = Number(req.body?.n), verdict = req.body?.verdict === "true" ? "true" : req.body?.verdict === "false" ? "false" : "";
+      const f = (out.body.job?.result?.findings || []).find((x) => Number(x.n) === n);
+      if (!f || !verdict) return json(res, 400, { ok: false, error: "Nie znaleziono ustalenia." });
+      const { signature } = await import("../lib/label-learning.js");
+      const { saveLabelFeedback } = await import("../lib/db.js");
+      try {
+        await saveLabelFeedback(user.id, { job_id: out.body.job.id, finding_n: n, law: f.law, src: f.src, frag: f.frag, msg: f.msg, verdict, comment: String(req.body?.comment || "").slice(0, 500), product: out.body.job.product || "", signature: signature(f) || f.law });
+        return json(res, 200, { ok: true });
+      } catch (e) { return json(res, 500, { ok: false, error: "Nie udało się zapisać oceny." }); }
+    }
+    if (action === "label_feedback_list") {
+      const { listLabelFeedback } = await import("../lib/db.js");
+      const data = await listLabelFeedback(user.id, String(req.body?.job_id || "")).catch(() => []);
+      return json(res, 200, { ok: true, feedback: data || [] });
+    }
+    // Nauka systemu – przegląd i zatwierdzanie lekcji (tylko administratorzy).
+    if (action === "label_lessons" || action === "label_lesson_set") {
+      if (!UNLIMITED.has(Number(user.id))) return json(res, 403, { ok: false, error: "Brak uprawnień." });
+      const { listLabelLessons, setLabelLesson } = await import("../lib/db.js");
+      if (action === "label_lesson_set") {
+        const st = String(req.body?.status || "");
+        const out = await setLabelLesson(String(req.body?.lesson_id || ""), st, String(req.body?.lesson_action || ""), String(req.body?.note || "")).catch((e) => ({ error: e.message }));
+        return json(res, out?.error ? 500 : 200, out?.error ? { ok: false, error: out.error } : { ok: true, lesson: out });
+      }
+      const data = await listLabelLessons({ limit: 200, all: true }).catch(() => []);
+      return json(res, 200, { ok: true, lessons: data || [] });
     }
     if (action === "label_job") {
       const out = await labelJob(user.id, String(req.body?.job_id || ""));
