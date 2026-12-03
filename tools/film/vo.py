@@ -22,6 +22,7 @@ for ad in cfg["ads"]:
                 ext = "wav" if raw[:4] == b"RIFF" else "pcm"
                 open(os.path.join(out, f"{ad['id']}-{i}.{ext}"), "wb").write(raw)
                 log.append(f"{ad['id']}-{i} {d.get('model')} {len(raw)}")
+                time.sleep(20)
                 break
             except Exception as e:
                 err = getattr(e, "read", lambda: b"")().decode(errors="ignore")[:300]
