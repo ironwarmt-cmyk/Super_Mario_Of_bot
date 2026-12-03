@@ -72,14 +72,14 @@ ol.find li:last-child{border:0}
 <main>
   <div class="eyebrow">Prawo · weryfikacja etykiety dla producenta</div>
   <h1>Etykieta zgodna z wymaganiami prawa</h1>
-  <p class="lead">Kontrola projektu etykiety przed drukiem i przed kontrolą IJHARS, sanepidu lub weterynarii. Dodaj zdjęcie lub skan, opisz proces technologiczny i sposób sprzedaży. Bielik sprawdzi każde zdanie, przecinek, liczbę i jednostkę według ustaw i rozporządzeń UE i PL. Dostaniesz strzałki z numerami, artykuły prawne, sankcje, kartę kontrolną 15 kryteriów, plan działań korygujących (CAPA) i raport PDF „Przeanalizowane przez Jem Bezpiecznie”.</p>
+  <p class="lead">Kontrola projektu etykiety przed drukiem i przed kontrolą IJHARS, sanepidu lub weterynarii. Dodaj zdjęcie, skan lub PDF, opisz proces technologiczny i sposób sprzedaży. Analiza sprawdzi każde zdanie, przecinek, liczbę i jednostkę według ustaw i rozporządzeń UE i PL. Dostaniesz strzałki z numerami, artykuły prawne, sankcje, kartę kontrolną 15 kryteriów, plan działań korygujących (CAPA) i raport PDF „Przeanalizowane przez Jem Bezpiecznie”.</p>
   <span class="badge" id="quota">Sprawdzam pakiet…</span>
 
-  <div class="card lockbox noprint">🔒 <b>Jak chronimy dane.</b> <span class="muted">Tekst odczytujemy w przeglądarce. Raport w module powstaje z tekstu etykiety i opisu procesu: reguły kontrolne Jem Bezpiecznie + Bielik, a gdy Bielik nie odpowiada – model AI w chmurze z wyszukiwaniem tylko w źródłach prawnych i naukowych. Jeśli zaznaczysz „Raport PDF i analiza Bielika na e-mail”, zdjęcie trafia do Bielika w naszym zamkniętym środowisku i jest trzymane w QA Support tylko do wysłania raportu PDF, potem je usuwamy.</span></div>
+  <div class="card lockbox noprint">🔒 <b>Jak chronimy dane.</b> <span class="muted">Tekst odczytujemy w przeglądarce. Raport w module powstaje z tekstu etykiety i opisu procesu: reguły kontrolne Jem Bezpiecznie + Bielik, a gdy Bielik nie odpowiada – model AI w chmurze z wyszukiwaniem tylko w źródłach prawnych i naukowych. Jeśli zaznaczysz „Raport PDF na e-mail”, zdjęcie jest trzymane w QA Support tylko do wysłania raportu PDF, potem je usuwamy.</span></div>
 
   <div class="card lock" id="notVip" hidden>
     <h2>Weryfikacja etykiety jest dostępna od pakietu BASIC</h2>
-    <p class="muted">Limity w miesiącu: BASIC 3, PRO 10, VIP 30 analiz. Etykietę sprawdza Bielik według bazy prawnej: rozporządzenia 1169/2011, 1333/2008, 1924/2006, 828/2014, 1829/2003, 2018/775, dyrektyw 2011/91/UE i 2002/46/WE oraz przepisów krajowych. </p>
+    <p class="muted">Limity w miesiącu: BASIC 3, PRO 10, VIP 30 analiz. Etykietę sprawdzamy według bazy prawnej: rozporządzenia 1169/2011, 1333/2008, 1924/2006, 828/2014, 1829/2003, 2018/775, dyrektyw 2011/91/UE i 2002/46/WE oraz przepisów krajowych. </p>
     <div class="row"><a class="btn" href="/quality/checkout/?kind=plan&amp;ref=basic">Wybierz pakiet →</a><a class="btn" href="/quality/account/">Moje konto →</a></div>
   </div>
 
@@ -109,7 +109,7 @@ ol.find li:last-child{border:0}
       <textarea id="process" required maxlength="2500" placeholder="Surowce i receptura → przygotowanie (np. peklowanie, nastrzyk, mieszanie) → obróbka cieplna (temperatura, czas) → wędzenie / chłodzenie / zamrażanie → pakowanie (próżnia, atmosfera ochronna, słoik) → przechowywanie i trwałość → gdzie sprzedawany (Polska, eksport)."></textarea>
       <div class="muted" id="procLen">0 znaków (minimum 40)</div>
     </div>
-    <label class="muted" style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="toBielik" checked style="width:auto;margin-top:3px"> <span><b>Raport PDF i analiza Bielika na e-mail</b> – po zakończeniu analizy wyślemy raport PDF (ze zdjęciem etykiety) na adres e-mail konta, a Bielik prześle swoją analizę prawną w ciągu ok. 15 minut. Zdjęcie trzymamy tylko do wysyłki, potem je usuwamy. Działa przy logowaniu e-mailem.</span></label>
+    <label class="muted" style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="toBielik" checked style="width:auto;margin-top:3px"> <span><b>Raport PDF na e-mail</b> – po zakończeniu analizy wyślemy raport PDF (ze zdjęciem etykiety) na adres e-mail konta. Zdjęcie trzymamy tylko do wysyłki, potem je usuwamy. Działa przy logowaniu e-mailem.</span></label>
     <button class="btn" id="go" type="submit" disabled>Wyślij do analizy</button>
     <div id="out"></div>
   </form>
@@ -223,7 +223,8 @@ $("f").addEventListener("submit",async e=>{
     const {r,d}=await api({action:"label_check",product:$("product").value,process:$("process").value,label_text:$("label_text").value,ctx,ocr_conf:ocrEdited?null:ocrConf,mail_report:wantMail,...(toB?{image:shot.img}:{})});
     if(!r.ok||!d.ok){const up=d.code==="plan"||d.code==="limit";$("out").innerHTML=`<div class="msg err">${esc(d.error||("Błąd "+r.status))}${up?' <a href="/quality/checkout/?kind=plan&amp;ref=pro">Większy pakiet</a>':''}</div>`;return}
     if(shot) await putImg(d.job.id,{...shot,text:$("label_text").value});
-    $("out").innerHTML=`<div class="msg">⏳ <b>${esc(d.notice)}</b>${d.preview?`<br><span class="muted">Wstępna kontrola znalazła ${d.preview} rzeczy do sprawdzenia – pełny wynik po analizie.</span>`:""}${d.ocr&&d.ocr.level!=="dobra"?`<br><span style="color:#b45309">⚠️ Jakość odczytu tekstu: ${esc(d.ocr.level)}. Ustalenia zależne od odczytu będą oznaczone „do weryfikacji”. Dla pewnego wyniku popraw tekst i wyślij ponownie.</span>`:""}${d.bielik_mail?`<br>${d.bielik_mail.ok?"📧 ":"⚠️ "}<span class="muted">${esc(d.bielik_mail.message)}</span>`:""}</div>`;
+    const ml=d.mail||d.bielik_mail;
+    $("out").innerHTML=`<div class="msg"><b>${esc(d.notice)}</b>${stepsHtml(3,{done:0,total:3})}<ul class="muted" style="margin:8px 0 0;padding-left:18px">${d.preview?`<li>Wstępna kontrola: ${d.preview} ${d.preview===1?"punkt":"punkty/punktów"} do sprawdzenia – pełny wynik w raporcie.</li>`:""}${d.ocr&&d.ocr.level!=="dobra"?`<li style="color:#b45309">Jakość odczytu tekstu: ${esc(d.ocr.level)} – ustalenia zależne od odczytu będą „do weryfikacji”.</li>`:""}${ml?`<li${ml.ok?"":' style="color:#b45309"'}>${esc(ml.message)}</li>`:""}</ul></div>`;
     refreshJobs();quota();
   }catch(err){$("out").innerHTML=`<div class="msg err">${esc(err.message||err)}</div>`}
   finally{$("go").textContent="Wyślij do analizy";check()}
@@ -235,7 +236,7 @@ async function refreshJobs(){
   const {d}=await api({action:"jobs",kind:"label"}).catch(()=>({d:{}}));
   const jobs=d.jobs||[];
   $("jobs").innerHTML=jobs.length?jobs.map(j=>{
-    const st=j.status==="done"?'<span class="st d">Gotowa</span>':j.status==="failed"?'<span class="st f">Nie udało się</span>':'<span class="st w">Bielik analizuje</span>';
+    const st=j.status==="done"?'<span class="st d">Raport gotowy</span>':j.status==="failed"?'<span class="st f">Nie udało się</span>':'<span class="st w">W analizie</span>';
     return `<li><div><b>${esc(j.title)}</b><div class="muted">${new Date(j.created_at).toLocaleString("pl-PL")} ${st}</div></div><button class="btn small" data-open="${esc(j.id)}">${j.status==="done"?"Otwórz":"Podgląd"}</button></li>`;
   }).join(""):'<li class="muted">Brak</li>';
   jobs.forEach(j=>{if(known[j.id]&&known[j.id]!=="done"&&j.status==="done")ping(j.title);known[j.id]=j.status});
@@ -284,6 +285,9 @@ function drawText(text,F){
   return out+esc(text.slice(p));
 }
 let resTimer=null;
+// Jeden schemat etapów analizy – ten sam po wysłaniu, w podglądzie i w raporcie.
+const STEPS=["Przyjęto","Kontrola reguł","Analiza prawna","Raport PDF"];
+function stepsHtml(stage,pr){return `<ol style="display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:10px 0 0">${STEPS.map((t,i)=>{const n=i+1,done=n<stage||stage===4,cur=n===stage&&stage<4;const lab=n===3&&pr&&cur?`${t} ${pr.done}/${pr.total}`:t;return `<li style="padding:4px 10px;border-radius:999px;font-size:13px;border:1px solid ${done?"#16a34a":cur?"#d97706":"var(--line)"};color:${done?"#16a34a":cur?"#d97706":"var(--muted)"}">${done?"✓":cur?"⏳":n} ${esc(lab)}</li>`}).join("")}</ol>`}
 async function openJob(id){
   history.replaceState(null,"","?job="+encodeURIComponent(id));
   const {d}=await api({action:"label_job",job_id:id});
@@ -291,8 +295,9 @@ async function openJob(id){
   const j=d.job,res=j.result;$("result").style.display="block";$("rTitle").textContent=j.title;
   clearTimeout(resTimer);
   if(j.status!=="done"||!res){
-    $("rStatus").textContent="Bielik analizuje";$("rSum").innerHTML="";$("find").innerHTML="";$("laws").innerHTML="";$("fig").innerHTML="";$("txt").hidden=true;
-    $("rNote").textContent=`Część ${j.progress.done} z ${j.progress.total}. Strona odświeży się sama – możesz ją też zamknąć, powiadomimy Cię.`;
+    $("rStatus").textContent=j.status==="failed"?"Nie udało się":"W analizie";$("rSum").innerHTML=j.status==="failed"?"":stepsHtml(j.progress.stage||3,j.progress);$("find").innerHTML="";$("laws").innerHTML="";$("fig").innerHTML="";$("txt").hidden=true;
+    $("rNote").textContent=j.status==="failed"?"Analiza nie powiodła się – limit nie został pobrany, wyślij etykietę ponownie.":"Strona odświeży się sama. Możesz ją zamknąć – raport będzie w „Moich analizach”, a PDF przyjdzie na e-mail konta.";
+    if(j.status==="failed")return;
     resTimer=setTimeout(()=>openJob(id),20000);$("result").scrollIntoView({behavior:"smooth"});return;
   }
   const F=res.findings||[],cnt={};F.forEach(f=>cnt[f.st]=(cnt[f.st]||0)+1);

@@ -495,14 +495,15 @@ export default async function handler(req, res) {
       const wantMail = identity.email && input.mail_report !== false;
       const out = await enqueueLabel({ telegramUserId: user.id, unlimited: UNLIMITED.has(Number(user.id)), input, mail: wantMail ? { email: identity.email, img: okImg && /^data:image\/(jpeg|png)/.test(image) ? image : null } : null });
       // Analiza prawna Bielika (telefon, /label-job): zdjęcie + e-mail konta, wynik przychodzi mailem. Zdjęcia nie zapisujemy.
-      if (out.body?.ok && wantMail && !okImg) out.body.bielik_mail = { ok: true, message: `Raport PDF wyślemy na ${identity.email} po zakończeniu analizy.` };
-      if (out.body?.ok && okImg) {
+      // Jeden raport, jeden e-mail: raport PDF z kolejki (karta 15 kryteriów). Osobna analiza mailowa z telefonu (/label-job)
+      // ma inny układ i wysyła własne powiadomienia na Telegram – domyślnie wyłączona (LABEL_PHONE_MAILJOB=1 włącza).
+      if (out.body?.ok) out.body.mail = wantMail ? { ok: true, message: `Raport PDF wyślemy na ${identity.email} po zakończeniu analizy.` } : identity.email ? null : { ok: false, message: "Konto logowane przez Telegram nie ma adresu e-mail – raport pobierzesz w PDF w module." };
+      if (out.body?.ok && okImg && wantMail && process.env.LABEL_PHONE_MAILJOB === "1") {
         out.body.bielik_mail = identity.email
           ? await sendToBielikLabelJob({ image, email: identity.email, note: `QA Support · ${String(input.product || "").slice(0, 120)} · proces: ${String(input.process || "").slice(0, 600)}`, label_text: String(input.label_text || "").slice(0, 8000), product: String(input.product || "").slice(0, 200), process: String(input.process || "").slice(0, 2500), ctx: input.ctx || {}, source: "qa-support",
               // Zasady oceny i wyniki reguł dla analizy na telefonie (te same, co w kolejce): bez fałszywych „braków” i błędów OCR.
               guidelines: BIELIK_RULES, ocr: out.body.ocr || null, prechecks: labelPrechecks(input) })
           : { ok: false, message: "Wysyłka raportu na e-mail działa tylko przy logowaniu e-mailem (nie przez Telegram). Raport i PDF są w module." };
-        if (identity.email) out.body.bielik_mail.message += ` Raport PDF z modułu wyślemy też na ${identity.email} po zakończeniu analizy.`;
       }
       return json(res, out.status || 200, out.body);
     }
