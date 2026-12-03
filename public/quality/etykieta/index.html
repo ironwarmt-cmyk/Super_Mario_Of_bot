@@ -67,6 +67,8 @@ ol.find li:last-child{border:0}
 </style>
 <script defer src="/quality/experience.js?v=20261129-2"></script>
 <script src="/quality/etykieta/raport.js?v=20261203-1"></script>
+<script src="/quality/etykieta/kreator.js?v=20261203-1"></script>
+<script src="/quality/etykieta/kreator-ui.js?v=20261203-1" defer></script>
 <script src="/quality/pwa.js" defer></script>
 </head>
 <body>
@@ -363,6 +365,7 @@ async function quota(){const {d}=await api({action:"label_quota"}).catch(()=>({d
     const ok=s.unlimited||(m.status==="active"&&(!m.period_end||Date.parse(m.period_end)>Date.now())&&Number(plan.tier_rank)>=1);
     if(!ok){$("quota").textContent=`Twój pakiet: ${plan.name_pl||"FREE"}`;$("notVip").hidden=false;return}
     $("f").hidden=false;$("mine").hidden=false;quota();refreshJobs();loadLessons();
+    if(window.JBKreatorUI)window.JBKreatorUI.init();else window.addEventListener("load",()=>window.JBKreatorUI&&window.JBKreatorUI.init());
     const jid=new URLSearchParams(location.search).get("job");if(jid)openJob(jid);
   }catch{$("quota").textContent="Zaloguj się, aby korzystać z weryfikacji etykiety"}
 })();
