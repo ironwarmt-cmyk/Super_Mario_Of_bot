@@ -148,6 +148,7 @@
     $("kOutH").textContent = mode === "A" ? "Podgląd etykiety" : mode === "B" ? "Dane do etykiety" : "Uzupełnienie wzoru";
     $("kModeHelp").textContent = { A: "Wypełnij kartę produktu – treść etykiety dla każdego rynku i języka powstaje automatycznie. Na końcu sprawdź ją analizą prawną.", B: "Dla grafika, drukarni lub klienta (marka własna, BRCGS 5.2.3): pakiet tekstów obowiązkowych, tabela i wymiary minimalne w PDF lub CSV.", C: "Wgraj swój wzór w zakładce Analiza (PDF z drukarni najlepiej) albo wklej jego tekst – kreator pokaże, czego brakuje, i poda gotowy tekst do wstawienia." }[mode];
     document.querySelectorAll("#kreator [data-mode]").forEach((x) => x.classList.toggle("ghost", x.dataset.mode !== mode));
+    document.dispatchEvent(new CustomEvent("jb-kreator-render"));
   }
   let tmr = null; const later = () => { clearTimeout(tmr); tmr = setTimeout(render, 250); };
 
@@ -214,7 +215,7 @@
   }
 
   // ---------- Sprawdzenie prawne (ta sama analiza co w zakładce Analiza) ----------
-  function toAnalysis() {
+  function toAnalysis(file) {
     const b = K.build(card, "pl");
     if (String(card.processText || "").trim().length < 40) { alert("Opisz proces technologiczny (min. 40 znaków) w punkcie 4 – analiza prawna go potrzebuje."); return; }
     $("product").value = card.name || ""; $("process").value = card.processText; $("label_text").value = mode === "C" && $("kPattern").value.trim() ? $("kPattern").value : b.text;
@@ -225,6 +226,10 @@
     setSel("c_rynek", card.markets.some((c) => c !== "PL") ? "ue" : "pl");
     $("step2").hidden = false; ["label_text", "product", "process"].forEach((id) => $(id).dispatchEvent(new Event("input")));
     tab("an"); $("f").scrollIntoView({ behavior: "smooth" });
+    if (file) { // projekt z „Mojego formatu”: analiza czyta tekst z obrazu – tak jak z wgranego projektu z drukarni
+      try { const dt = new DataTransfer(); dt.items.add(file); $("file").files = dt.files; $("file").dispatchEvent(new Event("change")); } catch { alert("Nie udało się dołączyć projektu – pobierz PNG i wgraj go w polu zdjęcia."); }
+      return;
+    }
     if (!$("go").disabled) $("f").requestSubmit(); else alert("Uzupełnij brakujące pola formularza analizy.");
   }
 
@@ -271,5 +276,5 @@
     listCards(); fill();
   }
 
-  window.JBKreatorUI = { init() { if (!K) return; if (!$("kreator")) mount(); $("kTabs").hidden = false; if (location.hash === "#kreator") tab("kr"); } };
+  window.JBKreatorUI = { card: () => card, langs, toAnalysis, init() { if (!K) return; if (!$("kreator")) mount(); $("kTabs").hidden = false; if (location.hash === "#kreator") tab("kr"); window.JBKreatorFormat?.mount(); } };
 })();

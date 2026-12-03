@@ -415,6 +415,13 @@ export default async function handler(req, res) {
     const { translateCard } = await import("../lib/label-translate.js");
     return json(res, 200, await translateCard(req.body?.card || {}, req.body?.langs || []));
   }
+  if (req.body?.action === "label_format_detect_server") {
+    const token = process.env.TELEGRAM_BOT_TOKEN || "";
+    const expected = token ? crypto.createHash("sha256").update(token).digest("hex") : "";
+    if (!expected || req.headers["x-bot-secret"] !== expected) return json(res, 401, { ok: false, error: "Unauthorized" });
+    const { detectLayout } = await import("../lib/label-format.js");
+    return json(res, 200, await detectLayout({ image: req.body?.image, multi: !!req.body?.multi, langs: req.body?.langs || ["pl"] }));
+  }
   if (req.body?.action === "label_learning_digest") {
     const token = process.env.TELEGRAM_BOT_TOKEN || "";
     const expected = token ? crypto.createHash("sha256").update(token).digest("hex") : "";
@@ -533,6 +540,17 @@ export default async function handler(req, res) {
       }
       const { translateCard } = await import("../lib/label-translate.js");
       const out = await translateCard(req.body?.card || {}, req.body?.langs || []);
+      return json(res, out.ok ? 200 : 502, out);
+    }
+    // Kreator etykiety – „Mój format”: propozycja rozmieszczenia pól na wgranym wzorze firmy.
+    if (action === "label_format_detect") {
+      if (!UNLIMITED.has(Number(user.id))) {
+        const { labelQuota } = await import("../lib/quality-jobs.js");
+        const q = await labelQuota(user.id).catch(() => ({ tier: 0 }));
+        if (!q.tier) return json(res, 402, { ok: false, error: "Kreator etykiety jest dostępny od pakietu BASIC." });
+      }
+      const { detectLayout } = await import("../lib/label-format.js");
+      const out = await detectLayout({ image: req.body?.image, multi: !!req.body?.multi, langs: Array.isArray(req.body?.langs) ? req.body.langs.slice(0, 8).map(String) : ["pl"], nutrition: req.body?.nutrition !== false });
       return json(res, out.ok ? 200 : 502, out);
     }
     if (action === "label_mail") {
