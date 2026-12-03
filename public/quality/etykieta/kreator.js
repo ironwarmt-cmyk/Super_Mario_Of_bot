@@ -150,6 +150,9 @@
   }
 
   /** Wszystkie bloki etykiety w jednym języku. */
+  // Jednostki w alfabecie języka etykiety (cyrylica: ru, uk, bg) – symbole jednostek miar.
+  const CYR_UNITS = { g: "г", kg: "кг", ml: "мл", l: "л", kJ: "кДж", kcal: "ккал" };
+  function unitL(u, lang) { return ["ru", "uk", "bg"].includes(lang) ? CYR_UNITS[u] || u : u; }
   function build(card, lang = "pl", { html = false } = {}) {
     const t = phr(card, lang), b = {}, warn = [], missing = [];
     const nm = trv(card, lang, card.name, card.namesI18n, "name");
@@ -164,7 +167,7 @@
     const n = card.net || {};
     if (num(n.value) != null) {
       const liquid = n.unit === "ml" || n.unit === "l";
-      b.net = `${liquid ? t.vol : t.net}: ${String(n.value).replace(".", ",")} ${n.unit}${n.e ? " ℮" : ""}` + (num(n.drained) != null ? ` · ${t.drained}: ${String(n.drained).replace(".", ",")} g` : "");
+      b.net = `${liquid ? t.vol : t.net}: ${String(n.value).replace(".", ",")} ${unitL(n.unit, lang)}${n.e ? " ℮" : ""}` + (num(n.drained) != null ? ` · ${t.drained}: ${String(n.drained).replace(".", ",")} ${unitL("g", lang)}` : "");
     }
     // Data (zał. X): do 3 mies. dzień+miesiąc, 3–18 mies. miesiąc+rok, ponad 18 mies. rok.
     const d = card.durability || {}, where = trv(card, lang, d.where, d.wheres, "where") || t.dateWhere;
@@ -202,7 +205,7 @@
     const nut = nutrition(card);
     if (nut) {
       const r = nut.rounded, L = (k) => r[k] ?? "–";
-      b.nutrition = { head: nut.perMl ? t.nutml : t.nut, rows: [[t.energy, `${L("energyKj")} kJ / ${L("energyKcal")} kcal`], [t.fat, `${L("fat")} g`], [t.sat, `${L("sat")} g`], [t.carb, `${L("carb")} g`], [t.sugar, `${L("sugar")} g`], ...(nut.raw.fibre != null ? [[t.fibre, `${L("fibre")} g`]] : []), [t.protein, `${L("protein")} g`], [t.salt, `${L("salt")} g`]], source: nut.source };
+      b.nutrition = { head: nut.perMl ? t.nutml : t.nut, rows: [[t.energy, `${L("energyKj")} ${unitL("kJ", lang)} / ${L("energyKcal")} ${unitL("kcal", lang)}`], ...[[t.fat, "fat"], [t.sat, "sat"], [t.carb, "carb"], [t.sugar, "sugar"], ...(nut.raw.fibre != null ? [[t.fibre, "fibre"]] : []), [t.protein, "protein"], [t.salt, "salt"]].map(([h, k]) => [h, `${L(k)} ${unitL("g", lang)}`])], source: nut.source };
       warn.push(...nut.warn);
     }
     return { lang, blocks: b, text: toText(b), warn, missing };
