@@ -26,7 +26,7 @@ for ad in cfg["ads"]:
             except Exception as e:
                 err = getattr(e, "read", lambda: b"")().decode(errors="ignore")[:300]
                 log.append(f"{ad['id']}-{i} błąd {e} {err}")
-                time.sleep(8)
+                time.sleep(25)
         else:
             fails += 1
 open(os.path.join(out, "log.txt"), "w").write("\n".join(log))

@@ -2,23 +2,37 @@
  "style": "Doświadczony polski lektor filmów instruktażowych, mężczyzna, ekspert jakości żywności. Mówi spokojnie, wyraźnie i nieśpiesznie, ciepło i rzeczowo, jak w dobrym szkoleniu krok po kroku. Naturalna intonacja, krótkie pauzy między zdaniami.",
  "ads": [
   {
-   "id": "mf",
+   "id": "mf8",
    "voice": "Charon",
    "lines": [
-    "W tym filmie pokażę, jak nanieść pełną treść etykiety na własny wzór firmy. Wgrywamy projekt z drukarni, wskazujemy pola, a kreator wpisuje wszystkie informacje obowiązkowe w czterech językach i pilnuje minimalnej wielkości liter.",
-    "Zaczynamy w kreatorze etykiety. Wczytujemy zapisaną kartę produktu: ciastka owsiane z czekoladą i orzechami. Dane są wpisane po polsku i przetłumaczone na angielski, czeski i rosyjski.",
-    "Pod podglądem etykiety jest nowa sekcja: Mój format etykiety. Tu wgrywamy wzór, którego używa firma.",
-    "Wgrywamy plik PDF z drukarni. Kreator odczytuje z niego wymiar etykiety, w tym przykładzie sto na sto pięćdziesiąt milimetrów. Od tego wymiaru zależy kontrola wielkości liter.",
-    "Nadajemy formatowi nazwę i wybieramy krój pisma oraz kolor tekstu, zgodne z identyfikacją wizualną firmy.",
-    "Teraz pola. Przycisk „Zaproponuj rozmieszczenie” analizuje wzór i sam wskazuje miejsca na nazwę, treść etykiety i tabelę wartości odżywczej, omijając logo i kod kreskowy.",
-    "Ilość netto chcemy mieć w osobnym polu, większym pismem. Wybieramy pole „Ilość netto” i przeciągamy palcem po wolnym miejscu na wzorze.",
-    "Kreator od razu sprawdza projekt. Cyfry ilości netto są za małe: przy dwustu pięćdziesięciu gramach muszą mieć co najmniej cztery milimetry. Powiększamy pole, przeciągając kwadrat w rogu.",
-    "Teraz wszystko się zgadza. Wyłączamy ramki i oglądamy gotowy projekt w wersji polskiej.",
-    "Przełączamy języki. Ten sam wzór i ta sama karta produktu: wersja angielska, czeska i rosyjska. Alergeny są wyróżnione w każdym języku.",
-    "Można też umieścić wszystkie języki na jednym wzorze. Tutaj kreator ostrzega, że tekst byłby za mały, więc zostajemy przy osobnej etykiecie dla każdego języka.",
-    "Zapisujemy format. Przy kolejnym produkcie wystarczy wybrać go z listy zapisanych formatów, a kreator naniesie nową treść w te same miejsca. Format można też zapisać do pliku i przekazać innym.",
-    "Pobieramy gotowe pliki: PDF w dokładnym wymiarze etykiety, z osobną stroną dla każdego języka, albo obrazy PNG dla grafika.",
-    "Na koniec przycisk „Sprawdź prawnie ten projekt” przekazuje gotowy obraz do analizy etykiety, która odczyta tekst z projektu i sprawdzi go z przepisami.",
+    "Kreator od razu sprawdza projekt. Cyfry ilości netto są za małe: przy dwustu pięćdziesięciu gramach muszą mieć co najmniej cztery milimetry. Powiększamy pole, przeciągając kwadrat w rogu."
+   ]
+  },
+  {
+   "id": "mf10",
+   "voice": "Charon",
+   "lines": [
+    "Przełączamy języki. Ten sam wzór i ta sama karta produktu: wersja angielska, czeska i rosyjska. Alergeny są wyróżnione w każdym języku."
+   ]
+  },
+  {
+   "id": "mf12",
+   "voice": "Charon",
+   "lines": [
+    "Zapisujemy format. Przy kolejnym produkcie wystarczy wybrać go z listy zapisanych formatów, a kreator naniesie nową treść w te same miejsca. Format można też zapisać do pliku i przekazać innym."
+   ]
+  },
+  {
+   "id": "mf14",
+   "voice": "Charon",
+   "lines": [
+    "Na koniec przycisk „Sprawdź prawnie ten projekt” przekazuje gotowy obraz do analizy etykiety, która odczyta tekst z projektu i sprawdzi go z przepisami."
+   ]
+  },
+  {
+   "id": "mf15",
+   "voice": "Charon",
+   "lines": [
     "Tak powstaje etykieta na wzorze firmy. Dane wpisujesz raz, po polsku, a kreator nanosi je na Twój projekt w każdym języku. Projekt do druku zatwierdzasz w swojej procedurze."
    ]
   }

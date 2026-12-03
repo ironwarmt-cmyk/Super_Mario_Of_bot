@@ -135,8 +135,8 @@
         const xh = (res.fs * font[2]) / pxmm, cap = (res.fs * 0.716) / pxmm;
         const bad = []; if (xh + 1e-6 < sz.xHeight) bad.push(`litera „x” ${xh.toFixed(2).replace(".", ",")} mm < ${String(sz.xHeight).replace(".", ",")} mm`);
         const netHere = b.field === "net" || (b.field === "all" && !fmt.boxes.some((x) => x.field === "net"));
-        if (netHere && sz.digits && cap < sz.digits) bad.push(`cyfry ilości netto ${cap.toFixed(1).replace(".", ",")} mm < ${sz.digits} mm`);
-        if (netHere && sz.eSign && cap < sz.eSign) bad.push(`znak ℮ ${cap.toFixed(1).replace(".", ",")} mm < 3 mm`);
+        if (netHere && sz.digits && cap < sz.digits) bad.push(`cyfry ilości netto ${cap.toFixed(2).replace(".", ",")} mm < ${sz.digits} mm`);
+        if (netHere && sz.eSign && cap < sz.eSign) bad.push(`znak ℮ ${cap.toFixed(2).replace(".", ",")} mm < 3 mm`);
         if (res.over) bad.push("tekst nie mieści się w polu");
         report[i] = { xh, bad };
       } else report[i] = { xh: null, bad: [] };
