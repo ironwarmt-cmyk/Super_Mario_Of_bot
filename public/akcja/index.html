@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Akcja na start – 10 miejsc | Jem Bezpiecznie</title><meta name="description" content="Pełne zasady akcji Jem Bezpiecznie: 5 osób dostaje Premium, kolejne 5 Pro na 1 miesiąc."><meta name="theme-color" content="#05071a">
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Akcja na start – 10 miejsc | JB – Jem Bezpiecznie</title><meta name="description" content="Pełne zasady akcji Jem Bezpiecznie: 5 osób dostaje Premium, kolejne 5 Pro na 1 miesiąc."><meta name="theme-color" content="#05071a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=JetBrains+Mono:wght@500&family=Manrope:wght@400;600;800&display=swap"><style>*{box-sizing:border-box}html,body{margin:0;background:#05071a;color:#f2f4ff;font-family:Manrope,system-ui,sans-serif}
 body{background:radial-gradient(900px 500px at 10% -10%,rgba(79,240,224,.12),transparent 60%),radial-gradient(800px 500px at 100% 0,rgba(166,107,255,.16),transparent 60%),#05071a}
 main{max-width:640px;margin:0 auto;padding:22px 18px 50px;line-height:1.6}
@@ -18,9 +18,11 @@ details{border-bottom:1px solid rgba(255,255,255,.1);padding:10px 0}summary{curs
 .reg{font-size:13.5px;color:#aab2df}.reg li{margin:5px 0}
 video{width:100%;border-radius:16px;border:1px solid rgba(255,255,255,.12);margin:10px 0;background:#000}
 .foot{font-size:12px;color:#6d76a8;text-align:center;margin-top:30px}</style></head><body><main>
-<div class="tag">🎁 Akcja na start · Jem Bezpiecznie</div>
+<div class="tag">🎁 Akcja na start · JB</div>
 <h1>10 miejsc.<br><em>Miesiąc za darmo.</em></h1>
-<p class="lead">Pierwszych 10 osób, które wykonają 3 proste kroki, dostaje darmowy dostęp do płatnego planu w aplikacji Jem Bezpiecznie na 1 miesiąc. Poniżej wszystko krok po kroku.</p>
+<p class="lead">Pierwszych 10 osób dostaje darmowy dostęp do płatnego planu w aplikacji JB na 1 miesiąc. Możesz dołączyć przez TikToka (najszybciej, nagroda od razu) albo przez Instagram. Jedna wspólna pula miejsc.</p>
+<p class="lead" id="akcja-left" style="font-weight:800"></p>
+<script>fetch("/api/jb-akcja").then(r=>r.json()).then(d=>{var e=document.getElementById("akcja-left");if(!e||!d||!d.ok)return;e.textContent=d.active?("Wolne miejsca: "+d.left+" z "+d.total+(d.premium_left>0?" (Premium: "+d.premium_left+")":"")):"Wszystkie miejsca są już zajęte – dziękujemy!";}).catch(function(){});</script>
 <video src="/ig/film-klienci.mp4" poster="/qr/ty/poster.jpg" controls playsinline preload="metadata"></video>
 
 <h2>Nagrody</h2>
@@ -31,26 +33,34 @@ video{width:100%;border-radius:16px;border:1px solid rgba(255,255,255,.12);margi
 <div class="card"><b class="t">Co daje Pro</b>Lodówka z przypomnieniami o terminach, plany posiłków do 14 dni, 30 skanów paragonów miesięcznie, profil żywieniowy, porównanie koszyka i asystent (m.in. zdjęcie półki w sklepie i pytanie, co wybrać).</div>
 <p>Po miesiącu plan wraca do darmowej wersji Basic. <b>Nic nie płacisz i nic nie przedłuża się automatycznie</b> – nie podajesz danych karty.</p>
 
-<h2>Jak dołączyć – 3 kroki</h2>
+<h2>Przez TikToka – 2 kroki, nagroda od razu</h2>
 <ol>
-<li><b>Obserwuj nas</b> na Instagramie: <a href="https://www.instagram.com/jem_bezpiecznie/">@jem_bezpiecznie</a> oraz na TikToku: <a href="https://www.tiktok.com/@jembezpiecznie">JemBezpiecznie</a>.</li>
-<li><b>Opublikuj post na Instagramie</b> (zdjęcie, karuzela albo Reels w siatce profilu – nie relacja, bo znika po 24 godzinach). W opisie odpowiedz własnymi słowami na pytanie:<br><b>„Czy wędzony ser zawsze widział dym?”</b><br>Najlepiej dodaj zdjęcie dowolnego „wędzonego” produktu z Twojej lodówki z widocznym składem.</li>
+<li><b>Wejdź w link w bio</b> profilu <a href="https://www.tiktok.com/@jembezpiecznie">@jembezpiecznie</a> albo bezpośrednio: <a href="https://app.jembezpiecznie.com/tiktok">app.jembezpiecznie.com/tiktok</a>. Logujesz się przez TikTok jednym kliknięciem – konto JB zakłada się samo.</li>
+<li><b>Odpowiedz w aplikacji na pytanie:</b> <b>„Na ilu zasadach opiera się system HACCP?”</b> Jeśli jest wolne miejsce, Premium albo Pro włącza się na Twoim koncie od razu.</li>
+</ol>
+
+<h2>Przez Instagram – 3 kroki</h2>
+<ol>
+<li><b>Obserwuj nas</b> na Instagramie: <a href="https://www.instagram.com/jem_bezpiecznie/">@jem_bezpiecznie</a>.</li>
+<li><b>Opublikuj post na Instagramie</b> (zdjęcie, karuzela albo Reels w siatce profilu – nie relacja, bo znika po 24 godzinach). W opisie odpowiedz własnymi słowami na pytanie:<br><b>„Na ilu zasadach opiera się system HACCP?”</b></li>
 <li><b>Oznacz w poście konto @jem_bezpiecznie</b> (w opisie lub na zdjęciu).</li>
 </ol>
 <p>Nie musisz odpowiedzieć „poprawnie”, liczy się udział i kolejność. Prawidłową odpowiedź z wyjaśnieniem opublikujemy na naszym profilu po zakończeniu akcji.</p>
 
-<h2>Co dalej, gdy już opublikujesz post</h2>
+<h2>Instagram: co dalej, gdy już opublikujesz post</h2>
 <ol>
 <li>Sprawdzamy oznaczenia codziennie i ustawiamy posty według godziny publikacji.</li>
 <li>Jeśli jesteś w pierwszej dziesiątce, piszemy do Ciebie wiadomość prywatną na Instagramie.</li>
 <li>Odpisujesz z adresem e-mail, którego używasz w aplikacji. Jeśli nie masz jeszcze konta, załóż je za darmo: <a href="https://app.jembezpiecznie.com/?utm_source=akcja">app.jembezpiecznie.com</a>.</li>
 <li>W ciągu 48 godzin włączamy Ci plan Premium albo Pro na 30 dni.</li>
 </ol>
-<p>Liczbę pozostałych miejsc aktualizujemy w relacjach na <a href="https://www.instagram.com/jem_bezpiecznie/">@jem_bezpiecznie</a>.</p>
+<p>Liczba wolnych miejsc na górze tej strony aktualizuje się na bieżąco.</p>
 
 <h2>Najczęstsze pytania</h2>
 <details><summary>Mam prywatny profil na Instagramie. Mogę wziąć udział?</summary><p>Tak, ale na czas sprawdzania profil musi być publiczny – inaczej nie zobaczymy Twojego posta. Możesz go potem z powrotem ustawić jako prywatny.</p></details>
-<details><summary>Nie mam TikToka.</summary><p>Wtedy wystarczy obserwowanie na Instagramie. TikTok jest mile widziany, ale nie jest warunkiem koniecznym.</p></details>
+<details><summary>Nie mam TikToka.</summary><p>Weź udział przez Instagram – zasady powyżej.</p></details>
+<details><summary>Nie mam Instagrama.</summary><p>Weź udział przez TikToka – logowanie jednym kliknięciem i odpowiedź w aplikacji.</p></details>
+<details><summary>Odpowiedziałem wcześniej na pytanie o wędzony ser.</summary><p>Posty z tym pytaniem opublikowane do 5 grudnia 2026 r. nadal biorą udział.</p></details>
 <details><summary>Czy mogę usunąć post po otrzymaniu nagrody?</summary><p>Prosimy, żeby post został co najmniej do końca akcji. Potem decyzja należy do Ciebie.</p></details>
 <details><summary>Mam już płatny plan w aplikacji.</summary><p>Przedłużymy go o miesiąc albo podniesiemy z Pro do Premium na miesiąc – jak wolisz.</p></details>
 <details><summary>Czy mogę wziąć udział kilka razy?</summary><p>Nie. Jedna osoba może dostać jedną nagrodę.</p></details>
@@ -60,13 +70,13 @@ video{width:100%;border-radius:16px;border:1px solid rgba(255,255,255,.12);margi
 <ol class="reg">
 <li>Organizatorem akcji „10 miejsc. Miesiąc za darmo” jest Jem Bezpiecznie, kontakt: JemBezpiecznie@yahoo.com („Organizator”).</li>
 <li>Akcja trwa od 27 listopada 2026 r. do przyznania 10 nagród, nie dłużej niż do 31 grudnia 2026 r., godz. 23:59.</li>
-<li>Udział może wziąć pełnoletnia osoba fizyczna mieszkająca w Polsce, która ma publiczny w chwili weryfikacji profil na Instagramie.</li>
-<li>Warunki udziału: (a) obserwowanie profilu @jem_bezpiecznie na Instagramie, (b) opublikowanie w okresie akcji posta na Instagramie zawierającego odpowiedź na pytanie „Czy wędzony ser zawsze widział dym?”, (c) oznaczenie w poście profilu @jem_bezpiecznie. Obserwowanie profilu JemBezpiecznie na TikToku jest mile widziane, ale nieobowiązkowe.</li>
-<li>Nagrody przyznaje się według kolejności publikacji postów spełniających warunki: osoby 1–5 otrzymują dostęp do planu Premium, osoby 6–10 do planu Pro w aplikacji Jem Bezpiecznie, każdy na 30 dni. Nie ma losowania.</li>
+<li>Udział może wziąć pełnoletnia osoba fizyczna mieszkająca w Polsce, która ma konto na TikToku albo publiczny w chwili weryfikacji profil na Instagramie.</li>
+<li>Warunki udziału – do wyboru jedna ścieżka: <b>TikTok:</b> (a) zalogowanie się w aplikacji JB przez TikTok (link app.jembezpiecznie.com/tiktok), (b) udzielenie w aplikacji odpowiedzi na pytanie „Na ilu zasadach opiera się system HACCP?”. <b>Instagram:</b> (a) obserwowanie profilu @jem_bezpiecznie, (b) opublikowanie w okresie akcji posta zawierającego odpowiedź na to samo pytanie, (c) oznaczenie w poście profilu @jem_bezpiecznie. Posty z wcześniejszym pytaniem „Czy wędzony ser zawsze widział dym?” opublikowane do 5 grudnia 2026 r. biorą udział na dotychczasowych zasadach.</li>
+<li>Obie ścieżki mają wspólną pulę 10 nagród. Liczy się kolejność: na TikToku – chwila wysłania odpowiedzi w aplikacji, na Instagramie – chwila publikacji posta. Osoby 1–5 otrzymują dostęp do planu Premium, osoby 6–10 do planu Pro w aplikacji JB, każdy na 30 dni. Poprawność odpowiedzi nie ma znaczenia. Nie ma losowania.</li>
 <li>Jedna osoba może otrzymać jedną nagrodę. Nagrody nie można wymienić na gotówkę ani przenieść na inną osobę. Po 30 dniach konto wraca do planu Basic bez opłat i bez automatycznego przedłużenia.</li>
-<li>Organizator kontaktuje się z laureatami wiadomością prywatną na Instagramie. Jeśli laureat nie poda adresu e-mail konta w aplikacji w ciągu 7 dni, nagroda przechodzi na kolejną osobę.</li>
+<li>Na TikToku nagroda włącza się automatycznie na koncie JB zaraz po wysłaniu odpowiedzi, a aplikacja od razu pokazuje wynik. Z laureatami z Instagrama Organizator kontaktuje się wiadomością prywatną na Instagramie; jeśli laureat nie poda adresu e-mail konta w aplikacji w ciągu 7 dni, nagroda przechodzi na kolejną osobę.</li>
 <li>Posty nie mogą naruszać prawa, dóbr osobistych ani praw autorskich innych osób. Posty niespełniające tego warunku nie biorą udziału w akcji.</li>
-<li>Dane osobowe (nazwa profilu, adres e-mail konta) są przetwarzane wyłącznie w celu przeprowadzenia akcji i przyznania nagród, na podstawie uzasadnionego interesu Organizatora (art. 6 ust. 1 lit. f RODO), przez czas trwania akcji i rozpatrzenia reklamacji. Więcej: <a href="/prywatnosc/">polityka prywatności</a>.</li>
+<li>Dane osobowe (nazwa profilu na Instagramie lub TikToku, odpowiedź na pytanie, adres e-mail konta) są przetwarzane wyłącznie w celu przeprowadzenia akcji i przyznania nagród, na podstawie uzasadnionego interesu Organizatora (art. 6 ust. 1 lit. f RODO), przez czas trwania akcji i rozpatrzenia reklamacji. Więcej: <a href="/prywatnosc/">polityka prywatności</a>.</li>
 <li>Reklamacje można zgłaszać na adres JemBezpiecznie@yahoo.com do 14 dni po zakończeniu akcji. Odpowiadamy w ciągu 14 dni.</li>
 <li>Akcja nie jest sponsorowana, wspierana, administrowana ani w żaden sposób powiązana z serwisem Instagram (Meta Platforms) ani TikTok.</li>
 </ol>

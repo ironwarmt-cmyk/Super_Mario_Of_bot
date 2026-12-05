@@ -48,6 +48,10 @@
       "destination": "/api/quality-support?jb=account"
     },
     {
+      "source": "/api/jb-akcja",
+      "destination": "/api/quality-support?jb=akcja"
+    },
+    {
       "source": "/api/jb-push-cron",
       "destination": "/api/quality-support?jb=pushcron"
     },
