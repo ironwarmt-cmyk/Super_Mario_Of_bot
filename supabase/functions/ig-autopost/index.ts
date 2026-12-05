@@ -1,15 +1,15 @@
 // ig-autopost: automatyczne publikowanie na Instagramie @jem_bezpiecznie (Windsor.ai i Graph API), bez Railway.
 // Uruchamia go pg_cron. Tryby (body.mode):
 //   plan     – post albo rolka dnia z planu 30-dniowego (qasupport.jembezpiecznie.com/ig/plan.json) + relacja
-//   recall   – nowe wycofanie od razu, gdy wystąpi (cron co 15 min): post w siatce + relacja (pionowy film
-//              z lektorem albo karta) oraz relacja strony na Facebooku (post na FB publikuje fb-autopost)
+//   recall   – nowe wycofanie (GIS, RASFF) od razu, gdy wystąpi (cron co 15 min): tylko relacja na Instagramie
+//              (pionowy film z lektorem albo karta) i relacja strony na Facebooku – bez postów w siatce
 //   carousel – karuzela 3 grafik z planu (Graph API, aplikacja Meta JB Social)
 //   dry      – pokaż, co by zostało opublikowane, bez publikowania
 // Każdy post i rolka dostaje opis pod zasięgi (hak, CTA, link, 5 trafnych hashtagów) – caption.ts.
 // Autoryzacja: nagłówek x-autopost-key = sha256(klucza Windsor z Vault). Autor: MT
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { planCaption, recallCaption } from "./caption.ts";
+import { planCaption } from "./caption.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const ACCOUNT = "17841452533483595"; // jem_bezpiecznie
@@ -28,7 +28,6 @@ async function getPlan() {
   }
   throw last instanceof Error ? last : new Error("plan niedostępny");
 }
-const MAX_RECALLS = 6;
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json" } });
 
 async function sha256Hex(v: string) {
@@ -184,8 +183,11 @@ async function notify(items: unknown[]) {
   await fetch(NOTIFY_API, { method: "POST", headers: { "content-type": "application/json", "x-bot-secret": bs }, body: JSON.stringify({ items }), signal: AbortSignal.timeout(20000) }).catch(() => {});
 }
 
-// Wycofania: każde nowe od razu (cron co 15 min). Dla każdego raportu z ostatnich 36 godzin dogrywa brakujące kroki:
-// post IG, relacja IG, relacja FB. Klucze idempotencji: recall:<id>, recall:<id>:story, recall:<id>:fbstory.
+// Wycofania (GIS i RASFF): tylko relacje, bez postów w siatce – każde nowe od razu (cron co 15 min).
+// Relacja IG (pionowy film z lektorem albo karta) i relacja strony FB. Relacje trafiają do Wyróżnionych „🚨 WYCOFANE”
+// (API Instagrama nie pozwala dodać ich tam automatycznie – bot przypomina na Telegramie).
+// Klucze idempotencji: recall:<id>:story, recall:<id>:fbstory.
+const MAX_STORIES = 12;
 async function recallPost(dry: boolean) {
   const today = warsawDate();
   const since = new Date(Date.now() - 36 * 3600e3).toISOString();
@@ -193,29 +195,25 @@ async function recallPost(dry: boolean) {
   const { data: done } = await db.from("ig_autopost_log").select("key").like("key", "recall:%");
   const posted = new Set((done || []).map((x: any) => x.key));
   const page = await fbPage();
-  const steps = page ? ["", ":story", ":fbstory"] : ["", ":story"];
-  const todo = (reps || []).filter((r: any) => r.data?.ig_image && steps.some((s) => !posted.has(`recall:${r.id}${s}`)));
+  const steps = page ? [":story", ":fbstory"] : [":story"];
+  const todo = (reps || []).filter((r: any) => (r.data?.ig_image || r.data?.tt_video) && steps.some((s) => !posted.has(`recall:${r.id}${s}`)));
   if (!todo.length) return { skipped: "brak nowych wycofań" };
   if (dry) return { recalls: todo.map((r: any) => r.id) };
-  const { count } = await db.from("ig_autopost_log").select("key", { count: "exact", head: true }).eq("kind", "recall").eq("status", "published").gte("created_at", today);
-  let left = MAX_RECALLS - (count || 0);
-  const key = (await db.rpc("ig_windsor_key")).data as string;
+  const { count } = await db.from("ig_autopost_log").select("key", { count: "exact", head: true }).eq("kind", "story").eq("status", "published").like("key", "recall:%").gte("created_at", today);
+  let left = MAX_STORIES - (count || 0);
   const out: unknown[] = [];
   for (const r of todo) {
     const d = r.data;
-    if (!posted.has(`recall:${r.id}`)) {
-      if (left <= 0) { out.push({ id: r.id, skipped: "dzienny limit postów" }); continue; }
-      const params = { image_url: d.ig_image, caption: recallCaption(d) };
-      const res: any = await once(`recall:${r.id}`, "recall", params, () => windsorAction(key, "create_image_post", params));
+    if (!posted.has(`recall:${r.id}:story`)) {
+      if (left <= 0) { out.push({ id: r.id, skipped: "dzienny limit relacji" }); continue; }
+      const res: any = await once(`recall:${r.id}:story`, "story", { recall: r.id }, () => igStory(d));
       out.push(res);
-      if (res.error) continue;
-      left--;
-      await notify([{ kind: "info", text: `🚨 Wycofanie opublikowane na Instagramie: ${String(d.title || "").slice(0, 120)}. Dodaj relację do Wyróżnionych „🚨 Wycofania GIS” (Profil → relacja → Wyróżnij).` }]);
+      if (!res.error && !res.skipped) {
+        left--;
+        await notify([{ kind: "info", text: `🚨 Relacja z wycofaniem na Instagramie: ${String(d.title || "").slice(0, 120)}.\nDodaj ją do Wyróżnionych „🚨 WYCOFANE”: Profil → kółko relacji → Wyróżnij → 🚨 WYCOFANE (2 stuknięcia).` }]);
+      }
     }
-    out.push(await once(`recall:${r.id}:story`, "story", { recall: r.id }, () => igStory(d)));
-    if (page) {
-      out.push(await once(`recall:${r.id}:fbstory`, "fb_story", { recall: r.id }, () => fbStory(page, d)));
-    }
+    if (page && d.ig_image) out.push(await once(`recall:${r.id}:fbstory`, "fb_story", { recall: r.id }, () => fbStory(page, d)));
   }
   return { out, facebook: page ? "podłączony" : "brak strony – pominięto" };
 }
