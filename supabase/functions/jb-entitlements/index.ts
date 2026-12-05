@@ -132,7 +132,10 @@ Deno.serve(async (req: Request) => {
       const sub = b.subscription;
       const endpoint = String(sub?.endpoint || "");
       if (!UUID.test(userId) || !/^https:\/\//.test(endpoint)) return json({ ok: false, error: "Invalid subscription" }, 400);
-      const { error } = await supabase.from("jb_push_subscriptions").upsert({ endpoint, user_id: userId, subscription: sub, enabled: b.enabled !== false }, { onConflict: "endpoint" });
+      const row: Record<string, unknown> = { endpoint, user_id: userId, subscription: sub, enabled: b.enabled !== false };
+      if (typeof b.recall_personal === "boolean") row.recall_personal = b.recall_personal;
+      if (typeof b.recall_digest === "boolean") row.recall_digest = b.recall_digest;
+      const { error } = await supabase.from("jb_push_subscriptions").upsert(row, { onConflict: "endpoint" });
       if (error) throw error;
       return json({ ok: true, data: { saved: true } });
     }
@@ -158,6 +161,48 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, data: out });
     }
 
+    if (action === "recall_targets") {
+      // Subskrypcje z włączonymi alertami o wycofaniach + produkty z lodówki, lista zakupów, alergie domowników
+      // i identyfikatory wycofań już wysłanych danemu użytkownikowi (30 dni).
+      const { data: subs, error } = await supabase.from("jb_push_subscriptions")
+        .select("endpoint,user_id,subscription,recall_personal,recall_digest,last_digest_at").eq("enabled", true)
+        .or("recall_personal.eq.true,recall_digest.eq.true").limit(5000);
+      if (error) throw error;
+      const users = [...new Set((subs || []).map((s) => s.user_id))];
+      const data: Record<string, { products: string[]; allergies: string[]; sent: string[] }> = {};
+      for (const u of users) data[u] = { products: [], allergies: [], sent: [] };
+      const since = new Date(Date.now() - 30 * 864e5).toISOString();
+      for (let i = 0; i < users.length; i += 200) {
+        const part = users.slice(i, i + 200);
+        const { data: rows, error: e2 } = await supabase.from("jb_user_data").select("user_id,key,value").in("key", ["jb-fridge", "fridge", "jb-v1", "jb-household"]).in("user_id", part);
+        if (e2) throw e2;
+        for (const r of rows || []) {
+          const d = data[r.user_id]; const v = r.value as any;
+          if ((r.key === "jb-fridge" || r.key === "fridge") && Array.isArray(v)) for (const x of v) if (x?.name && Number(x.qty ?? 1) > 0) d.products.push(String(x.name));
+          if (r.key === "jb-v1" && Array.isArray(v?.items)) for (const x of v.items) if (typeof x === "string") d.products.push(x);
+          if (r.key === "jb-household" && Array.isArray(v?.members)) for (const m of v.members) if (Array.isArray(m?.allergies)) d.allergies.push(...m.allergies.map(String));
+        }
+        const { data: sent, error: e3 } = await supabase.from("jb_recall_sent").select("user_id,recall_id").in("user_id", part).gte("sent_at", since);
+        if (e3) throw e3;
+        for (const r of sent || []) data[r.user_id]?.sent.push(r.recall_id);
+      }
+      const out = (subs || []).map((s) => {
+        const d = data[s.user_id];
+        return { ...s, products: [...new Set(d.products)].slice(0, 300), allergies: [...new Set(d.allergies)], sent: d.sent };
+      });
+      return json({ ok: true, data: out });
+    }
+
+    if (action === "recall_mark") {
+      const sent = Array.isArray(b.sent) ? b.sent.filter((x: any) => UUID.test(String(x?.user_id)) && x?.recall_id).map((x: any) => ({ user_id: String(x.user_id), recall_id: String(x.recall_id).slice(0, 200) })) : [];
+      const digest = Array.isArray(b.digest) ? b.digest.map(String) : [];
+      const gone = Array.isArray(b.gone) ? b.gone.map(String) : [];
+      if (sent.length) await supabase.from("jb_recall_sent").upsert(sent, { onConflict: "user_id,recall_id", ignoreDuplicates: true });
+      if (digest.length) await supabase.from("jb_push_subscriptions").update({ last_digest_at: new Date().toISOString() }).in("endpoint", digest);
+      if (gone.length) await supabase.from("jb_push_subscriptions").delete().in("endpoint", gone);
+      return json({ ok: true, data: { sent: sent.length, digest: digest.length, removed: gone.length } });
+    }
+
     if (action === "push_mark") {
       const endpoints = Array.isArray(b.sent) ? b.sent.map(String) : [];
       const gone = Array.isArray(b.gone) ? b.gone.map(String) : [];
@@ -169,7 +214,7 @@ Deno.serve(async (req: Request) => {
     if (action === "delete_jb_data") {
       const userId = String(b.user_id || "");
       if (!UUID.test(userId)) return json({ ok: false, error: "Invalid user" }, 400);
-      for (const t of ["jb_user_data", "jb_push_subscriptions", "jb_assistant_usage", "jb_usage"]) {
+      for (const t of ["jb_user_data", "jb_push_subscriptions", "jb_assistant_usage", "jb_usage", "jb_recall_sent"]) {
         const { error } = await supabase.from(t).delete().eq("user_id", userId);
         if (error) throw error;
       }
