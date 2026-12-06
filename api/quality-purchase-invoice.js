@@ -21,14 +21,30 @@ const PRODUCT_LINKS = Object.freeze({
 
 const EMERGENCY_LINK = "https://buy.stripe.com/4gM14m4Kd83M8UC5ymdby0i";
 
+// Wielka Brytania (GBP = PLN +50%): BASIC 14,49, PRO 42,49, VIP 112,99 / mies.,
+// dokument 14,49, szkolenie 140,99, Emergency 56,49. Linki Stripe w GBP z tymi samymi
+// metadanymi co polskie, ustawiane w zmiennych środowiskowych. Pusta = jeszcze niedostępne.
+const GB = Object.freeze({
+  plans: {
+    basic: process.env.QA_LINK_GB_BASIC || "",
+    pro: process.env.QA_LINK_GB_PRO || "",
+    vip: process.env.QA_LINK_GB_VIP || ""
+  },
+  products: {
+    document: process.env.QA_LINK_GB_DOCUMENT || "",
+    training: process.env.QA_LINK_GB_TRAINING || ""
+  },
+  emergency: process.env.QA_LINK_GB_EMERGENCY || ""
+});
+
 function newCheckoutToken() {
   return crypto.randomBytes(24).toString("hex");
 }
 
-function checkoutUrl(base, token) {
+function checkoutUrl(base, token, gb = false) {
   const url = new URL(base);
   url.searchParams.set("client_reference_id", "qa_" + token);
-  url.searchParams.set("locale", "pl");
+  url.searchParams.set("locale", gb ? "en-GB" : "pl");
   return url.toString();
 }
 
@@ -50,11 +66,15 @@ export default async function handler(req, res) {
   const kind = String(req.body?.kind || "");
   const reference = String(req.body?.reference || "").toLowerCase();
   const consentToken = String(req.body?.consent_token || "");
+  const gb = String(req.body?.country || "").toLowerCase() === "gb";
+  const planLinks = gb ? GB.plans : PLAN_LINKS;
+  const productLinks = gb ? GB.products : PRODUCT_LINKS;
+  const emergencyLink = gb ? GB.emergency : EMERGENCY_LINK;
 
   try {
     if (kind === "plan") {
       const plan = await getQualityPlan(reference);
-      const link = PLAN_LINKS[reference];
+      const link = planLinks[reference];
       if (!plan?.active || !plan?.checkout_enabled || !link) {
         return res.status(404).json({ ok:false, error:"Plan unavailable" });
       }
@@ -68,7 +88,7 @@ export default async function handler(req, res) {
       await createQualityStripeCheckoutIntent(userId, token, "plan", plan.slug);
       await consumeQualityCheckoutConsent(userId, consentToken);
 
-      const url = checkoutUrl(link, token);
+      const url = checkoutUrl(link, token, gb);
       return res.status(200).json({
         ok:true,
         purchase_kind:"plan",
@@ -90,7 +110,7 @@ export default async function handler(req, res) {
         return res.status(403).json({ ok:false, error:"Required legal consents are missing" });
       }
 
-      const link = product.product_type === "training" ? PRODUCT_LINKS.training : PRODUCT_LINKS.document;
+      const link = product.product_type === "training" ? productLinks.training : productLinks.document;
       if (!link) {
         return res.status(503).json({ ok:false, error:"Web checkout is temporarily unavailable for this product." });
       }
@@ -99,7 +119,7 @@ export default async function handler(req, res) {
       await createQualityStripeCheckoutIntent(userId, token, "product", product.slug);
       await consumeQualityCheckoutConsent(userId, consentToken);
 
-      const url = checkoutUrl(link, token);
+      const url = checkoutUrl(link, token, gb);
       return res.status(200).json({
         ok:true,
         purchase_kind:purchaseKind,
@@ -112,6 +132,9 @@ export default async function handler(req, res) {
     if (kind === "emergency") {
       if (reference !== "emergency_audit_7d") {
         return res.status(404).json({ ok:false, error:"Emergency package unavailable" });
+      }
+      if (!emergencyLink) {
+        return res.status(503).json({ ok:false, error:"Web checkout is temporarily unavailable for this product." });
       }
 
       const consent = await validateQualityCheckoutConsent(
@@ -133,7 +156,7 @@ export default async function handler(req, res) {
       );
       await consumeQualityCheckoutConsent(userId, consentToken);
 
-      const url = checkoutUrl(EMERGENCY_LINK, token);
+      const url = checkoutUrl(emergencyLink, token, gb);
       return res.status(200).json({
         ok:true,
         purchase_kind:"emergency",
