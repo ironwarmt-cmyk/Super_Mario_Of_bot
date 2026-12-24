@@ -15,3 +15,5 @@ assert.equal(extractText(m("Data dotyczy jakości. Art. ", "52 " + L)), "Data do
 assert.equal(extractText(m("Szkic.", "Artykuł 52 " + L)), "Artykuł 52 " + L);
 assert.equal(cleanAnswer("52 " + L).ok, false); assert.equal(cleanAnswer("E330 to kwas cytrynowy, dodatek do żywności.").ok, true);
 console.log("OK");
+assert.equal(cleanAnswer("Ser z surowego mleka nie jest zalecany w ciąży. Even ser z mleka pasteryzowanego należy podgrzać.").ok, false);
+assert.equal(cleanAnswer("Sklep odpowiada w 14\u202fdniach od reklamacji.").text, "Sklep odpowiada w 14 dniach od reklamacji.");
