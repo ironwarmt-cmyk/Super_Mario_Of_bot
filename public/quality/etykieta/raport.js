@@ -96,7 +96,7 @@
       { text: r.title, style: "h1" },
       { text: [`Badany wyrób: „${m.name || r.product}”`, m.net ? ` · Masa netto: ${m.net}` : "", m.lot ? ` · Nr partii: ${m.lot}` : "", m.owal ? ` · Owal wet.: ${m.owal}` : "", " · Werdykt: ", { text: V.label, bold: true, color: vcol }], style: "meta" },
       { table: { widths: ["*", 150], body: [[
-        { stack: [{ text: "PRZEANALIZOWANE PRZEZ JEM BEZPIECZNIE", bold: true, color: C.navy, fontSize: 10, characterSpacing: 0.6 }, { text: `Raport nr ${r.number} · ${plt(r.date)} · stan prawny na dzień ${pl(r.date)}`, fontSize: 8, color: C.muted, margin: [0, 2, 0, 0] }, { text: `Analiza: ${r.engine}. Procedura: ${r.procedure.code} (${r.procedure.version}).`, fontSize: 8, color: C.muted }], margin: [6, 5, 6, 5] },
+        { stack: [{ text: "PRZEANALIZOWANE PRZEZ JEM BEZPIECZNIE", bold: true, color: C.navy, fontSize: 10, characterSpacing: 0.6 }, { text: `Raport nr ${r.number} · ${plt(r.date)} · stan prawny na dzień ${pl(r.date)}${r.labelVersion ? ` · wersja etykiety: ${r.labelVersion}` : ""}`, fontSize: 8, color: C.muted, margin: [0, 2, 0, 0] }, { text: `Analiza: ${r.engine}. Procedura: ${r.procedure.code} (${r.procedure.version}).`, fontSize: 8, color: C.muted }], margin: [6, 5, 6, 5] },
         { stack: [{ text: V.key === "stop" ? "STOP GATE" : V.key === "popraw" ? "KOREKTA" : "WERYFIKACJA", bold: true, color: "#fff", fontSize: 11, alignment: "center" }, { text: V.decision, color: "#fff", fontSize: 7.5, alignment: "center", margin: [0, 2, 0, 0] }], fillColor: vcol, margin: [4, 7, 4, 5] }]] }, layout: { hLineColor: () => C.line, vLineColor: () => C.line, hLineWidth: () => 0.8, vLineWidth: () => 0.8 }, margin: [0, 4, 0, 10] },
 
       H("1. Wizualizacja zgodności formalno-prawnej w 6 obszarach regulacyjnych"),

@@ -10,9 +10,9 @@ const rank=p=>PLAN_RANK[String(p||"free").toLowerCase()]??0;
 // Grupy modułów: Dokumenty i Prawo mają własne podmenu na górze strony.
 const GROUPS={
   docs:[["Biblioteka wzorów","/quality/library/"],["Materiały VIP","/quality/vip/"],["Dokumenty dla Twojej firmy","/quality/documents/"]],
-  law:[["Przepisy","/quality/przepisy/"],["Weryfikacja etykiety","/quality/etykieta/"]]
+  law:[["Przepisy","/quality/przepisy/"],["Weryfikacja etykiety","/quality/etykieta/"],["Alerty dla zakładu","/quality/alerty/"]]
 };
-const groupOf=p=>/\/quality\/(library|vip|documents)\b/.test(p)?"docs":/\/quality\/(przepisy|etykieta)\b/.test(p)?"law":"";
+const groupOf=p=>/\/quality\/(library|vip|documents)\b/.test(p)?"docs":/\/quality\/(przepisy|etykieta|alerty)\b/.test(p)?"law":"";
 function injectNavStyles(){
   if(document.getElementById("qa-nav-style"))return;
   if(!document.querySelector('link[href*="/quality/theme.css"]')){const l=document.createElement("link");l.rel="stylesheet";l.href="/quality/shell.css?v=20261129-2";document.head.appendChild(l)}

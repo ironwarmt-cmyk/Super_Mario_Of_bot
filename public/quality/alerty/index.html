@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alerty dla zakładu – QA Support</title>
+<script src="/quality/auth.js"></script>
+<style>
+:root{--ink:#f2f4ff;--muted:#c4cbec;--dim:#9aa3cf;--line:rgba(170,185,255,.18);--glass:rgba(13,17,46,.66);--cyan:#4ff0e0;--gold:#ffd27a;--red:#ff9aa8}
+*{box-sizing:border-box}body{margin:0;background:#07111c;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:130px}
+main{max-width:980px;margin:auto;padding:28px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+h1{font:600 clamp(32px,6vw,48px)/1.08 Georgia,serif;margin:6px 0 10px}h2{font:600 22px/1.25 Georgia,serif;margin:0 0 10px}h3{font-size:17px;line-height:1.35;margin:8px 0 6px}
+p{margin:0 0 10px}.lead,.muted{color:var(--muted)}.small{font-size:14px}.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}
+label{display:block;font-weight:650;font-size:14px;margin:10px 0 5px}input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0a0e2c;color:var(--ink);font:inherit;min-height:46px}
+button,.btn{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:650 14.5px/1.2 inherit;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.p{background:var(--cyan);color:#05071a;border-color:var(--cyan)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat b{display:block;font:600 28px/1.1 Georgia,serif;color:var(--cyan)}
+.tag{display:inline-block;font-weight:700;font-size:12.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.tag.hit{color:#05071a;background:var(--gold);border-color:var(--gold)}.tag.ok{color:var(--cyan);border-color:var(--cyan)}.tag.bad{color:var(--red);border-color:var(--red)}
+dl{display:grid;grid-template-columns:86px 1fr;gap:4px 12px;margin:8px 0;font-size:14.5px}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}a{color:var(--cyan)}
+.form{border-top:1px solid var(--line);margin-top:12px;padding-top:6px}.err{color:var(--red)}ul.t{padding-left:18px;margin:6px 0;color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}.scroll{overflow-x:auto}
+@media (max-width:700px){.grid{grid-template-columns:1fr 1fr}dl{grid-template-columns:72px 1fr}}
+@media print{body{background:#fff;color:#000;padding:0}.noprint,.qa-dock,.qa-feedback-fab,.qa-subnav,.qa-subnav-k,.qa-topbar{display:none!important}.card{border:0;background:none;padding:0}td,th{border-color:#999}a{color:#000}}
+</style>
+</head>
+<body>
+<main>
+  <div class="noprint">
+    <h1>Alerty dla Twojego zakładu</h1>
+    <p class="lead">Komunikaty GIS i zgłoszenia RASFF dotyczące Polski. Wpisz swoje surowce i alergeny, oceń każdy alert i pobierz rejestr do teczki audytowej.</p>
+    <section class="card">
+      <h2>Twoje surowce i zagrożenia</h2>
+      <label for="kw">Słowa oddzielone przecinkami</label>
+      <input id="kw" maxlength="600" placeholder="np. sezam, kmin, wołowina, listeria, orzechy">
+      <label for="who">Kto ocenia (imię i nazwisko lub stanowisko)</label>
+      <input id="who" maxlength="120" autocomplete="name" placeholder="np. kierownik jakości">
+      <div class="row" style="margin-top:12px"><button class="p" id="save" type="button">Zapisz</button><button id="only" type="button" aria-pressed="false">Tylko pasujące</button><span id="msg" class="small muted" role="status"></span></div>
+    </section>
+    <section class="grid" aria-label="Podsumowanie">
+      <div class="card stat" style="margin:0"><b id="s1">–</b><span class="small muted">alertów w bazie</span></div>
+      <div class="card stat" style="margin:0"><b id="s2">–</b><span class="small muted">pasuje do Twoich surowców</span></div>
+      <div class="card stat" style="margin:0"><b id="s3">–</b><span class="small muted">czeka na Twoją ocenę</span></div>
+    </section>
+    <section class="card"><h2>Co się powtarza</h2><p class="small muted" id="span"></p><ul class="t" id="trend"></ul></section>
+    <section id="list" aria-live="polite"><p class="muted">Wczytuję alerty…</p></section>
+  </div>
+  <section class="card" id="reg">
+    <h2>Rejestr przeglądu alertów</h2>
+    <p class="small muted" id="regInfo"></p>
+    <div class="scroll"><table><thead><tr><th>Data oceny</th><th>Alert</th><th>Decyzja</th><th>Uzasadnienie</th><th>Ocenił</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="row noprint" style="margin-top:12px"><button class="p" id="csv" type="button">Pobierz do Excela (CSV)</button><button id="print" type="button">Drukuj lub zapisz PDF</button></div>
+    <p class="small muted noprint" style="margin-top:12px">Wpisy są zapisane tylko na tym urządzeniu. Po każdym przeglądzie pobierz rejestr i dołącz go do dokumentacji, bo wyczyszczenie danych przeglądarki usuwa wpisy.</p>
+  </section>
+  <section class="card noprint">
+    <h2>Sprawdź dostawcę w oficjalnym rejestrze</h2>
+    <p class="small muted">Nie prowadzimy własnej bazy dostawców. Status zakładu i ważność certyfikatu potwierdzaj u źródła.</p>
+    <ul class="t">
+      <li><a href="https://www.wetgiw.gov.pl/systemy-informatyczne/rppiu" target="_blank" rel="noopener">Inspekcja Weterynaryjna: rejestr zakładów żywnościowych (RPPUiŻ)</a></li>
+      <li><a href="https://brcgs.com/directory/access" target="_blank" rel="noopener">BRCGS Directory: ważność certyfikatów (darmowe konto)</a></li>
+      <li><a href="https://www.fssc.com/public-register/" target="_blank" rel="noopener">FSSC 22000: publiczny rejestr certyfikowanych firm</a></li>
+      <li><a href="https://www.ifs-certification.com/" target="_blank" rel="noopener">IFS: strona standardu z dostępem do bazy certyfikatów</a></li>
+      <li>Zakłady pod nadzorem sanepidu: rejestr prowadzi właściwa powiatowa stacja sanitarno-epidemiologiczna. Poproś dostawcę o decyzję lub zaświadczenie o wpisie.</li>
+    </ul>
+  </section>
+</main>
+<script>
+(() => {
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const fold=s=>String(s||"").toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const DEC={nie_dotyczy:"Nie dotyczy zakładu",dotyczy:"Dotyczy, podjęto działania",do_wyjasnienia:"Do wyjaśnienia"};
+let items=[],only=false,user="",st={kw:"",who:"",reviews:[]};
+const key=()=>"qa-alerty-v1:"+user;
+function load(){try{st={...st,...JSON.parse(localStorage.getItem(key())||"{}")}}catch{}}
+function store(){try{localStorage.setItem(key(),JSON.stringify(st));return true}catch{return false}}
+const words=()=>st.kw.split(/[,;\n]+/).map(x=>fold(x).trim()).filter(x=>x.length>2);
+// Rdzeń słowa (bez końcówki), żeby „sezam” znalazł „sezamu”, a „kiełbasa” znalazła „kiełbasy”.
+const stem=w=>w.length>5?w.slice(0,-1):w;
+function hits(a){const t=fold([a.title,a.what,a.why,a.firm].join(" "));return words().filter(w=>w.split(/\s+/).every(x=>new RegExp("(^|[^a-z0-9])"+stem(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(t)))}
+const last=a=>st.reviews.find(r=>r.id===a.id);
+const hazard=a=>{const t=fold([a.title,a.why].join(" "));return [["listeria","Listeria monocytogenes"],["salmonell","Salmonella"],["alergen","Alergen spoza etykiety"],["thc","THC w żywności"],["psychoaktyw","THC w żywności"],["olow","Ołów w naczyniach"],["szkl","Szkło"],["plesn","Pleśń"],["ochratoks","Mykotoksyny"],["cyjan","Cyjanowodór"],["alkaloid","Alkaloidy roślinne"],["pestycyd","Pestycydy"],["doksycyk","Leki weterynaryjne"],["bisfenol","Migracja z wyrobów"],["formaldehyd","Migracja z wyrobów"]].find(([k])=>t.includes(k))?.[1]||"Inne"};
+function draw(){
+  const shown=items.filter(a=>!only||hits(a).length);
+  $("s1").textContent=items.length;$("s2").textContent=words().length?items.filter(a=>hits(a).length).length:"–";$("s3").textContent=items.filter(a=>!last(a)).length;
+  $("list").innerHTML=shown.length?shown.map(a=>{const h=hits(a),r=last(a);return `<article class="card" data-id="${esc(a.id)}"><div class="row"><span class="tag">${esc(a.source||"GIS")} · ${esc(a.date)}</span>${h.length?`<span class="tag hit">Pasuje: ${esc(h.join(", "))}</span>`:""}${r?`<span class="tag ${r.dec==="nie_dotyczy"?"ok":"bad"}">${DEC[r.dec]}</span>`:""}</div><h3>${esc(a.title)}</h3><p class="small muted">${esc(a.sev)}</p><dl><dt>Produkt</dt><dd>${esc(a.what)}</dd><dt>Partia</dt><dd>${esc(a.batch)}</dd><dt>Firma</dt><dd>${esc(a.firm)}</dd><dt>Powód</dt><dd>${esc(a.why)}</dd></dl><div class="row">${/^https:/.test(a.src||"")?`<a class="btn" href="${esc(a.src)}" target="_blank" rel="noopener">Źródło</a>`:""}<button type="button" data-rate>${r?"Dodaj nową ocenę":"Oceń alert"}</button></div></article>`}).join(""):`<p class="card">${only?"Żaden alert nie pasuje do Twoich słów. Wyłącz filtr, żeby zobaczyć wszystkie.":"Brak alertów."}</p>`;
+  const c={};items.forEach(a=>{const k=hazard(a);if(k!=="Inne")c[k]=(c[k]||0)+1});
+  $("trend").innerHTML=Object.entries(c).filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<li>${esc(k)}: ${n}</li>`).join("")||"<li>Żadne zagrożenie się nie powtarza.</li>";
+  if(items.length){const d=items.map(a=>a.date);$("span").textContent=`Liczba komunikatów z okresu ${d[d.length-1]}–${d[0]}. To samo wycofanie może mieć osobny komunikat GIS i RASFF.`}
+  $("rows").innerHTML=st.reviews.map(r=>`<tr><td>${esc(r.at)}</td><td>${esc(r.title)}<br><span class="muted">${esc(r.date)} · <a href="${esc(r.src)}" target="_blank" rel="noopener">źródło</a></span></td><td>${DEC[r.dec]}</td><td>${esc(r.why)}</td><td>${esc(r.who)}</td></tr>`).join("")||'<tr><td colspan="5" class="muted">Nie ma jeszcze ocen.</td></tr>';
+  $("regInfo").textContent=`Wpisów: ${st.reviews.length}. Nowa ocena nie kasuje poprzedniej.`;
+}
+$("save").onclick=()=>{st.kw=$("kw").value.trim();st.who=$("who").value.trim();$("msg").textContent=store()?"Zapisano.":"Przeglądarka blokuje zapis.";draw()};
+$("only").onclick=e=>{only=!only;e.target.setAttribute("aria-pressed",only);e.target.textContent=only?"Pokaż wszystkie":"Tylko pasujące";draw()};
+$("list").addEventListener("click",e=>{
+  const art=e.target.closest("article");if(!art)return;const a=items.find(x=>x.id===art.dataset.id);
+  if(e.target.closest("[data-rate]")){if(art.querySelector(".form"))return;const f=document.createElement("div");f.className="form";f.innerHTML=`<label>Decyzja<select class="d">${Object.entries(DEC).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label><label>Uzasadnienie<textarea class="w" rows="3" maxlength="600" placeholder="np. nie kupujemy tego surowca; dostawca X potwierdził inną partię"></textarea></label><div class="row"><button type="button" class="p" data-ok>Zapisz ocenę</button><span class="small err" role="alert"></span></div>`;art.append(f);f.querySelector("select").focus()}
+  if(e.target.closest("[data-ok]")){const why=art.querySelector(".w").value.trim(),er=art.querySelector(".err"),who=$("who").value.trim();
+    if(who.length<2){er.textContent="Wpisz na górze strony, kto ocenia.";return}if(why.length<5){er.textContent="Dodaj krótkie uzasadnienie.";return}
+    st.who=who;st.reviews.unshift({id:a.id,title:a.title,date:a.date,src:a.src,dec:art.querySelector(".d").value,why,who,at:new Date().toLocaleString("pl-PL",{dateStyle:"short",timeStyle:"short"})});
+    if(!store()){st.reviews.shift();er.textContent="Przeglądarka blokuje zapis. Ocena nie została zapisana.";return}draw()}
+});
+$("csv").onclick=()=>{const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const csv="\ufeff"+[["Data oceny","Alert","Data komunikatu","Źródło","Decyzja","Uzasadnienie","Ocenił"],...st.reviews.map(r=>[r.at,r.title,r.date,r.src,DEC[r.dec],r.why,r.who])].map(r=>r.map(q).join(";")).join("\r\n");const u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),l=document.createElement("a");l.href=u;l.download="rejestr-alertow.csv";l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+$("print").onclick=()=>print();
+(async()=>{
+  const s=await window.QualityAuth.session().catch(()=>null);user=s?.user?.id||s?.user?.email||"konto";load();$("kw").value=st.kw;$("who").value=st.who;draw();
+  try{const r=await fetch("/api/community?mode=recalls&limit=30"),j=await r.json();if(!j.ok)throw 0;items=j.items.map(a=>({...a,id:a.id||a.src}));draw()}catch{$("list").innerHTML='<p class="card err">Nie udało się wczytać alertów. Sprawdź komunikaty na <a href="https://www.gov.pl/web/gis/ostrzezenia">gov.pl/web/gis</a> i spróbuj ponownie za chwilę.</p>'}
+})();
+})();
+</script>
+<script src="/quality/pwa.js"></script><script src="/quality/experience.js?v=20261224-1" defer></script>
+</body></html>

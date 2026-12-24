@@ -65,7 +65,7 @@ ol.find li:last-child{border:0}
 .pdfbtn{margin-top:12px}
 @media print{body{background:#fff;color:#000}.noprint,#f,#mine,.lockbox{display:none!important}.card{border:1px solid #ccc;background:#fff}.law,.muted{color:#333}.txt{background:#f4f4f4}}
 </style>
-<script defer src="/quality/experience.js?v=20261203-1"></script>
+<script defer src="/quality/experience.js?v=20261224-1"></script>
 <script src="/quality/etykieta/raport.js?v=20261203-1"></script>
 <script src="/quality/etykieta/kreator.js?v=20261203-7"></script>
 <script src="/quality/etykieta/kreator-format.js?v=20261203-7" defer></script>
@@ -109,6 +109,7 @@ ol.find li:last-child{border:0}
     </div>
     <div class="card"><h2>4. Produkt i proces technologiczny</h2>
       <label for="product">Jaki to produkt? *</label><input id="product" required maxlength="200" placeholder="np. kiełbasa wieprzowa parzona, wędzona, w osłonce naturalnej">
+      <label for="label_version">Wersja etykiety (do dokumentacji)</label><input id="label_version" maxlength="80" placeholder="np. projekt v3 z 24.12.2026">
       <label for="process">Opisz proces technologiczny własnymi słowami *</label>
       <textarea id="process" required maxlength="2500" placeholder="Surowce i receptura → przygotowanie (np. peklowanie, nastrzyk, mieszanie) → obróbka cieplna (temperatura, czas) → wędzenie / chłodzenie / zamrażanie → pakowanie (próżnia, atmosfera ochronna, słoik) → przechowywanie i trwałość → gdzie sprzedawany (Polska, eksport)."></textarea>
       <div class="muted" id="procLen">0 znaków (minimum 40)</div>
@@ -225,7 +226,7 @@ $("f").addEventListener("submit",async e=>{
     const ctx={rola:$("c_rola").value,kanal:$("c_kanal").value,opak:$("c_opak").value,pow:$("c_pow").value,rynek:$("c_rynek").value};
     try{localStorage.setItem("qa_label_ctx",JSON.stringify(ctx))}catch{}
     const wantMail=!$("toBielik")||$("toBielik").checked,toB=wantMail&&shot&&shot.img;
-    const {r,d}=await api({action:"label_check",product:$("product").value,process:$("process").value,label_text:$("label_text").value,ctx,ocr_conf:ocrEdited?null:ocrConf,mail_report:wantMail,...(toB?{image:shot.img}:{})});
+    const {r,d}=await api({action:"label_check",product:$("product").value,process:$("process").value,label_version:$("label_version").value,label_text:$("label_text").value,ctx,ocr_conf:ocrEdited?null:ocrConf,mail_report:wantMail,...(toB?{image:shot.img}:{})});
     if(!r.ok||!d.ok){const up=d.code==="plan"||d.code==="limit";$("out").innerHTML=`<div class="msg err">${esc(d.error||("Błąd "+r.status))}${up?' <a href="/quality/checkout/?kind=plan&amp;ref=pro">Większy pakiet</a>':''}</div>`;return}
     if(shot) await putImg(d.job.id,{...shot,text:$("label_text").value});
     const ml=d.mail||d.bielik_mail;
