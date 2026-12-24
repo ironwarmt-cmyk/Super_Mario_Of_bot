@@ -32,7 +32,7 @@ def ask(q):
     if not re.search(r"[.!?)”\"*]\s*$|https?://\S+$",a.strip()): f.append("URWANE")
     return q,a,f,time.time()-t
 # Kontrola treści: co odpowiedź musi zawierać i czego nie może.
-C={1:("alerg","jednolit|dobrowoln|nie jest|nie są|brak"),2:("31.12.2027",None),3:("52",None,"rękojmi"),6:("nie (powin|moż|jedz|należ)|unika|odradz|zawiera",None),7:("alerg",None),8:("20 mg",None),9:("112","adrenalin","UOKiK"),10:("30.01.2027",None,"dat[aą] produkcji"),11:("bezpiecz","jako"),12:("limit|dopuszcz","nitrozo","zostaną obniżone"),13:("piśm|menu|wywiesz|pisemn","obowiąz"),14:("14 dni","uzna",r"odrzuc(enie|on)"),15:("sanit|sanepid",None),5:("kaw",None,"po upływie daty minimalnej trwałości może być nadal sprzedawan"),16:("1|24",None),17:("nie","pasteryz","\\bEven\\b"),19:("obowiązk|musi","22"),20:("12 miesi|rok|roku","botuli")}
+C={1:("alerg","jednolit|dobrowoln|nie jest|nie są|brak"),2:("31.12.2027","30.04.2027|30 kwietnia","30.12.2027"),3:("52",None,"rękojmi"),6:("nie (powin|moż|jedz|należ)|unika|odradz|zawiera",None),7:("alerg",None),8:("20 mg",None),9:("112","adrenalin","UOKiK"),10:("30.01.2027",None,"dat[aą] produkcji"),11:("bezpiecz","jako"),12:("limit|dopuszcz","nitrozo","zostaną obniżone"),13:("piśm|menu|wywiesz|pisemn","obowiąz"),14:("14 dni","uzna",r"odrzuc(enie|on)"),15:("sanit|sanepid",None),5:("kaw",None,"po upływie daty minimalnej trwałości może być nadal sprzedawan"),16:("1|24",None),17:("nie","pasteryz","\\bEven\\b"),19:("obowiązk|musi","22"),20:("12 miesi|rok|roku","botuli")}
 def tresc(i,a):
     c=C.get(i); a=re.sub(r"[\u00a0\u202f\u2009]"," ",a.split("Źródła:")[0]); f=[]
     if not c: return f

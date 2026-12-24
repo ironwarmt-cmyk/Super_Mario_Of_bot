@@ -17,3 +17,7 @@ assert.equal(cleanAnswer("52 " + L).ok, false); assert.equal(cleanAnswer("E330 t
 console.log("OK");
 assert.equal(cleanAnswer("Ser z surowego mleka nie jest zalecany w ciąży. Even ser z mleka pasteryzowanego należy podgrzać.").ok, false);
 assert.equal(cleanAnswer("Sklep odpowiada w 14\u202fdniach od reklamacji.").text, "Sklep odpowiada w 14 dniach od reklamacji.");
+const { onlyKnownDates } = await import("../lib/food-facts.js");
+const al = "31.12.2027 (wszystkie) oraz 30.04.2027 (250 g). EAN: 5906112473464, …471";
+const out = onlyKnownDates("Wycofano partie:\n• Wszystkie opakowania z datą 31.12.2027.\n• Opakowania 1 kg z datą 30.12.2027.\n• Opakowania 250 g z datą 30 kwietnia 2027.\nKod 5906112473471 jest objęty. Kod 5901234567890 też.", al);
+assert.ok(!/30\.12\.2027|5901234567890/.test(out), out); assert.ok(/31\.12\.2027/.test(out) && /30 kwietnia/.test(out) && /473471/.test(out), out);
