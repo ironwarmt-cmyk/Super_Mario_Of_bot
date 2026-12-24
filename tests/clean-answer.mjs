@@ -10,3 +10,5 @@ const ref = cleanAnswer("Sprzedaż po tej dacie jest zabroniona [2, 7, 13]. Moż
 assert.equal(cleanAnswer(PL).text, PL); assert.ok(!isEnglish("Listeria monocytogenes to bakteria, która rozwija się także w lodówce."));
 assert.ok(cutAtSentence("Pierwsze zdanie jest tu. Drugie zdanie jest dłuższe i nie zmieści się w limicie.", 45).endsWith("tu."));
 console.log("OK");
+const { actLinks } = await import("../lib/clean-answer.js");
+assert.equal(actLinks("Zgodnie z ustawą o bezpieczeństwie żywności i żywienia oraz 1169/2011").length, 2); assert.equal(actLinks("E330 to kwas cytrynowy").length, 1); assert.equal(actLinks("Kawa mielona").length, 0);
