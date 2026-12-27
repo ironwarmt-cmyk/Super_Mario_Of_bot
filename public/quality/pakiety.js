@@ -27,6 +27,7 @@
       ["Dokumenty pod Twoją firmę", ["Do 30 dokumentów Word miesięcznie, przygotowanych dla Twojego lokalu lub zakładu", "Ramowy system zarządzania bezpieczeństwem i jakością żywności"]],
       ["Quality Copilot", ["30 godzin w miesiącu", "Specjaliści: HACCP, BRCGS, IFS, audyt, CAPA, reklamacje, dostawcy, etykiety, prawo i inni"]],
       ["Etykiety", ["Analiza etykiety: 30 w miesiącu"]],
+      ["Prawo i alerty", ["Alerty RASFF dla branży: cała UE, wybrana częstotliwość, lista i raport PDF"]],
       ["Nauka", ["Kursy: Reklamacje i trendy, Dostawcy i surowce, Food Defense i Food Fraud, Quality Manager 360°", "E-book VIP: podręcznik kierownika jakości", "Wysyłka drukowanego e-booka w Polsce w cenie", "Myszka Audytorka: Chłodnia"]],
       ["Wsparcie", ["Grupa VIP"]]
     ] }
@@ -37,5 +38,5 @@
     return (NIZ[k] ? '<p class="pk-niz"><b>' + NIZ[k] + "</b></p>" : "") + p.grupy.map(function (g) { return "<h4>" + g[0] + "</h4><ul>" + g[1].map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>"; }).join("");
   };
 })();
-// Ceny jednorazowe w złotych. Kwoty w funtach i euro podstawia /i18n/i18n.js (PRICES), na serwerze lib/ceny.js.
-(typeof window!=="undefined"?window:globalThis).JBCeny = { document: "50 zł", training: "500 zł", emergency: "199 zł" };
+// Ceny bez pakietu w złotych (rasff = dodatek miesięczny). Kwoty w funtach i euro podstawia /i18n/i18n.js (PRICES), na serwerze lib/ceny.js.
+(typeof window!=="undefined"?window:globalThis).JBCeny = { document: "50 zł", training: "500 zł", emergency: "199 zł", rasff: "15,99 zł miesięcznie" };

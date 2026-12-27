@@ -7,6 +7,7 @@ import {
   resolveQualityStripeCheckoutIntent,
   syncQualityStripeSubscription
 } from "../lib/db.js";
+import { rasffDb } from "../lib/rasff.js";
 import { isJbSession, handleJbCheckout, jbEntitlement, jbMetaFromInvoice, jbPlanFromSubscription } from "../lib/jb.js";
 
 export const config = { api:{ bodyParser:false } };
@@ -45,6 +46,9 @@ function isoFromUnix(value) {
   return Number.isFinite(n) && n>0 ? new Date(n*1000).toISOString() : null;
 }
 
+// Dodatek „Alerty RASFF dla branży” ma własną subskrypcję. Nie może trafić do logiki pakietów.
+const isRasff = (m) => m?.quality_app === "quality_assurance_support" && m?.quality_kind === "addon" && m?.quality_ref === "rasff";
+
 function checkoutToken(value) {
   const m=/^qa_([a-f0-9]{48})$/.exec(String(value||""));
   return m ? m[1] : "";
@@ -82,11 +86,21 @@ async function handleCheckoutSession(session) {
     (
       meta.quality_kind === "plan" ||
       meta.quality_kind === "product_type" ||
+      isRasff(meta) ||
       meta.quality_kind === "emergency_audit_7d"
     )
   ) {
     if (!token || !session?.id) throw new Error("Missing Quality checkout intent reference");
     const intent=await resolveQualityStripeCheckoutIntent(token,String(session.id));
+
+    if (isRasff(meta)) {
+      if (intent.purchase_kind !== "addon" || intent.purchase_reference !== "rasff") throw new Error("RASFF addon checkout intent mismatch");
+      await rasffDb("paid",{ telegram_user_id:Number(intent.telegram_user_id), payment:{
+        checkout_session_id:String(session.id), subscription_id:objectId(session.subscription), customer_id:objectId(session.customer),
+        amount_total:Number(session.amount_total||0), currency:String(session.currency||"").toLowerCase()
+      }});
+      return;
+    }
 
     if (meta.quality_kind === "plan") {
       if (intent.purchase_kind !== "plan" || intent.purchase_reference !== String(meta.quality_ref||"").toLowerCase()) {
@@ -172,6 +186,8 @@ export default async function handler(req,res) {
       if (subscriptionId && jbMetaFromInvoice(invoice)?.jb_app === "jem_bezpiecznie") {
         const period=invoicePeriod(invoice);
         await jbEntitlement("sync_subscription",{subscription_id:subscriptionId,status:"active",period_end:period.end});
+      } else if (subscriptionId && isRasff(jbMetaFromInvoice(invoice))) {
+        await rasffDb("sync",{ subscription_id:subscriptionId, status:"active", period_end:invoicePeriod(invoice).end });
       } else if (subscriptionId) {
         const period=invoicePeriod(invoice);
         await syncQualityStripeSubscription({
@@ -197,6 +213,11 @@ export default async function handler(req,res) {
           cancel_at_period_end:Boolean(subscription.cancel_at_period_end),
           plan:jbPlanFromSubscription(subscription)
         });
+        return res.status(200).json({received:true});
+      }
+      if (isRasff(subscription?.metadata)) {
+        await rasffDb("sync",{ subscription_id:String(subscription.id||""), status:event.type.endsWith(".deleted") ? "canceled" : String(subscription.status||""),
+          period_end:period.end, cancel_at_period_end:Boolean(subscription.cancel_at_period_end || subscription.cancel_at) });
         return res.status(200).json({received:true});
       }
       await syncQualityStripeSubscription({

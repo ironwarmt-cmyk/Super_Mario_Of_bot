@@ -1,5 +1,5 @@
 /* QA Support service worker – MT */
-const VERSION = "qa-pwa-v3";
+const VERSION = "qa-pwa-v4";
 const STATIC_CACHE = VERSION + "-static";
 const PAGE_CACHE = VERSION + "-pages";
 const OFFLINE_URL = "/quality/offline.html";

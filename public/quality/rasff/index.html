@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><script src="/i18n/i18n.js?v=20261227-2" data-dict="core"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alerty RASFF dla branży – QA Support</title>
+<script src="/quality/auth.js"></script>
+<link rel="stylesheet" href="/quality/theme.css?v=20261005-premium">
+<link rel="stylesheet" href="/quality/prosto.css?v=20261227-2">
+<script defer src="/quality/experience.js?v=20261227-2"></script>
+<link rel="manifest" href="/quality/manifest.webmanifest">
+<meta name="theme-color" content="#05071a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QA Support">
+<link rel="apple-touch-icon" href="/quality/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/quality/icons/icon-192.png">
+<script src="/quality/pwa.js" defer></script>
+<style>
+.p .opts .n{margin-left:auto;color:#b8b1ce;font-size:14.5px;font-variant-numeric:tabular-nums}
+.p .grupa{margin:0 0 8px;font-size:15px;font-weight:700;color:#b5ecff}
+.p .opts+.grupa{margin-top:16px}
+.p .z{border-top:1px solid rgba(143,107,255,.25);padding:14px 0}.p .z:first-child{border-top:0;padding-top:0}
+.p .z h3{font-size:17px}.p .z p{margin:0;font-size:15px}.p .z .pl{color:#ffd98a!important;font-weight:700}
+.p .ile{font-size:22px;font-weight:800;color:#fff;margin:0 0 4px}
+.p details.step>summary::after{content:"";flex:none;margin-left:auto;width:10px;height:10px;border-right:2px solid #b5ecff;border-bottom:2px solid #b5ecff;transform:rotate(45deg)}.p details.step[open]>summary::after{transform:rotate(-135deg)}
+.p select.in{color:#fff;background:#100d21}
+.p .kraje{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.p .kraje button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #58d9ff;background:#1b2947;color:#fff;font:700 15px/1.2 inherit;font-family:inherit;cursor:pointer}
+.p input.in{color:#fff;background:#100d21}
+.p .opts input:focus-visible{outline:3px solid #58d9ff;outline-offset:2px}
+</style>
+</head>
+<body data-build="2026-12-27-rasff-1">
+<main class="p">
+  <h1>Alerty RASFF dla branży</h1>
+  <p>Wybierz branżę. Dostaniesz tylko te zgłoszenia o niebezpiecznej żywności z całej Unii, które mogą dotyczyć Twojego zakładu lub dostawców.</p>
+  <div class="box ok" id="stan" aria-live="polite" hidden></div>
+
+  <section id="lista" hidden>
+    <h2>Twoje zgłoszenia</h2>
+    <div class="row" style="margin-bottom:12px"><label class="lab" for="dni" style="font-size:16px;margin:0">Okres</label><select class="in" id="dni" style="width:auto"><option value="7">7 dni</option><option value="30" selected>30 dni</option><option value="90">90 dni</option></select><button class="btn2 sec" type="button" id="csv">Pobierz do Excela (CSV)</button></div>
+    <p id="listaIle" aria-live="polite">Wczytuję…</p>
+    <div class="box" id="poz" hidden></div>
+    <button class="btn2 sec full" type="button" id="wiecej" hidden>Pokaż więcej</button>
+    <div class="box" style="margin-top:12px"><h3>Raport do dokumentacji</h3><p>Miesięczny przegląd zgłoszeń w PDF, z miejscem na decyzję i podpis. Gdy nic nie pasuje, raport to potwierdza.</p>
+      <div class="row"><select class="in" id="mies" style="width:auto" aria-label="Miesiąc raportu"></select><button class="btn2" type="button" id="pdf">Pobierz PDF</button></div><p class="err" id="pdfBlad" aria-live="polite"></p></div>
+  </section>
+
+  <details class="step" id="ust" open><summary><span><b>Ustawienia alertów</b><small id="ustSkrot">Branża, zagrożenia, kraje i częstotliwość</small></span></summary>
+  <form class="in-step" id="f" novalidate style="padding-top:8px">
+    <fieldset><legend>1. Twoja branża</legend><p class="note2">Liczba pokazuje zgłoszenia z ostatnich 30 dni.</p><div id="branze"></div>
+      <p class="note2" style="margin-top:10px">Gdy zgłoszenie nie podaje gatunku mięsa, trafia do wieprzowiny i wołowiny.</p></fieldset>
+    <fieldset><legend>2. Skąd mają być zgłoszenia?</legend><div class="opts" style="grid-template-columns:1fr">
+      <label><input type="radio" name="zakres" value="ue" checked>Cała Unia Europejska</label>
+      <label><input type="radio" name="zakres" value="pl">Tylko dotyczące Polski (dystrybucja lub pochodzenie)</label>
+      <label><input type="radio" name="zakres" value="wybrane">Z krajów moich dostawców</label></div>
+      <div id="wybKraje" hidden style="margin-top:12px"><label class="lab" for="kraj" style="font-size:16px">Dodaj kraj pochodzenia</label><select class="in" id="kraj"></select><div class="kraje" id="kraje" data-no-i18n></div></div></fieldset>
+    <details class="step" id="wiecejOpcji"><summary><span><b>Więcej opcji</b><small>Zagrożenia, własne słowa, odrzucenia na granicy</small></span></summary><div class="in-step">
+      <fieldset><legend>Zagrożenia</legend><p class="note2">Bez zaznaczenia dostajesz wszystkie.</p><div class="opts" id="zagr"></div></fieldset>
+      <fieldset><legend><label for="slowa">Własne słowa</label></legend><input class="in" id="slowa" maxlength="300" placeholder="np. sezam, kmin, kurkuma"><p class="note2" style="margin-top:6px">Oddziel je przecinkami. Zgłoszenie z takim słowem dostaniesz zawsze, także spoza wybranej branży.</p></fieldset>
+      <div class="opts" style="grid-template-columns:1fr"><label><input type="checkbox" id="powazne">Pomiń zgłoszenia ocenione jako niepoważne lub bez ryzyka</label><label><input type="checkbox" id="granica">Dodaj towary odrzucone na granicy UE</label></div></div></details>
+    <fieldset style="margin-top:22px"><legend>3. Jak często?</legend><div class="opts" style="grid-template-columns:1fr" id="freq"></div><p class="note2" style="margin-top:8px">„Od razu” oznacza zwykle do godziny od publikacji w RASFF. Pozostałe wiadomości wysyłamy po 7:00 czasu polskiego.</p></fieldset>
+    <fieldset id="kanaly" hidden><legend>4. Dokąd wysyłać?</legend><div class="opts" style="grid-template-columns:1fr"><label><input type="checkbox" id="mail" checked><span>E-mail: <b id="adres" data-no-i18n></b></span></label><label id="tgL"><input type="checkbox" id="tg">Telegram</label></div><p class="note2" id="tgInfo" style="margin-top:8px" hidden>Telegram włączysz po połączeniu konta z naszym botem w grupie społeczności.</p></fieldset>
+
+    <div class="box" aria-live="polite" id="podglad"><p class="ile" id="ile">Wybierz branżę</p><p id="ileOpis">Pokażemy, ile zgłoszeń przyszłoby do Ciebie w ostatnim miesiącu.</p><div id="przyklady"></div></div>
+
+    <div id="kup" hidden><button class="btn2 full" type="button" id="kupBtn"><span>Włącz alerty: 15,99 zł miesięcznie</span></button>
+      <p class="note2" style="margin:10px 0 0" id="cenaInfo">Cena jest końcowa. Zawiera VAT, jeśli jest należny. Subskrypcję odnawiamy co miesiąc, a zrezygnujesz w każdej chwili.</p>
+      <p class="err" id="gb" hidden>W Wielkiej Brytanii ten moduł jest dostępny tylko w pakiecie VIP.</p>
+      <p style="margin:12px 0 0"><a href="/quality/cennik/#vip">W pakiecie VIP moduł jest w cenie. Zobacz pakiet</a></p></div>
+    <div id="zapiszBox" hidden><button class="btn2 full" type="submit" id="zapisz">Zapisz ustawienia</button>
+      <div class="row" style="margin-top:10px"><button class="btn2 sec" type="button" id="proba">Wyślij próbną wiadomość</button><button class="btn2 sec" type="button" id="pauza">Wstrzymaj wysyłkę</button></div></div>
+    <p class="err" id="blad" aria-live="polite"></p><p id="ok" aria-live="polite"></p>
+  </form></details>
+
+  <div class="box" id="hist" hidden style="margin-top:12px"><h3>Ostatnie wysyłki</h3><div id="histL"></div></div>
+  <p class="note2" style="margin-top:18px">Źródło: RASFF Window, publiczny rejestr Komisji Europejskiej, sprawdzany co 30 minut. <span id="spr"></span> RASFF nie podaje publicznie nazw firm ani numerów partii. Tytuły są tłumaczone automatycznie, a wiążąca jest treść zgłoszenia. Alerty nie zastępują nadzoru nad dostawcami.</p>
+  <p class="note2"><a href="/quality/alerty/">Bezpłatne alerty o wycofaniach w Polsce i rejestr ocen</a></p>
+</main>
+<script src="/quality/rasff/dane.js?v=1"></script>
+<script>
+const $=i=>document.getElementById(i),R=JBRasff,EN=JBLang==="en",L=(p,e)=>EN?e:p,esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+const zg=n=>EN?n+" notification"+(n===1?"":"s"):n===1?"1 zgłoszenie":n+(n%10>1&&n%10<5&&(n%100<12||n%100>14)?" zgłoszenia":" zgłoszeń");
+const dt=d=>new Date(d).toLocaleDateString(EN?"en-GB":"pl-PL",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Warsaw"});
+const SZKIC="qa-rasff-v1";let K=[],S=null,kr=[],wszystkie=[],ile=20,nrP=0;
+$("branze").innerHTML=R.GRUPY.map(([g,l])=>`<p class="grupa">${g}</p><div class="opts">${l.map(([k,t])=>`<label><input type="checkbox" name="b" value="${k}"><span>${t}</span><span class="n" data-n="${k}" data-no-i18n></span></label>`).join("")}</div>`).join("");
+$("zagr").innerHTML=Object.entries(R.ZAGROZENIA).map(([k,t])=>`<label><input type="checkbox" name="z" value="${k}"><span>${t}</span></label>`).join("");
+$("freq").innerHTML=Object.entries(R.CZESTOTLIWOSC).map(([k,t])=>`<label><input type="radio" name="freq" value="${k}"${k==="codziennie"?" checked":""}><span>${t}</span></label>`).join("");
+const zazn=n=>[...document.querySelectorAll(`[name=${n}]:checked`)].map(e=>e.value);
+const filtr=()=>R.czysc({branze:zazn("b"),zagrozenia:zazn("z"),zakres:zazn("zakres")[0],kraje:kr,powaga:$("powazne").checked?"powazne":"wszystkie",granica:$("granica").checked,slowa:$("slowa").value});
+async function api(a,body,plik){
+  const h=await QualityAuth.headers({"content-type":"application/json"}),r=await fetch("/api/rasff?a="+a+"&lang="+JBLang,{method:body?"POST":"GET",headers:h,...(body?{body:JSON.stringify(body)}:{})});
+  if(plik&&r.ok)return r.blob();const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||L("Brak połączenia. Spróbuj ponownie.","No connection. Try again."));return d}
+function wstaw(f,freq){f=R.czysc(f);document.querySelectorAll("[name=b]").forEach(e=>e.checked=f.branze.includes(e.value));document.querySelectorAll("[name=z]").forEach(e=>e.checked=f.zagrozenia.includes(e.value));
+  document.querySelector(`[name=zakres][value=${f.zakres}]`).checked=true;kr=f.kraje;$("powazne").checked=f.powaga==="powazne";$("granica").checked=f.granica;$("slowa").value=f.slowa;
+  const q=freq&&document.querySelector(`[name=freq][value="${freq}"]`);if(q)q.checked=true;if(f.zagrozenia.length||f.slowa||f.granica||f.powaga==="powazne")$("wiecejOpcji").open=true;rysKraje()}
+function rysKraje(){$("wybKraje").hidden=zazn("zakres")[0]!=="wybrane";const lg=EN?"en":"pl";
+  $("kraje").innerHTML=kr.map(k=>`<button type="button" data-usun="${k}" aria-label="${L("Usuń","Remove")} ${esc(R.kraj(k,lg))}">${esc(R.kraj(k,lg))} ×</button>`).join("");
+  $("kraj").innerHTML=`<option value="">${L("Wybierz kraj","Choose a country")}</option>`+K.filter(k=>!kr.includes(k)).map(k=>[k,R.kraj(k,lg)]).sort((a,b)=>a[1].localeCompare(b[1],lg)).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join("")}
+$("kraj").onchange=e=>{if(e.target.value){kr=[...kr,e.target.value];rysKraje();zmiana()}};
+$("kraje").onclick=e=>{const k=e.target.dataset.usun;if(k){kr=kr.filter(x=>x!==k);rysKraje();$("kraj").focus();zmiana()}};
+function pozycja(r){const lg=EN?"en":"pl";return `<div class="z"><h3 data-no-i18n>${esc(r.tytul)}</h3><p data-no-i18n>${esc([dt(r.data),r.pochodzenie.length?L("pochodzenie: ","origin: ")+r.pochodzenie.map(k=>R.kraj(k,lg)).join(", "):"",r.zglosil?L("zgłosił kraj: ","notified by: ")+R.kraj(r.zglosil,lg):""].filter(Boolean).join(" · "))}</p><p>${esc(R.RYZYKO[r.ryzyko]||R.RYZYKO.undecided)}</p>${r.polska?`<p class="pl">Dotyczy Polski</p>`:""}${r.granica?`<p>Odrzucone na granicy UE</p>`:""}<p><a href="${r.link}" target="_blank" rel="noopener" data-no-i18n>${L("Zgłoszenie","Notification")} ${esc(r.ref)}</a></p></div>`}
+let zeg;function zmiana(){$("ok").textContent="";$("blad").textContent="";rysKraje();try{localStorage.setItem(SZKIC,JSON.stringify({f:filtr(),q:zazn("freq")[0]}))}catch{}clearTimeout(zeg);zeg=setTimeout(podglad,350)}
+async function podglad(){const nr=++nrP,f=filtr();
+  try{const d=await api("podglad",{filters:f});if(nr!==nrP)return;K=d.kraje;rysKraje();document.querySelectorAll("[data-n]").forEach(e=>e.textContent=d.branze[e.dataset.n]||0);
+    if(!R.gotowe(f)){$("ile").textContent="Wybierz branżę";$("ileOpis").textContent="Pokażemy, ile zgłoszeń przyszłoby do Ciebie w ostatnim miesiącu.";$("przyklady").innerHTML="";return}
+    $("ile").textContent=L("Ostatnie 30 dni: ","Last 30 days: ")+zg(d.pasuje);$("ileOpis").textContent=d.pasuje?L(`W tym dotyczące Polski: ${d.polska}.`,`Concerning Poland: ${d.polska}.`)+(d.przyklady.length?L(" Najnowsze:"," The latest:"):""):L("Nic nie pasuje do tych ustawień. Możesz dodać branżę lub wybrać całą Unię.","Nothing matches these settings. You can add a sector or choose the whole EU.");
+    $("przyklady").innerHTML=d.przyklady.map(pozycja).join("")}
+  catch(e){if(nr===nrP){$("ile").textContent=L("Podgląd jest chwilowo niedostępny","The preview is temporarily unavailable");$("ileOpis").textContent=L("Ustawienia możesz wybrać i zapisać.","You can still choose and save the settings.");$("przyklady").innerHTML=""}}}
+$("f").addEventListener("change",e=>{if(e.target.id!=="kraj")zmiana()});$("slowa").addEventListener("input",zmiana);
+const ustawienia=en=>({filters:filtr(),frequency:zazn("freq")[0],by_email:$("mail").checked,by_telegram:$("tg").checked,enabled:en});
+function sprawdz(){const f=filtr(),b=!R.gotowe(f)?L("Wybierz co najmniej jedną branżę albo wpisz własne słowo.","Choose at least one sector or enter your own word."):f.zakres==="wybrane"&&!f.kraje.length?L("Wybierz co najmniej jeden kraj pochodzenia.","Choose at least one country of origin."):"";$("blad").textContent=b;return !b}
+async function zapis(en){await api("zapisz",ustawienia(en));await stan();}
+$("f").addEventListener("submit",async e=>{e.preventDefault();if(!S?.dostep?.ok||!sprawdz())return;$("zapisz").disabled=true;try{await zapis(true);$("ok").textContent="Zapisane. Wysyłka jest włączona.";lista()}catch(x){$("blad").textContent=x.message}finally{$("zapisz").disabled=false}});
+$("pauza").onclick=async()=>{if(!sprawdz())return;const wl=!!S.ustawienia?.enabled;try{await zapis(!wl);$("ok").textContent=wl?"Wysyłka jest wstrzymana. Lista działa dalej.":"Wysyłka jest włączona."}catch(x){$("blad").textContent=x.message}};
+$("proba").onclick=async()=>{if(!sprawdz())return;const b=$("proba");b.disabled=true;$("blad").textContent="";$("ok").textContent="Wysyłam…";try{await zapis(true);const d=await api("proba",{filters:filtr()});$("ok").textContent=L("Wysłane na adres ","Sent to ")+d.email+L(". Jeśli nie widzisz wiadomości, sprawdź folder ze spamem.",". If you do not see the message, check your spam folder.")}catch(x){$("ok").textContent="";$("blad").textContent=x.message}finally{b.disabled=false}};
+$("kupBtn").onclick=async()=>{if(!sprawdz())return;const cel="/quality/checkout/?kind=addon&ref=rasff";try{if(S?.zalogowany)await api("zapisz",ustawienia(true));else{location.href="/quality/login/?next="+encodeURIComponent("/quality/rasff/");return}location.href=cel}catch(x){$("blad").textContent=x.message}};
+function rynek(){const g=(window.JBMarket||"pl")==="gb";$("kupBtn").hidden=g;$("cenaInfo").hidden=g;$("gb").hidden=!g}rynek();addEventListener("jb-market",rynek);
+async function stan(){
+  S=await api("stan");const a=S.dostep||{},u=S.ustawienia,box=$("stan");
+  $("kup").hidden=!!a.ok;$("zapiszBox").hidden=!a.ok;$("kanaly").hidden=!S.zalogowany;$("adres").textContent=S.email||"";$("tgL").hidden=!S.telegram;$("tgInfo").hidden=!!S.telegram||!S.zalogowany;
+  if(!S.zalogowany)$("kupBtn").firstElementChild.textContent="Zaloguj się i włącz alerty: 15,99 zł miesięcznie";
+  if(u){$("mail").checked=u.by_email;$("tg").checked=u.by_telegram&&S.telegram;$("pauza").textContent=u.enabled?"Wstrzymaj wysyłkę":"Wznów wysyłkę"}
+  $("pauza").hidden=!u;
+  if(a.ok){const w=u?u.enabled?`<b>Alerty są włączone.</b>`:`<b>Wysyłka jest wstrzymana.</b>`:`<b>Moduł jest aktywny. Wybierz branżę i zapisz ustawienia.</b>`;
+    const zr=a.vip?a.addon?`<p style="margin:6px 0 0">Masz ten moduł w pakiecie VIP, a płacisz też za osobną subskrypcję. <a href="${esc(S.panel)}" target="_blank" rel="noopener">Zrezygnuj z osobnej opłaty</a></p>`:`<p style="margin:6px 0 0">Moduł jest w Twoim pakiecie VIP.</p>`:a.cancel_at_period_end?`<p style="margin:6px 0 0" data-no-i18n>${L("Subskrypcja kończy się ","The subscription ends on ")}${dt(a.period_end)}.</p>`:`<p style="margin:6px 0 0"><a href="${esc(S.panel)}" target="_blank" rel="noopener">Płatności i rezygnacja</a></p>`;
+    box.innerHTML=w+(u&&u.enabled?`<p style="margin:6px 0 0"><span>${R.CZESTOTLIWOSC[u.frequency]}</span></p>`:"")+zr;box.hidden=false}else box.hidden=true;
+  $("spr").textContent=S.sprawdzono?L("Ostatnio: ","Last check: ")+new Date(S.sprawdzono).toLocaleString(EN?"en-GB":"pl-PL",{dateStyle:"short",timeStyle:"short"})+".":"";
+  const h=(S.wysylki||[]).slice(0,6);$("hist").hidden=!h.length;$("histL").innerHTML=h.map(x=>`<p style="margin:0 0 6px" data-no-i18n>${esc(new Date(x.at).toLocaleString(EN?"en-GB":"pl-PL",{dateStyle:"medium",timeStyle:"short"}))}: ${x.kind==="proba"?L("próbna wiadomość, ","test message, "):""}${x.n?zg(x.n):L("brak zgłoszeń, potwierdzenie przeglądu","no notifications, review confirmed")}</p>`).join("");
+}
+async function lista(){if(!S?.dostep?.ok||!S.ustawienia)return;$("lista").hidden=false;$("listaIle").textContent="Wczytuję…";
+  try{const d=await api("lista",{dni:+$("dni").value});wszystkie=d.items;ile=20;rysListe();$("listaIle").textContent=zg(d.razem)+L(` z ostatnich ${d.dni} dni.`,` in the last ${d.dni} days.`)}catch(x){$("listaIle").textContent=x.message}}
+function rysListe(){$("poz").hidden=!wszystkie.length;$("poz").innerHTML=wszystkie.slice(0,ile).map(pozycja).join("");$("wiecej").hidden=wszystkie.length<=ile}
+$("dni").onchange=lista;$("wiecej").onclick=()=>{ile+=30;rysListe()};
+$("csv").onclick=()=>{const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'},lg=EN?"en":"pl",t=x=>JBI18n.t?JBI18n.t(x):x,h=["Data","Numer","Zgłoszenie","Tytuł w RASFF","Produkt","Branże","Zagrożenia","Ryzyko","Pochodzenie","Zgłosił","Dotyczy Polski","Odrzucone na granicy","Link"].map(t);
+  const u=URL.createObjectURL(new Blob(["\ufeff"+[h,...wszystkie.map(r=>[r.data.slice(0,10),r.ref,r.tytul,r.oryginal,r.produkt,r.branze.map(b=>t(R.BRANZE[b])).join(", "),r.zagrozenia.map(z=>t(R.ZAGROZENIA[z])).join(", "),t(R.RYZYKO[r.ryzyko]||""),r.pochodzenie.map(k=>R.kraj(k,lg)).join(", "),r.zglosil?R.kraj(r.zglosil,lg):"",r.polska?L("tak","yes"):L("nie","no"),r.granica?L("tak","yes"):L("nie","no"),r.link])].map(w=>w.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.href=u;a.download="RASFF.csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+(()=>{const d=new Date();$("mies").innerHTML=Array.from({length:4},(_,i)=>{const m=new Date(d.getFullYear(),d.getMonth()-i,1),v=m.getFullYear()+"-"+String(m.getMonth()+1).padStart(2,"0");return `<option value="${v}">${m.toLocaleDateString(EN?"en-GB":"pl-PL",{month:"long",year:"numeric"})}</option>`}).join("");$("mies").setAttribute("data-no-i18n","")})();
+$("pdf").onclick=async()=>{const b=$("pdf");b.disabled=true;$("pdfBlad").textContent="";try{const p=await api("pdf",{miesiac:$("mies").value},true),a=document.createElement("a");a.href=URL.createObjectURL(p);a.download=L("Raport_RASFF_","RASFF_report_")+$("mies").value+".pdf";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch(x){$("pdfBlad").textContent=x.message}finally{b.disabled=false}};
+(async()=>{
+  let szkic=null;try{szkic=JSON.parse(localStorage.getItem(SZKIC)||"null")}catch{}
+  const po=new URLSearchParams(location.search).get("checkout")==="success";
+  try{await stan();for(let i=0;po&&S.zalogowany&&!S.dostep.ok&&i<8;i++){$("stan").hidden=false;$("stan").textContent="Potwierdzamy płatność…";await new Promise(r=>setTimeout(r,2500));await stan()}
+    if(po&&S.zalogowany&&!S.dostep.ok){$("stan").hidden=false;$("stan").textContent="Płatność jest jeszcze potwierdzana. Odśwież stronę za chwilę."}
+  }catch(e){$("kup").hidden=false;$("blad").textContent=e.message}
+  const u=S?.ustawienia;if(u)wstaw(u.filters,u.frequency);else if(szkic)wstaw(szkic.f,szkic.q);
+  if(S?.dostep?.ok&&u){$("ust").open=false;lista()}
+  podglad();
+})();
+</script>
+</body>
+</html>

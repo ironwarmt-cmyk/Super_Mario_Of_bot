@@ -7,7 +7,8 @@ import {
   getQualityProduct,
   validateQualityCheckoutConsent
 } from "../lib/db.js";
-import { QA_PRICES, marketOf, qaLinks } from "../lib/ceny.js";
+import { QA_PRICES, marketOf, qaLinks, rasffLink } from "../lib/ceny.js";
+import { rasffDb } from "../lib/rasff.js";
 import { reqLang } from "../lib/jezyk.js";
 
 const PLAN_LINKS = Object.freeze({
@@ -155,6 +156,22 @@ export default async function handler(req, res) {
         checkout_url:url,
         invoice_link:url
       });
+    }
+
+    // Dodatek „Alerty RASFF dla branży”: osobna subskrypcja, nie zmienia pakietu.
+    if (kind === "addon") {
+      if (reference !== "rasff") return res.status(404).json({ ok:false, error:"Addon unavailable" });
+      const t = (pl, en) => (lang === "en" ? en : pl), link = rasffLink(market);
+      if (!link) return res.status(409).json({ ok:false, code:"currency", error:t("W Wielkiej Brytanii ten moduł jest dostępny tylko w pakiecie VIP.", "In the United Kingdom this module is available only in the VIP package.") });
+      const { access } = await rasffDb("state", { telegram_user_id:userId });
+      if (access.ok) return res.status(409).json({ ok:false, code:"owned", error:access.vip ? t("Masz już ten moduł w pakiecie VIP.", "You already have this module in your VIP package.") : t("Masz już ten moduł. Nie trzeba płacić drugi raz.", "You already have this module. There is no need to pay again.") });
+      const consent = await validateQualityCheckoutConsent(userId, consentToken, "service", "rasff");
+      if (!consent) return res.status(403).json({ ok:false, error:"Required legal consents are missing" });
+      const token = newCheckoutToken();
+      await rasffDb("intent", { telegram_user_id:userId, token });
+      await consumeQualityCheckoutConsent(userId, consentToken);
+      const url = checkoutUrl(link, token, lang);
+      return res.status(200).json({ ok:true, purchase_kind:"addon", payment_provider:"stripe", checkout_url:url, invoice_link:url });
     }
 
     if (kind === "token") {

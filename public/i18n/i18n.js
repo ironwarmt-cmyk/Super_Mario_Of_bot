@@ -161,9 +161,9 @@
   // Ceny pakietów i produktów poza Polską. Te same kwoty: lib/ceny.js.
   var PRICES = {
     gb: { "49.99": 14.49, "149.99": 42.49, "399.99": 112.99, "50": 14.49, "500": 140.99, "199": 56.49, "24.99": 7.49, "44.99": 12.99, "359": 101.49, "99": 27.99, "990": 279.49, "0": 0 },
-    eu: { "49.99": 17.99, "149.99": 54.09, "399.99": 144.19, "50": 17.99, "500": 180.19, "199": 71.69, "24.99": 8.99, "44.99": 16.19, "359": 129.39, "99": 35.69, "990": 356.79, "0": 0 }
+    eu: { "15.99": 15.99, "49.99": 17.99, "149.99": 54.09, "399.99": 144.19, "50": 17.99, "500": 180.19, "199": 71.69, "24.99": 8.99, "44.99": 16.19, "359": 129.39, "99": 35.69, "990": 356.79, "0": 0 }
   };
-  var AMOUNT = "(49[.,]99|149[.,]99|399[.,]99|24[.,]99|44[.,]99|500|199|359|990|99|50|0)";
+  var AMOUNT = "(15[.,]99|49[.,]99|149[.,]99|399[.,]99|24[.,]99|44[.,]99|500|199|359|990|99|50|0)";
   var RE_PL = new RegExp("(^|[^\\d.,])" + AMOUNT + "[\\s\\u00a0]zł(?![\\p{L}])", "giu"), RE_EN = new RegExp("PLN[\\s\\u00a0]" + AMOUNT + "(?![\\d.,]*\\d)", "g");
   root.JBI18n = { translator: translator, createTranslator: createTranslator, deep: deep };
   if (typeof document === "undefined") return;
@@ -198,7 +198,9 @@
     if (s.toLowerCase().indexOf("zł") < 0 && s.indexOf("PLN") < 0) return s;
     if (market !== "pl") {
       var show = function (a) { var v = PRICES[market][a.replace(",", ".")], n = v ? v.toFixed(2) : "0"; return lang === "en" ? (market === "gb" ? "£" : "€") + n : n.replace(".", ",") + "\u00a0" + (market === "gb" ? "£" : "€"); };
-      s = s.replace(RE_PL, function (_, p, a) { return p + show(a); }).replace(RE_EN, function (_, a) { return show(a); });
+      // Kwota bez ceny na danym rynku (dodatek RASFF w funtach) zostaje w złotych.
+      var has = function (a) { return a.replace(",", ".") in PRICES[market]; };
+      s = s.replace(RE_PL, function (m, p, a) { return has(a) ? p + show(a) : m; }).replace(RE_EN, function (m, a) { return has(a) ? show(a) : m; });
     }
     return lang === "en" ? s.replace(/(\d[\d ]*(?:[.,]\d+)?)[\s\u00a0]zł(?![\p{L}])/giu, function (_, n) { return "PLN\u00a0" + n.replace(",", "."); }) : s;
   }
@@ -268,7 +270,7 @@
   root.JBMarket = market;
 
   if (lang === "en") {
-    dicts.split(",").forEach(function (d) { document.write('<script src="/i18n/d-' + d.trim() + ".js?v=" + "20261227-1" + '"><\/script>'); });
+    dicts.split(",").forEach(function (d) { document.write('<script src="/i18n/d-' + d.trim() + ".js?v=" + "20261227-2" + '"><\/script>'); });
     document.addEventListener("DOMContentLoaded", function () { var l = document.querySelector('link[rel="manifest"][href$="/quality/manifest.webmanifest"]'); if (l) l.href = "/quality/manifest.en.webmanifest"; });
     ["alert", "confirm", "prompt"].forEach(function (f) { var o = root[f]; if (o) root[f] = function (m) { var a = [].slice.call(arguments); a[0] = t(m); return o.apply(root, a); }; });
     document.write("<script>JBI18n._start()<\/script>");

@@ -10,9 +10,9 @@ const rank=p=>PLAN_RANK[String(p||"free").toLowerCase()]??0;
 // Grupy modułów: Dokumenty i Prawo mają własne podmenu na górze strony.
 const GROUPS={
   docs:[["Biblioteka wzorów","/quality/library/"],["Materiały VIP","/quality/vip/"],["Dokumenty dla Twojej firmy","/quality/documents/"]],
-  law:[["Przepisy","/quality/przepisy/"],["Weryfikacja etykiety","/quality/etykieta/"],["Alerty dla zakładu","/quality/alerty/"]]
+  law:[["Przepisy","/quality/przepisy/"],["Weryfikacja etykiety","/quality/etykieta/"],["Alerty dla zakładu","/quality/alerty/"],["Alerty RASFF","/quality/rasff/"]]
 };
-const groupOf=p=>/\/quality\/(library|vip|documents)\b/.test(p)?"docs":/\/quality\/(przepisy|etykieta|alerty)\b/.test(p)?"law":"";
+const groupOf=p=>/\/quality\/(library|vip|documents)\b/.test(p)?"docs":/\/quality\/(przepisy|etykieta|alerty|rasff)\b/.test(p)?"law":"";
 function injectNavStyles(){
   if(document.getElementById("qa-nav-style"))return;
   if(!document.querySelector('link[href*="/quality/theme.css"]')){const l=document.createElement("link");l.rel="stylesheet";l.href="/quality/shell.css?v=20261129-2";document.head.appendChild(l)}
@@ -21,12 +21,16 @@ function injectNavStyles(){
 .qa-more-backdrop{position:fixed;inset:0;z-index:120;background:rgba(5,4,14,.6);display:flex;align-items:flex-end;justify-content:center}.qa-more-backdrop[hidden]{display:none}.qa-more{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px));overflow:auto;width:min(560px,100%);margin:0 10px calc(10px + env(safe-area-inset-bottom));background:#0d0b1f;border:1px solid rgba(143,107,255,.45);border-radius:22px;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.6)}.qa-more-head{display:flex;align-items:center;gap:10px;padding:6px 8px 10px}.qa-more-head>b{font-size:17px;color:#fff}.qa-more-plan{margin-left:auto;font-size:12.5px;color:#bdb4d4}.qa-more-plan b{color:#fff}.qa-more-x{background:none;border:0;color:#bdb4d4;font-size:24px;line-height:1;cursor:pointer;padding:4px 8px}.qa-more a{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;color:#fff;text-decoration:none}.qa-more a:hover,.qa-more a:focus-visible{background:#ffffff0d}.qa-more a>span{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(143,107,255,.18);font-size:17px}.qa-more a b{display:block;font-size:15px}.qa-more a small{display:block;color:#a99fc8;font-size:12.5px}`;
   document.head.appendChild(st);
 }
+// Elementy z data-nie-gb (cena dodatku RASFF) ukrywamy dla Wielkiej Brytanii, gdzie dodatku nie sprzedajemy osobno.
+function rynekGb(){const gb=(window.JBMarket||"pl")==="gb";document.querySelectorAll("[data-nie-gb]").forEach(e=>{e.hidden=gb})}
+addEventListener("jb-market",rynekGb);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",rynekGb);else rynekGb();
 function injectSubnav(){
   const g=groupOf(location.pathname);if(!g||document.querySelector(".qa-subnav"))return;
   const host=document.querySelector("main")||document.body;
   const box=document.createElement("div");
   box.innerHTML=`<div class="qa-subnav-k">${g==="docs"?"Dokumenty":"Prawo"}</div><nav class="qa-subnav" aria-label="${g==="docs"?"Dokumenty":"Prawo"}">${GROUPS[g].map(([t,h])=>`<a href="${h}"${location.pathname.startsWith(h)?' aria-current="page"':''}>${t}</a>`).join("")}</nav>`;
   host.prepend(box);
+  const akt=box.querySelector("[aria-current]"),pas=box.querySelector(".qa-subnav");if(akt&&pas)pas.scrollLeft=akt.offsetLeft-pas.offsetLeft-(pas.clientWidth-akt.offsetWidth)/2;
 }
 function injectShell(){
   if(document.getElementById("qa-experience-shell"))return;

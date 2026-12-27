@@ -20,6 +20,10 @@
   },
   "rewrites": [
     {
+      "source": "/api/rasff",
+      "destination": "/api/quality-support?jb=rasff"
+    },
+    {
       "source": "/api/jb-tts",
       "destination": "/api/quality-support?jb=tts"
     },

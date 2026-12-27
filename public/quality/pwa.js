@@ -1,9 +1,9 @@
 /* QA Support – rejestracja aplikacji i instalacja (MT) */
 (function () {
-  // Aplikacja wymaga konta: bez zalogowania przekierowanie do logowania / rejestracji. Cennik widzi każdy.
+  // Aplikacja wymaga konta: bez zalogowania przekierowanie do logowania / rejestracji. Cennik i podgląd alertów RASFF widzi każdy.
   try {
     var path = location.pathname;
-    var open = /^\/(quality\/)?(login|reset|link|offline|potwierdz|cennik)/.test(path) || /access_token=/.test(location.hash || "");
+    var open = /^\/(quality\/)?(login|reset|link|offline|potwierdz|cennik|rasff)/.test(path) || /access_token=/.test(location.hash || "");
     if (!open) {
       var s = JSON.parse(localStorage.getItem("quality_web_session_v4") || "null");
       var ok = s && s.access_token && (s.refresh_token || Number(s.expires_at || 0) > Date.now() / 1000);
