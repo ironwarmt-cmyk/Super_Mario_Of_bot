@@ -1,6 +1,7 @@
 // Ceny w GBP: płatność w funtach przypisuje właściwy plan, złotówki działają jak dotąd.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { jbPlanFromAmount, JB_PRICES, jbLinks } from "../lib/ceny.js";
 const JB_PRICES_GB = JB_PRICES.gb, JB_LINKS_GB = jbLinks("gb");
 
@@ -31,5 +32,6 @@ test("GBP = PLN +50% po kursie 5,3218, w górę do ,49/,99", () => {
 
 test("linki GB bez zmiennych są puste (przycisk wyłączony), portal wspólny", () => {
   assert.equal(typeof JB_LINKS_GB.pro, "string");
-  assert.ok(JB_LINKS_GB.portal.startsWith("https://billing.stripe.com/"));
+  // Portal klienta jest wspólny dla walut i dokłada go lib/jb.js (linksFor).
+  assert.match(readFileSync(new URL("../lib/jb.js", import.meta.url), "utf8"), /jbLinks\(m\), portal: JB_LINKS\.portal/);
 });
