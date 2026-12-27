@@ -23,6 +23,8 @@
   <h1 data-pl="Pakiety i ceny" data-en="Plans and prices">Pakiety i ceny</h1>
   <p data-pl="Wyższy pakiet zawiera wszystko z niższego. Cena za miesiąc." data-en="A higher plan includes everything from the lower one. Monthly price.">Wyższy pakiet zawiera wszystko z niższego. Cena za miesiąc.</p>
   <div class="box" data-market-picker></div>
+  <p class="muted" style="margin:0 0 14px">Ceny końcowe. Zawierają VAT, jeśli jest należny.</p><p class="muted" id="gbVat" style="margin:0 0 14px" hidden>W Wielkiej Brytanii sprzedajemy na razie tylko firmom, które mają numer VAT.</p>
+  <script>(function(){function f(){document.getElementById("gbVat").hidden=(window.JBMarket||"pl")!=="gb"}f();addEventListener("jb-market",f)})();</script>
   <div class="box warn" id="limit" hidden></div>
   <section id="plans" class="plans4">
     <div class="box plan" id="free"><div><span class="tag free">REGULAR</span></div><div class="cena">0 zł</div><p style="margin:0" data-pl="Na początek, żeby wiedzieć, co zrobić." data-en="To find out what to do.">Na początek, żeby wiedzieć, co zrobić.</p><ul><li data-pl="Droga „Otwieram lokal”: kroki i terminy" data-en="Opening path: steps and deadlines">Droga „Otwieram lokal”: kroki i terminy</li><li data-pl="Lista dokumentów do sanepidu" data-en="Document checklist">Lista dokumentów do sanepidu</li><li data-pl="Przygotowanie do kontroli" data-en="Inspection preparation">Przygotowanie do kontroli</li><li data-pl="Alerty i podstawowa gra" data-en="Alerts and the basic game">Alerty i podstawowa gra</li></ul><a class="btn2 full sec" href="/quality/lokal/" data-pl="Zacznij za darmo" data-en="Start for free">Zacznij za darmo</a></div>

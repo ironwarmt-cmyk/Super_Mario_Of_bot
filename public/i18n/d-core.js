@@ -1393,5 +1393,9 @@
 "{0} materiałów": "{0} materials",
 "{0} materiał": "{0} material",
 "Sesja wygasła – zaloguj się ponownie.": "Your session has expired – log in again.",
-"Audyty i certyfikaty dla tej branży": "Audits and certificates for this industry"
+"Audyty i certyfikaty dla tej branży": "Audits and certificates for this industry",
+"Ceny końcowe. Zawierają VAT, jeśli jest należny.": "Final prices. They include VAT where VAT is due.",
+"W Wielkiej Brytanii sprzedajemy na razie tylko firmom, które mają numer VAT.": "In the United Kingdom we currently sell only to businesses with a VAT number.",
+"Cena jest końcowa. Zawiera VAT, jeśli jest należny. Kupujesz na firmę? Numer VAT podasz na stronie płatności.": "The price is final. It includes VAT where VAT is due. Buying for a business? You give your VAT number on the payment page.",
+"W Wielkiej Brytanii sprzedajemy na razie tylko firmom, które mają numer VAT. Wybierz status przedsiębiorcy i podaj numer na stronie płatności.": "In the United Kingdom we currently sell only to businesses with a VAT number. Choose the business buyer status and give the number on the payment page."
 });})(typeof window!=="undefined"?window:globalThis);

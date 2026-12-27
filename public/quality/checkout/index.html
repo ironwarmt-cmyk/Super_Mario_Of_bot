@@ -12,13 +12,14 @@ select{width:100%;padding:13px;border-radius:12px;background:#10263a;color:#fff;
 <link rel="apple-touch-icon" href="/quality/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/quality/icons/icon-192.png">
 <script src="/quality/pwa.js" defer></script>
-</head><body><div class="wrap"><h1 id="title">Bezpieczny zakup</h1><p class="muted" id="lead">Przeczytaj wymagane informacje. Zakup odblokuje się dopiero po potwierdzeniu wymaganych oświadczeń.</p><div id="coKupujesz" class="doc" style="padding:16px" hidden></div><div class="doc" style="padding:16px" data-market-picker></div><div id="status" class="status"></div><div id="docs"></div>
+</head><body><div class="wrap"><h1 id="title">Bezpieczny zakup</h1><p class="muted" id="lead">Przeczytaj wymagane informacje. Zakup odblokuje się dopiero po potwierdzeniu wymaganych oświadczeń.</p><div id="coKupujesz" class="doc" style="padding:16px" hidden></div><div class="doc" style="padding:16px" data-market-picker></div><p class="muted">Cena jest końcowa. Zawiera VAT, jeśli jest należny. Kupujesz na firmę? Numer VAT podasz na stronie płatności.</p><div id="status" class="status"></div><div id="docs"></div>
 <label id="capacityLabel">Status kupującego</label><select id="capacity"><option value="consumer">Konsument</option><option value="entrepreneur_professional">Przedsiębiorca — zakup zawodowy</option><option value="entrepreneur_consumer_rights">Przedsiębiorca korzystający z praw konsumenta</option></select>
 <label class="check"><input id="terms" type="checkbox"><span>Zapoznałem się i akceptuję Regulamin.</span></label>
 <label class="check"><input id="privacy" type="checkbox"><span>Potwierdzam otrzymanie i zapoznanie się z informacją o przetwarzaniu danych.</span></label>
 <label class="check"><input id="license" type="checkbox"><span>Akceptuję licencję i zasady korzystania z materiałów, w tym zakaz nieuprawnionego rozpowszechniania.</span></label>
 <label class="check" id="immediateRow"><input id="immediate" type="checkbox"><span>Żądam natychmiastowego rozpoczęcia dostarczania treści cyfrowej przed upływem terminu odstąpienia.</span></label>
 <label class="check" id="withdrawRow"><input id="withdraw" type="checkbox"><span>Przyjmuję do wiadomości ustawowy skutek rozpoczęcia dostarczania treści cyfrowej dla prawa odstąpienia.</span></label>
+<p class="err" id="gbVat" hidden>W Wielkiej Brytanii sprzedajemy na razie tylko firmom, które mają numer VAT. Wybierz status przedsiębiorcy i podaj numer na stronie płatności.</p>
 <button id="buy" class="btn" disabled>Przejdź do płatności Stripe</button><p class="muted" id="walletNote">Stripe Checkout pokaże Apple Pay lub Google Pay automatycznie, jeśli są dostępne na tym urządzeniu.</p></div><script src="/quality/pakiety.js"></script><script>
 const q=new URLSearchParams(location.search);const kind=q.get("kind")||"plan";const reference=q.get("ref")||q.get("buy")||"";const lang=window.JBLang==="en"?"en":"pl";
 const statusEl=document.getElementById("status"),docsEl=document.getElementById("docs"),buy=document.getElementById("buy");
@@ -48,8 +49,9 @@ const requiredKeys=digital
     :["terms","privacy","educational_disclaimer","content_license"];
 function esc(s){const d=document.createElement("div");d.textContent=String(s||"");return d.innerHTML}
 async function api(method,body){const headers=await window.QualityAuth.headers({"content-type":"application/json"});const r=await fetch("/api/quality-account",{method,headers,...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Request failed");return d}
-function refresh(){buy.disabled=!(terms.checked&&privacy.checked&&license.checked&&(!immediateRequired||(immediate.checked&&withdraw.checked)))}
-document.querySelectorAll("input[type=checkbox]").forEach(x=>x.addEventListener("change",refresh));
+function gbBlock(){const b=(window.JBMarket||"pl")==="gb"&&capacity.value==="consumer";document.getElementById("gbVat").hidden=(window.JBMarket||"pl")!=="gb";return b}
+function refresh(){buy.disabled=gbBlock()||!(terms.checked&&privacy.checked&&license.checked&&(!immediateRequired||(immediate.checked&&withdraw.checked)))}
+document.querySelectorAll("input[type=checkbox]").forEach(x=>x.addEventListener("change",refresh));capacity.addEventListener("change",refresh);addEventListener("jb-market",refresh);refresh();
 (async()=>{try{if(!(await window.QualityAuth.isAuthenticated())){location.href="/quality/login/?next="+encodeURIComponent(location.pathname+location.search);return;}const d=await api("GET");const docs=d.legal?.documents||[];const missing=requiredKeys.filter(k=>!docs.some(x=>x.document_key===k));if(missing.length)throw new Error("Legal checkout unavailable: "+missing.join(", "));
 docsEl.innerHTML=requiredKeys.map(k=>{const x=docs.find(d=>d.document_key===k);return '<details class="doc"><summary>'+esc(x.title)+' · '+esc(x.version)+'</summary><div class="body" data-no-i18n>'+esc(x.body_md)+'</div></details>'}).join("");statusEl.textContent=lang==="en"?"Open each document and review it before confirming.":"Otwórz każdy dokument i zapoznaj się z nim przed potwierdzeniem.";}catch(e){statusEl.innerHTML='<span class="err">'+esc(e.message)+'</span>';buy.disabled=true}})();
 buy.addEventListener("click",async()=>{buy.disabled=true;statusEl.textContent=lang==="en"?"Preparing secure Stripe checkout…":"Przygotowuję bezpieczną płatność Stripe…";try{
