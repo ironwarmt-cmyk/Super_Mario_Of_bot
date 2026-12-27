@@ -79,7 +79,7 @@
   <p class="note2" style="margin-top:18px">Źródło: RASFF Window, publiczny rejestr Komisji Europejskiej, sprawdzany co 30 minut. <span id="spr"></span> RASFF nie podaje publicznie nazw firm ani numerów partii. Tytuły są tłumaczone automatycznie, a wiążąca jest treść zgłoszenia. Alerty nie zastępują nadzoru nad dostawcami.</p>
   <p class="note2"><a href="/quality/alerty/">Bezpłatne alerty o wycofaniach w Polsce i rejestr ocen</a></p>
 </main>
-<script src="/quality/rasff/dane.js?v=1"></script>
+<script src="/quality/rasff/dane.js?v=2"></script>
 <script>
 const $=i=>document.getElementById(i),R=JBRasff,EN=JBLang==="en",L=(p,e)=>EN?e:p,esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
 const zg=n=>EN?n+" notification"+(n===1?"":"s"):n===1?"1 zgłoszenie":n+(n%10>1&&n%10<5&&(n%100<12||n%100>14)?" zgłoszenia":" zgłoszeń");

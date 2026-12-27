@@ -48,6 +48,7 @@
   const gotowe = (f) => f.branze.length > 0 || slowa(f).length > 0;
   const nazwy = {};
   function kraj(k, lang) {
+    if (k === "UO" || k === "XX") return lang === "en" ? "unknown" : "nieznane"; // RASFF: unknown origin
     try { nazwy[lang] = nazwy[lang] || new Intl.DisplayNames([lang === "en" ? "en-GB" : "pl"], { type: "region" }); return nazwy[lang].of(k) || k; } catch (e) { return k; }
   }
   const link = (id) => "https://webgate.ec.europa.eu/rasff-window/screen/notification/" + id;
