@@ -6,7 +6,7 @@ const HERE=fileURLToPath(new URL('.',import.meta.url)), REPO=HERE+'../../', SRC=
 mkdirSync(OUT+'/i18n',{recursive:true}); copyFileSync(REPO+'public/i18n/i18n.js',OUT+'/i18n/i18n.js'); copyFileSync(HERE+'d-site.js',OUT+'/i18n/d-site.js');
 for(const f of readdirSync(HERE+'pliki')) copyFileSync(HERE+'pliki/'+f,OUT+'/'+f); copyFileSync(REPO+'public/quality/przepisy/dane.json',OUT+'/biblioteka.json');
 const O='https://jembezpiecznie.com', V='20261227-4';
-const GOOGLE=''; // kod z Search Console (metoda „Tag HTML”), sama wartość content. Musi zostać na stałe.
+const GOOGLE='bcy-mjPl5pwaLUUpYeuZ3RZjrBpTA_VAHNaczlhnjig'; // kod z Search Console (metoda „Tag HTML”), sama wartość content. Musi zostać na stałe.
 const tpl=R(SRC+'/index.html','utf8'), pl=JSON.parse(R(SRC+'/pages.json')), en=JSON.parse(R(new URL('./en-meta.json',import.meta.url)));
 const g=vm.createContext({console}); vm.runInContext(R(OUT+'/i18n/i18n.js','utf8'),g); vm.runInContext(R(OUT+'/i18n/d-site.js','utf8'),g);
 const tr=vm.runInContext('JBI18n.translator()',g);
