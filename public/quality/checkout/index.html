@@ -12,17 +12,18 @@ select{width:100%;padding:13px;border-radius:12px;background:#10263a;color:#fff;
 <link rel="apple-touch-icon" href="/quality/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/quality/icons/icon-192.png">
 <script src="/quality/pwa.js" defer></script>
-</head><body><div class="wrap"><h1 id="title">Bezpieczny zakup</h1><p class="muted" id="lead">Przeczytaj wymagane informacje. Zakup odblokuje się dopiero po potwierdzeniu wymaganych oświadczeń.</p><div id="status" class="status"></div><div id="docs"></div>
+</head><body><div class="wrap"><h1 id="title">Bezpieczny zakup</h1><p class="muted" id="lead">Przeczytaj wymagane informacje. Zakup odblokuje się dopiero po potwierdzeniu wymaganych oświadczeń.</p><div id="coKupujesz" class="doc" style="padding:16px" hidden></div><div id="status" class="status"></div><div id="docs"></div>
 <label id="capacityLabel">Status kupującego</label><select id="capacity"><option value="consumer">Konsument</option><option value="entrepreneur_professional">Przedsiębiorca — zakup zawodowy</option><option value="entrepreneur_consumer_rights">Przedsiębiorca korzystający z praw konsumenta</option></select>
 <label class="check"><input id="terms" type="checkbox"><span>Zapoznałem się i akceptuję Regulamin.</span></label>
 <label class="check"><input id="privacy" type="checkbox"><span>Potwierdzam otrzymanie i zapoznanie się z informacją o przetwarzaniu danych.</span></label>
 <label class="check"><input id="license" type="checkbox"><span>Akceptuję licencję i zasady korzystania z materiałów, w tym zakaz nieuprawnionego rozpowszechniania.</span></label>
 <label class="check" id="immediateRow"><input id="immediate" type="checkbox"><span>Żądam natychmiastowego rozpoczęcia dostarczania treści cyfrowej przed upływem terminu odstąpienia.</span></label>
 <label class="check" id="withdrawRow"><input id="withdraw" type="checkbox"><span>Przyjmuję do wiadomości ustawowy skutek rozpoczęcia dostarczania treści cyfrowej dla prawa odstąpienia.</span></label>
-<button id="buy" class="btn" disabled>Przejdź do płatności Stripe</button><p class="muted" id="walletNote">Stripe Checkout pokaże Apple Pay lub Google Pay automatycznie, jeśli są dostępne na tym urządzeniu.</p></div><script>
+<button id="buy" class="btn" disabled>Przejdź do płatności Stripe</button><p class="muted" id="walletNote">Stripe Checkout pokaże Apple Pay lub Google Pay automatycznie, jeśli są dostępne na tym urządzeniu.</p></div><script src="/quality/pakiety.js"></script><script>
 const q=new URLSearchParams(location.search);const kind=q.get("kind")||"plan";const reference=q.get("ref")||q.get("buy")||"";const lang=q.get("lang")==="en"?"en":"pl";document.documentElement.lang=lang;
 const statusEl=document.getElementById("status"),docsEl=document.getElementById("docs"),buy=document.getElementById("buy");
 if(lang==="en"){title.textContent="Secure checkout";lead.textContent="Read the required notices. Payment unlocks only after the required statements are confirmed.";capacityLabel.textContent="Buyer status";buy.textContent="Continue to Stripe";walletNote.textContent="Stripe Checkout shows Apple Pay or Google Pay automatically when available on this device.";}
+if(kind==="plan"&&window.JBPakiety&&JBPakiety[reference]){const c=document.getElementById("coKupujesz"),p=JBPakiety[reference];c.innerHTML="<h2 style='margin:0'>Pakiet "+p.nazwa+"</h2><p style='font-size:18px;margin:6px 0 10px'><b>"+p.cena+"</b></p><details><summary style='padding:0'>Co zawiera pakiet</summary><div style='line-height:1.55;padding-top:8px'>"+JBPakietyHtml(reference)+"</div></details>";c.hidden=false}
 const digital=["plan","product"].includes(kind);
 const service=kind==="emergency";
 const immediateRequired=digital||service;

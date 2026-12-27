@@ -61,3 +61,10 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans
 .p .plans4{display:grid;gap:12px}@media(min-width:640px){.p .plans4{grid-template-columns:1fr 1fr}}@media(min-width:1000px){.p .plans4{grid-template-columns:repeat(4,1fr)}}
 .p .note2{font-size:14.5px!important;color:#b8b1ce!important}
 .p [hidden]{display:none!important}
+.p .cmp{width:100%;border-collapse:collapse;table-layout:fixed;background:#151029;border-radius:14px;overflow:hidden}
+.p .cmp th,.p .cmp td{padding:10px 4px;border-bottom:1px solid rgba(143,107,255,.22);text-align:center;font-size:15px;line-height:1.35;color:#fff}
+.p .cmp th:first-child{width:42%;text-align:left;padding-left:12px;font-weight:500}.p .cmp thead th{font-weight:800;font-size:13px;background:#231b42}.p .cmp .g th{background:#1d1638;font-weight:800;color:#b5ecff}
+.p .cmp span[aria-label=tak]{color:#55efb0;font-weight:800}.p .cmp span[aria-label=nie]{color:#8f86ad}
+.p .pk h4{margin:14px 0 6px;font-size:16px;color:#b5ecff}.p .pk .pk-niz{margin:0}
+.p h2,.p details.step{scroll-margin-top:76px}
+@media(max-width:360px){.p .cmp thead th{font-size:11.5px}}
