@@ -197,6 +197,17 @@ export default async function handler(req, res) {
   const mode = String(req.query?.mode || "");
   if (mode === "web-auth") return webAuthProxy(req, res);
 
+  // Kontrola po wdrożeniu: czy moduł „Mój lokal” i generator PDF wczytują się na serwerze (bez danych użytkowników).
+  if (mode === "lokal" && req.method === "GET" && req.query?.check === "1") {
+    try {
+      const { lokalCheck } = await import("../lib/lokal.js");
+      return res.status(200).json({ ok:true, ...lokalCheck() });
+    } catch (e) {
+      console.error("lokal_check", e);
+      return res.status(500).json({ ok:false });
+    }
+  }
+
   const identity = await resolveQualityIdentity(req);
   if (!identity?.telegramUserId) {
     return res.status(401).json({ ok:false, error:"Sign in to Quality Assurance Support." });

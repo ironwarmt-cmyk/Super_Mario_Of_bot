@@ -114,6 +114,10 @@ jobs:
           support="$(curl -sS --max-time 20 -o /tmp/support -w '%{http_code}' "$BASE/api/quality-support")"
           test "$support" = "401"
 
+          curl -sS --max-time 30 "$BASE/api/quality-account?mode=lokal&check=1" | grep -q '"pdf":true'
+          lokal="$(curl -sS --max-time 20 -X POST -H 'content-type: application/json' -d '{"action":"teczka"}' -o /tmp/lokal -w '%{http_code}' "$BASE/api/quality-account?mode=lokal")"
+          test "$lokal" = "401"
+
           shipping="$(curl -sS --max-time 20 -o /tmp/shipping -w '%{http_code}' "$BASE/api/quality-shipping")"
           test "$shipping" = "401"
 
