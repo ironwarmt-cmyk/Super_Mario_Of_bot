@@ -55,7 +55,7 @@ textarea{min-height:90px;resize:vertical}.row{display:grid;grid-template-columns
         <option value="procedure">Procedura</option><option value="instruction">Instrukcja stanowiskowa</option><option value="haccp_plan">Plan HACCP</option>
         <option value="form">Formularz / zapis</option><option value="register">Rejestr</option><option value="policy">Polityka</option>
         <option value="plan">Plan (szkoleń, audytów, mycia…)</option><option value="risk">Ocena ryzyka</option></select></div>
-      <div><label for="standard">Standard</label><select id="standard"><option>BRCGS Food Safety</option><option>IFS Food</option><option>HACCP / Codex Alimentarius</option><option>ISO 22000 / FSSC 22000</option></select></div></div>
+      <div><label for="standard">Standard</label><select id="standard"><option>BRCGS Food Safety</option><option>IFS Food</option><option>HACCP / Codex Alimentarius</option><option>ISO 22000 / FSSC 22000</option><option value="Gastronomia: GHP/GMP i HACCP pod sanepid (mały lokal, prosty język)">Gastronomia (sanepid)</option></select></div></div>
       <label for="topic">Temat *</label><input id="topic" required maxlength="300" placeholder="np. Zarządzanie alergenami, Kontrola ciał obcych, Wycofanie produktu z rynku">
       <label for="details">Dodatkowe wymagania</label><textarea id="details" maxlength="2500" placeholder="np. klient sieciowy wymaga testu wycofania co 6 miesięcy; mamy 2 zmiany; numeracja dokumentów PR-xx"></textarea>
     </div>
@@ -116,6 +116,13 @@ $("jobs").addEventListener("click",async e=>{
     $("f").hidden=false;$("mine").hidden=false;refreshJobs();
   }catch{$("quota").textContent="Zaloguj się, aby korzystać z dokumentów"}
 })();
+// Wejście z „Mój lokal”: uzupełnij dane gastronomii.
+if(new URLSearchParams(location.search).get("dla")==="gastro"){
+  $("standard").value=[...$("standard").options].find(o=>/^Gastronomia/.test(o.value)).value;$("doc_type").value="haccp_plan";
+  $("topic").placeholder="np. HACCP dla mojej kawiarni, instrukcja schładzania zup, mycie ekspresu";
+  $("company_profile").placeholder="np. kawiarnia ze śniadaniami, 30 miejsc, dania na wynos";
+  try{const l=(JSON.parse(localStorage.getItem("qa-lokal-v1")||"{}").a)||{};if(l.nazwa&&!$("company_name").value)$("company_name").value=l.nazwa;if(l.miasto&&!$("company_address").value)$("company_address").value=l.miasto}catch{}
+}
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();
   const body={action:"company_document",doc_type:$("doc_type").value,standard:$("standard").value,topic:$("topic").value,details:$("details").value};

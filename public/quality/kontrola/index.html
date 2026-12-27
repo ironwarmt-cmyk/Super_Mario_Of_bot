@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mam kontrolę sanepidu – QA Support</title>
+<script src="/quality/auth.js"></script>
+<link rel="stylesheet" href="/quality/theme.css?v=20261005-premium">
+<link rel="stylesheet" href="/quality/prosto.css?v=20261227-1">
+<script defer src="/quality/experience.js?v=20261227-1"></script>
+<link rel="manifest" href="/quality/manifest.webmanifest">
+<meta name="theme-color" content="#05071a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QA Support">
+<link rel="apple-touch-icon" href="/quality/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/quality/icons/icon-192.png">
+<script src="/quality/pwa.js" defer></script>
+</head>
+<body data-build="2026-12-27-prosto-1">
+<main class="p">
+  <h1>Mam kontrolę sanepidu</h1>
+  <p>Kontrola żywności zwykle jest bez zapowiedzi. Oto co zrobić teraz, w czasie wizyty i po niej.</p>
+
+  <h2>Teraz: 6 rzeczy na start</h2>
+  <div class="box"><div class="in-step" style="padding:0"><ul style="margin:0">
+    <li>Sprawdź daty. Wyrzuć wszystko po terminie.</li>
+    <li>Zmierz i zapisz temperaturę w lodówkach i zamrażarkach.</li>
+    <li>Oddziel surowe mięso od gotowych potraw. Surowe na dół.</li>
+    <li>Umywalka do rąk: ciepła woda, mydło, ręczniki jednorazowe.</li>
+    <li>Schowaj chemię z dala od jedzenia. Opróżnij kosze.</li>
+    <li>Przygotuj dokumenty z listy poniżej.</li></ul></div></div>
+
+  <h2>Co inspektor zwykle chce zobaczyć</h2>
+  <div class="box"><div class="in-step" style="padding:0"><ul style="margin:0">
+    <li>Decyzja o zatwierdzeniu albo zaświadczenie o wpisie</li>
+    <li>Zasady higieny (GHP/GMP), HACCP i wypełnione karty</li>
+    <li>Kopie orzeczeń lekarskich i potwierdzenia szkoleń</li>
+    <li>Alergeny na piśmie dla gości</li>
+    <li>Faktury od dostawców, umowa na odpady, ochrona przed szkodnikami</li></ul></div>
+    <p style="margin:14px 0 0"><a class="btn2 sec" href="/quality/lokal/#dok">Sprawdź swoją teczkę</a></p></div>
+
+  <h2>W czasie wizyty</h2>
+  <div class="box"><div class="in-step" style="padding:0"><ul style="margin:0">
+    <li>Poproś o legitymację i upoważnienie.</li>
+    <li>Idź razem z inspektorem. Odpowiadaj krótko i prawdziwie.</li>
+    <li>Nie dopisuj kart przy inspektorze i nie uzupełniaj ich wstecz.</li>
+    <li>Drobne braki popraw od razu i poproś o wpis w protokole.</li>
+    <li>Przeczytaj protokół przed podpisem. Możesz wpisać uwagi.</li></ul></div></div>
+
+  <h2>Po wizycie</h2>
+  <div class="box"><div class="in-step" style="padding:0"><ul style="margin:0">
+    <li>Zapisz, co poprawić, kto i do kiedy.</li>
+    <li>Pilnuj terminu z decyzji. Gdy nie zdążysz, poproś na piśmie o dłuższy, zanim minie.</li>
+    <li>Nie zgadzasz się z decyzją? Termin odwołania jest w pouczeniu.</li></ul></div></div>
+
+  <h2 id="probny">Próbny odbiór <span class="tag pro">od PRO</span></h2>
+  <p>24 pytania o Twój lokal. Na końcu dostajesz listę poprawek, od najważniejszych.</p>
+  <div id="pr"><p>Sprawdzam pakiet…</p></div>
+
+  <h2>Wzory na kontrolę</h2>
+  <div class="box" id="wz"><p style="margin:0">Sprawdzam wzory…</p></div>
+  <p class="note2">Lista pomaga się przygotować. Decyzję wydaje inspektor. Podstawa: rozporządzenie 852/2004, rozporządzenie 1169/2011, ustawa o bezpieczeństwie żywności i żywienia (Dz.U. 2026 poz. 1399).</p>
+</main>
+<script src="/quality/lokal/dane.js"></script>
+<script src="/quality/lokal/stan.js"></script>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+let S,Q=[];
+function wynik(){
+  const o=Q.filter(q=>S.probny[q.id]).length,n=Q.filter(q=>S.probny[q.id]==="nie").sort((a,b)=>(b.k||0)-(a.k||0));
+  $("wyn").innerHTML=`<h3>Odpowiedzi: ${o} z ${Q.length}</h3><div class="prog"><i style="width:${Math.round(o/Q.length*100)}%"></i></div>`+(n.length?`<p>Do poprawy: ${n.length}, w tym najważniejsze: ${n.filter(q=>q.k).length}.</p>`+n.map(q=>`<div class="doc-i"><h3>${q.k?"❗ ":""}${esc(q.p)}</h3><p style="margin:0">${esc(q.q)}</p><p class="law" style="margin:4px 0 0">Podstawa: ${esc(q.b)}</p></div>`).join(""):o===Q.length?"<p style='margin:0'>Nie widać braków. Sprawdź jeszcze teczkę z dokumentami.</p>":"<p style='margin:0'>Odpowiedz na pytania, a tutaj pojawi się lista poprawek.</p>");
+}
+function rysuj(){
+  let g="";$("pr").innerHTML='<div class="box ok" id="wyn" aria-live="polite"></div>'+Q.map(q=>(q.g!==g?(g=q.g,`<h3 style="margin:22px 0 8px">${esc(q.g)}</h3>`):"")+`<div class="box" data-q="${q.id}"><p style="margin:0;color:#fff!important">${esc(q.q)}</p><div class="seg" role="group" aria-label="${esc(q.q)}">${[["tak","Tak"],["nie","Nie"],["nd","Nie dotyczy"]].map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${S.probny[q.id]===v}">${t}</button>`).join("")}</div></div>`).join("")+'<div class="row"><a class="btn2" href="#probny">Zobacz listę poprawek</a><button class="btn2 sec" type="button" id="od">Zacznij od nowa</button></div>';
+  wynik();$("od").onclick=()=>{S.probny={};JBStan.zapisz();rysuj();$("probny").scrollIntoView()};
+}
+$("pr").addEventListener("click",e=>{const b=e.target.closest("[data-v]"),q=e.target.closest("[data-q]");if(!b||!q)return;S.probny[q.dataset.q]=b.dataset.v;q.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed",x===b));JBStan.zapisz();wynik()});
+(async()=>{
+  S=await JBStan.wczytaj();
+  const [a,b]=await Promise.all([JBStan.api({action:"probny"}).then(async r=>({r,d:await r.json()})).catch(()=>null),JBStan.api({action:"wzory"}).then(r=>r.json()).catch(()=>null)]);
+  if(a&&a.r.ok&&a.d.ok){Q=a.d.pytania;rysuj();if(location.hash==="#probny")$("probny").scrollIntoView()}
+  else if(a&&a.r.status===402)$("pr").innerHTML='<div class="box"><h3>Próbny odbiór jest w pakiecie PRO</h3><p>Listy powyżej i teczka dokumentów są za darmo.</p><a class="btn2" href="/quality/cennik/#plans">Zobacz pakiety</a></div>';
+  else $("pr").innerHTML='<div class="box warn"><p style="margin:0">Nie udało się wczytać pytań. Odśwież stronę.</p></div>';
+  const w=(b&&b.wzory||[]).filter(x=>/probny|kontrola|skarga|karty/.test(x.slug));
+  $("wz").innerHTML=w.length?w.map(x=>`<div class="doc-i"><h3>${esc(x.name)}</h3><div class="row" style="margin-top:8px">${x.unlocked&&x.url?`<a class="btn2 sec" href="${esc(x.url)}">⬇ Pobierz Word</a>`:`<a class="btn2 sec" href="/quality/cennik/#plans">🔒 W pakiecie ${x.tier>1?"PRO":"BASIC"}</a><a href="/quality/checkout/?kind=product&ref=${esc(x.slug)}">Kup osobno za 50 zł</a>`}</div></div>`).join("")+(b.tier>=3?'<div class="doc-i"><h3>Dokument pod Twój lokal</h3><p>Copilot przygotuje go na podstawie Twoich danych.</p><a class="btn2 sec" href="/quality/documents/?dla=gastro">Zamów dokument</a></div>':""):'<p style="margin:0">Wzory chwilowo niedostępne. Znajdziesz je w <a href="/quality/library/?f=gastro">Dokumentach</a>.</p>';
+})();
+</script>
+</body>
+</html>

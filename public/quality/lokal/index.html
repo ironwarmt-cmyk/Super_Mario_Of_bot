@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mój lokal – droga do otwarcia – QA Support</title>
+<script src="/quality/auth.js"></script>
+<link rel="stylesheet" href="/quality/theme.css?v=20261005-premium">
+<link rel="stylesheet" href="/quality/prosto.css?v=20261227-1">
+<script defer src="/quality/experience.js?v=20261227-1"></script>
+<link rel="manifest" href="/quality/manifest.webmanifest">
+<meta name="theme-color" content="#05071a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QA Support">
+<link rel="apple-touch-icon" href="/quality/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/quality/icons/icon-192.png">
+<script src="/quality/pwa.js" defer></script>
+</head>
+<body data-build="2026-12-27-prosto-1">
+<main class="p">
+  <h1 id="tytul">Otwieram lokal</h1>
+  <p id="wstep">Odpowiedz na kilka pytań. Dostaniesz własną listę kroków, terminy i dokumenty.</p>
+  <p id="czekaj">Wczytuję…</p>
+
+  <form id="pyt" hidden novalidate>
+    <fieldset><legend>1. Co otwierasz?</legend><div class="opts" id="typy"></div></fieldset>
+    <fieldset id="fLokal"><legend>2. Jaki to lokal?</legend><div class="opts">
+      <label><input type="radio" name="lokal" value="nowy">Nowy, wcześniej bez gastronomii</label>
+      <label><input type="radio" name="lokal" value="przejmuje">Przejmuję działający lokal</label>
+      <label><input type="radio" name="lokal" value="niewiem">Jeszcze nie mam lokalu</label></div></fieldset>
+    <fieldset id="fAlko"><legend>3. Będzie alkohol?</legend><div class="opts">
+      <label><input type="radio" name="alkohol" value="tak">Tak</label><label><input type="radio" name="alkohol" value="nie">Nie</label></div></fieldset>
+    <fieldset><legend>4. Będą dania na wynos lub z dowozem?</legend><div class="opts">
+      <label><input type="radio" name="wynos" value="tak">Tak</label><label><input type="radio" name="wynos" value="nie">Nie</label></div></fieldset>
+    <fieldset><legend>5. Kiedy chcesz otworzyć?</legend><input class="in" type="date" id="data" aria-label="Planowana data otwarcia"><p class="note2" style="margin-top:6px">Nie wiesz? Zostaw puste. Dodasz później.</p></fieldset>
+    <fieldset><legend>Nazwa i miejscowość (jeśli już masz)</legend><input class="in" id="nazwa" maxlength="80" placeholder="Nazwa lokalu" aria-label="Nazwa lokalu"><input class="in" id="miasto" maxlength="60" placeholder="Miejscowość" aria-label="Miejscowość" style="margin-top:8px"></fieldset>
+    <button class="btn2 full" type="submit">Pokaż moją drogę</button><p class="err" id="blad" aria-live="polite"></p>
+  </form>
+
+  <div id="droga" hidden>
+    <div class="box" id="pasek"><div id="postep" aria-live="polite"></div><div class="prog"><i id="prog"></i></div><p id="termin" style="margin:0"></p><p class="note2" id="zapis" style="margin:8px 0 0" aria-live="polite"></p></div>
+    <div class="row" style="margin:0 0 18px"><button class="btn2 sec" type="button" id="zmien">Zmień odpowiedzi</button><a class="btn2 sec" href="#dok">Moje dokumenty</a></div>
+    <h2>Twoje kroki</h2>
+    <div id="kroki"></div>
+
+    <h2 id="dok">Teczka na odbiór</h2>
+    <p>Zaznacz, co masz. „Sanepid zwykle o to prosi” oznacza listy powiatów, które różnią się między sobą. Potwierdź swoją w powiatowym sanepidzie.</p>
+    <div class="box"><h3 id="dokStan" aria-live="polite"></h3><div class="prog"><i id="dokProg"></i></div></div>
+    <div class="box" id="dokumenty"></div>
+    <div class="box"><h3>Teczka w jednym pliku PDF <span class="tag basic">od BASIC</span></h3>
+      <p>Lista dokumentów, kroki i Twoje zdjęcia dokumentów. Do wydruku lub pokazania na telefonie.</p>
+      <button class="btn2 full" type="button" id="pdf">Pobierz teczkę PDF</button><p class="err" id="pdfBlad" aria-live="polite"></p>
+      <p class="note2" style="margin:10px 0 0">Zdjęcia zostają na tym urządzeniu. Serwer używa ich tylko do złożenia pliku i ich nie zapisuje. Orzeczeń lekarskich nie fotografuj, pokaż kopie w lokalu.</p></div>
+    <p class="note2">Stan prawny sprawdzony 27.12.2026. Kroki pomagają się przygotować i nie zastępują decyzji urzędu ani porady prawnej.</p>
+  </div>
+</main>
+<script src="/quality/lokal/dane.js"></script>
+<script src="/quality/lokal/stan.js"></script>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+let S,W=null,otwarty=null;
+$("typy").innerHTML=Object.entries(JBLokal.TYPY).map(([v,t])=>`<label><input type="radio" name="typ" value="${v}">${t}</label>`).join("");
+const F=$("pyt"),val=n=>(F.querySelector(`[name=${n}]:checked`)||{}).value||"";
+function pola(){const d=val("typ");$("fLokal").hidden=d==="dom"||d==="truck";$("fAlko").hidden=d==="dom"}
+F.addEventListener("change",()=>{pola();$("blad").textContent=""});
+function pokazPytania(){
+  ["typ","lokal","alkohol","wynos"].forEach(n=>{const e=F.querySelector(`[name=${n}][value="${S.a[n]}"]`);if(e)e.checked=true});
+  $("data").value=S.a.data;$("nazwa").value=S.a.nazwa;$("miasto").value=S.a.miasto;pola();
+  F.hidden=false;$("droga").hidden=true;$("tytul").textContent="Otwieram lokal";$("wstep").hidden=false;
+}
+F.addEventListener("submit",e=>{e.preventDefault();
+  if(!val("typ")){$("blad").textContent="Wybierz, co otwierasz.";F.querySelector("[name=typ]").focus();return}
+  if(!val("wynos")){$("blad").textContent="Zaznacz, czy będą dania na wynos.";F.querySelector("[name=wynos]").focus();return}
+  if(!$("fAlko").hidden&&!val("alkohol")){$("blad").textContent="Zaznacz, czy będzie alkohol.";F.querySelector("[name=alkohol]").focus();return}
+  S.a={typ:val("typ"),lokal:$("fLokal").hidden?"":val("lokal"),alkohol:$("fAlko").hidden?"nie":val("alkohol"),wynos:val("wynos"),data:$("data").value,nazwa:$("nazwa").value.trim(),miasto:$("miasto").value.trim()};
+  zapisz();otwarty=null;rysuj();scrollTo(0,0)});
+$("zmien").onclick=()=>{pokazPytania();scrollTo(0,0)};
+function zapisz(){$("zapis").textContent="Zapisuję…";JBStan.zapisz(ok=>{$("zapis").textContent=ok?"Zapisane na Twoim koncie.":"Zapisane na tym urządzeniu."})}
+function terminKroku(k){
+  if(k.dni==null)return "Po decyzji sanepidu";if(!S.a.data)return k.ust?"Najpóźniej "+k.ust+" dni przed otwarciem":k.dni?"Około "+k.dni+" dni przed otwarciem":"Przed otwarciem";
+  const d=JBLokal.dzien(S.a.data,k.dni),dz=new Date();dz.setHours(0,0,0,0);
+  if(k.ust){const u=JBLokal.dzien(S.a.data,k.ust);return (d<dz?"Złóż jak najszybciej":"Najlepiej do "+JBLokal.data(d))+". Najpóźniej "+JBLokal.data(u)}
+  return S.kroki[k.id]?"":d<dz?"Zrób teraz":(k.dni?"Najlepiej do ":"Otwarcie: ")+JBLokal.data(d);
+}
+function wzoryHtml(slugi){
+  if(!slugi||!slugi.length)return"";if(!W)return'<p class="law" style="margin:8px 0 0">Sprawdzam wzory…</p>';
+  const l=slugi.map(s=>W.wzory.find(x=>x.slug===s)).filter(Boolean);
+  return '<div class="row" style="margin-top:10px">'+l.map(x=>x.unlocked&&x.url?`<a class="btn2 sec" href="${esc(x.url)}">⬇ ${esc(x.name)}</a>`:`<a class="btn2 sec" href="/quality/cennik/#plans">🔒 ${esc(x.name)} · ${x.tier>1?"PRO":"BASIC"}</a>`).join("")+"</div>";
+}
+function rysuj(){
+  F.hidden=true;$("wstep").hidden=true;$("droga").hidden=false;$("tytul").textContent=S.a.nazwa||JBLokal.TYPY[S.a.typ];
+  const K=JBLokal.kroki(S.a),z=K.filter(k=>S.kroki[k.id]).length,nast=K.find(k=>!S.kroki[k.id]);
+  if(otwarty===null)otwarty=nast?nast.id:"";
+  $("postep").innerHTML=`<h3>Gotowe ${z} z ${K.length} kroków</h3>`;$("prog").style.width=Math.round(z/K.length*100)+"%";
+  const u=S.a.data&&JBLokal.dzien(S.a.data,14),dz=new Date();dz.setHours(0,0,0,0);
+  $("termin").textContent=!S.a.data?"Dodaj datę otwarcia, a policzymy terminy.":!S.kroki.wniosek&&u<dz?"Uwaga: do otwarcia zostało mniej niż 14 dni, a wniosek do sanepidu składa się co najmniej 14 dni wcześniej. Przesuń datę otwarcia.":!S.kroki.wniosek?"Wniosek do sanepidu złóż najpóźniej "+JBLokal.data(u)+".":"Planowane otwarcie: "+JBLokal.data(JBLokal.dzien(S.a.data,0))+".";
+  $("pasek").classList.toggle("warn",!!(S.a.data&&!S.kroki.wniosek&&u<dz));
+  $("kroki").innerHTML=K.map((k,i)=>`<details class="step${S.kroki[k.id]?" done":""}" data-k="${k.id}"${otwarty===k.id?" open":""}><summary><span class="num" aria-hidden="true">${S.kroki[k.id]?"✓":i+1}</span><span><b>${esc(k.t)}</b><small>${S.kroki[k.id]?"Zrobione":esc(terminKroku(k))}</small></span></summary><div class="in-step"><p>${esc(k.s)}</p><ul>${k.zrob.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${k.uwaga?`<p><b>${esc(k.uwaga)}</b></p>`:""}${k.id==="kontrola"?'<p><a class="btn2 sec" href="/quality/kontrola/#probny">Zrób próbny odbiór</a></p>':""}${k.id==="dokumenty"?'<p><a class="btn2 sec" href="#dok">Przejdź do dokumentów</a></p>':""}<p class="law">Podstawa: <a href="${esc(k.prawo[1])}" target="_blank" rel="noopener">${esc(k.prawo[0])}</a>${[k.link,k.link2].filter(Boolean).map(l=>` · <a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join("")}</p><button class="btn2 full${S.kroki[k.id]?" sec":""}" type="button" data-zrob="${k.id}">${S.kroki[k.id]?"Cofnij, jeszcze nie zrobione":"Zrobione"}</button></div></details>`).join("");
+  rysujDok();
+}
+function rysujDok(){
+  const D=JBLokal.dokumenty(S.a),l=D.filter(d=>S.dok[d.id]!=="nd"),m=l.filter(d=>S.dok[d.id]==="mam").length;
+  $("dokStan").textContent=`Masz ${m} z ${l.length} dokumentów`;$("dokProg").style.width=(l.length?Math.round(m/l.length*100):0)+"%";
+  $("dokumenty").innerHTML=D.map(d=>`<div class="doc-i" data-d="${d.id}"><h3>${esc(d.t)}</h3><p style="margin:0">${esc(d.s)}</p><p class="law" style="margin:4px 0 0">${esc(JBLokal.JAK[d.jak])}</p><div class="seg" role="group" aria-label="${esc(d.t)}">${[["mam","Mam"],["nie","Nie mam"],["nd","Nie dotyczy"]].map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${S.dok[d.id]===v}">${t}</button>`).join("")}</div>${S.dok[d.id]==="mam"?(d.prywatne?"":`<div class="row" style="margin-top:10px"><label class="btn2 sec">📷 ${FOTO[d.id]?"Zmień zdjęcie":"Dodaj zdjęcie do teczki"}<input type="file" accept="image/*" data-foto="${d.id}" hidden></label>${FOTO[d.id]?`<button class="btn2 sec" type="button" data-usun="${d.id}">Usuń zdjęcie</button>`:""}</div>`):S.dok[d.id]==="nd"?"":wzoryHtml(d.wzory)}</div>`).join("");
+}
+$("kroki").addEventListener("click",e=>{const b=e.target.closest("[data-zrob]");if(!b)return;const id=b.dataset.zrob;if(S.kroki[id])delete S.kroki[id];else S.kroki[id]=1;otwarty=S.kroki[id]?null:id;zapisz();rysuj();const o=document.querySelector("details.step[open]");if(o){o.scrollIntoView({block:"start"});o.querySelector("summary").focus({preventScroll:true})}});
+$("kroki").addEventListener("toggle",e=>{if(e.target.open)otwarty=e.target.dataset.k},true);
+// Zdjęcia: tylko w przeglądarce (IndexedDB), pomniejszone.
+const FOTO={};
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open("qa-lokal",1);r.onupgradeneeded=()=>r.result.createObjectStore("foto");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function fotoDb(m,k,v){try{const d=await db(),t=d.transaction("foto",m==="get"?"readonly":"readwrite").objectStore("foto");return await new Promise((ok,no)=>{const r=m==="get"?t.get(k):m==="put"?t.put(v,k):t.delete(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch(_){return null}}
+const klucz=id=>(S.kto||"")+":"+id;
+async function zmniejsz(plik,max=1300,q=.7){const u=URL.createObjectURL(plik);try{const i=new Image();i.src=u;await i.decode();const s=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);let o=c.toDataURL("image/jpeg",q);while(o.length>360000&&q>.35){q-=.1;o=c.toDataURL("image/jpeg",q)}return o}finally{URL.revokeObjectURL(u)}}
+$("dokumenty").addEventListener("click",async e=>{
+  const v=e.target.closest("[data-v]"),u=e.target.closest("[data-usun]"),id=e.target.closest("[data-d]")?.dataset.d;
+  if(v){if(S.dok[id]===v.dataset.v)delete S.dok[id];else S.dok[id]=v.dataset.v;zapisz();rysujDok();document.querySelector(`[data-d="${id}"] [data-v="${v.dataset.v}"]`)?.focus({preventScroll:true})}
+  if(u){delete FOTO[id];await fotoDb("del",klucz(id));rysujDok()}
+});
+$("dokumenty").addEventListener("change",async e=>{const id=e.target.dataset?.foto,p=e.target.files?.[0];if(!id||!p)return;$("pdfBlad").textContent="";try{if(!FOTO[id]&&Object.keys(FOTO).length>=10)throw new Error("Teczka mieści do 10 zdjęć.");FOTO[id]=await zmniejsz(p);await fotoDb("put",klucz(id),FOTO[id])}catch(x){$("pdfBlad").textContent=x.message&&/Teczka/.test(x.message)?x.message:"Nie udało się wczytać zdjęcia. Spróbuj JPG lub PNG."}rysujDok()});
+$("pdf").onclick=async()=>{
+  const b=$("pdf"),o=$("pdfBlad");o.textContent="";
+  if(W&&W.tier<1){o.innerHTML='Teczka PDF jest w pakiecie BASIC i wyższych. <a href="/quality/cennik/#plans">Zobacz pakiety</a>';return}
+  b.disabled=true;b.textContent="Składam teczkę…";
+  try{
+    const zd=JBLokal.dokumenty(S.a).filter(d=>S.dok[d.id]==="mam"&&FOTO[d.id]).map(d=>({id:d.id,img:FOTO[d.id]}));
+    const r=await JBStan.api({action:"teczka",stan:S,zdjecia:zd});
+    if(!r.ok){const d=await r.json().catch(()=>({}));if(r.status===402){o.innerHTML='Teczka PDF jest w pakiecie BASIC i wyższych. <a href="/quality/cennik/#plans">Zobacz pakiety</a>';return}throw new Error(d.error||"")}
+    const a=document.createElement("a");a.href=URL.createObjectURL(await r.blob());a.download="Teczka-na-odbior.pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);o.textContent="";
+  }catch(_){o.textContent="Nie udało się złożyć pliku. Sprawdź połączenie i spróbuj ponownie."}
+  finally{b.disabled=false;b.textContent="Pobierz teczkę PDF"}
+};
+(async()=>{
+  S=await JBStan.wczytaj();$("czekaj").hidden=true;
+  for(const id of Object.keys(JBLokal.DOK)){const f=await fotoDb("get",klucz(id));if(f)FOTO[id]=f}
+  if(S.a.typ)rysuj();else pokazPytania();
+  if(S.a.typ&&location.hash==="#dok")$("dok").scrollIntoView();
+  try{const r=await JBStan.api({action:"wzory"}),d=await r.json();W=r.ok&&d.ok?d:{tier:0,wzory:[]}}catch(_){W={tier:0,wzory:[]}}
+  if(S.a.typ&&!$("droga").hidden)rysujDok();
+})();
+</script>
+</body>
+</html>

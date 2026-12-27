@@ -243,6 +243,13 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok:true, products:await qualityLibrary(user.id, lang) });
     }
 
+    // „Mój lokal”: droga do otwarcia, teczka na odbiór (BASIC) i próbny odbiór (PRO). Autor: MT
+    if (mode === "lokal") {
+      const { lokalHandler } = await import("../lib/lokal.js");
+      req._qaAuthUser = identity.authUserId || "";
+      return await lokalHandler(req, res, { userId:user.id, link:signedDownloadUrl });
+    }
+
     if (mode === "emergency") {
       if (req.method === "GET") {
         const access=await getQualityEmergencyAccess(user.id);

@@ -76,7 +76,7 @@
 
 <script>
 const params = new URLSearchParams(location.search);
-let specialist = params.get("specialist") || "brc";
+let specialist = params.get("specialist") || "other";
 let locale = "pl";
 let serverState = null;
 let syncAt = Date.now();
@@ -120,7 +120,7 @@ async function api(action, extra={}){
   if((r.status===402||r.status===429)&&!(r.status===429&&/vip/i.test(String(serverState?.plan||serverState?.plan_code||"")))){
     // Limit pakietu: przekierowanie do zakupu wyższego pakietu lub doładowania.
     const msg=r.status===402?t("Wykorzystano czas Copilota w Twoim pakiecie. Przejdź na wyższy pakiet albo dokup tokeny.","Your plan's Copilot time is used up. Upgrade or buy tokens."):(data.error||"");
-    setTimeout(()=>{location.href="/quality/?upgrade=copilot#plans"},2200);
+    setTimeout(()=>{location.href="/quality/cennik/?upgrade=copilot#plans"},2200);
     throw new Error(msg+" "+t("Przenoszę do pakietów…","Opening plans…"));
   }
   if(!r.ok||!data.ok) throw new Error(data.error||("HTTP "+r.status));
@@ -186,7 +186,7 @@ function addMessage(role,text,sources=[],image=null){
   chat.appendChild(div); div.scrollIntoView({behavior:"smooth",block:"end"});
 }
 function showGate(message){
-  document.getElementById("gate").innerHTML='<div class="locked"><b>'+t("Asystent jest dostępny w pakiecie VIP.","The assistant is available with VIP.")+'</b><br><span class="sub">'+escapeHtml(message||"")+'</span><br><a class="upgrade" href="/app#plans">'+t("Aktywuj VIP","Activate VIP")+'</a></div>';
+  document.getElementById("gate").innerHTML='<div class="locked"><b>'+t("Asystent jest dostępny w pakiecie VIP.","The assistant is available with VIP.")+'</b><br><span class="sub">'+escapeHtml(message||"")+'</span><br><a class="upgrade" href="/quality/cennik/#plans">'+t("Aktywuj VIP","Activate VIP")+'</a></div>';
 }
 async function load(){
   clearInterval(heartbeatTimer);

@@ -20,7 +20,7 @@ h1{font-size:34px;margin:14px 0 6px}.lead{color:var(--muted);line-height:1.55;ma
 .msg{color:var(--muted);margin:18px 0}
 </style>
 <link rel="stylesheet" href="/quality/theme.css?v=20261005-premium">
-<script defer src="/quality/experience.js?v=20261224-1"></script>
+<script defer src="/quality/experience.js?v=20261227-1"></script>
 <link rel="manifest" href="/quality/manifest.webmanifest">
 <meta name="theme-color" content="#05071a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,10 +35,11 @@ h1{font-size:34px;margin:14px 0 6px}.lead{color:var(--muted);line-height:1.55;ma
 <div class="wrap">
   <div class="top"><div class="brand">QUALITY ASSURANCE SUPPORT</div><a href="/app">← Hub</a></div>
   <h1>Biblioteka dokumentów</h1>
-  <p class="lead">Wszystkie dokumenty, instrukcje, e-booki i szkolenia w jednym miejscu. Każdy dokument możesz kupić osobno za 50 zł albo dostać w pakiecie. Kupione i zawarte w pakiecie pobierasz od razu jako plik Word.</p>
+  <p class="lead">Wybierz „Gastronomia”, jeśli masz lokal, albo „Zakład produkcyjny”. Każdy dokument możesz kupić osobno za 50 zł albo dostać w pakiecie. Kupione i zawarte w pakiecie pobierasz od razu jako plik Word.</p>
   <div class="filters" id="filters" role="group" aria-label="Filtr">
     <button type="button" data-f="all" aria-pressed="true">Wszystko</button>
-    <button type="button" data-f="doc" aria-pressed="false">Dokumenty</button>
+    <button type="button" data-f="gastro" aria-pressed="false">Gastronomia</button>
+    <button type="button" data-f="doc" aria-pressed="false">Zakład produkcyjny</button>
     <button type="button" data-f="training" aria-pressed="false">Szkolenia</button>
     <button type="button" data-f="ebook" aria-pressed="false">E-booki</button>
     <button type="button" data-f="own" aria-pressed="false">Moje</button>
@@ -61,12 +62,13 @@ function card(p){
   if(own&&p.product_type==="training"&&!p.download_url)acts+='<a class="cta" href="/quality/training/">Otwórz w Akademii</a>';
   else if(own)acts+='<span class="tag own">Masz dostęp</span>';
   if(!own&&p.standalone)acts+='<a class="cta" href="'+buyHref(p)+'">Kup — '+price(p)+'</a>';
-  if(!own)acts+='<a class="cta dark" href="/app#plans">W pakiecie '+TIER[p.minimum_tier_rank]+' i wyższym</a>';
+  if(!own)acts+='<a class="cta dark" href="/quality/cennik/#plans">W pakiecie '+TIER[p.minimum_tier_rank]+' i wyższym</a>';
   return '<article class="item" data-k="'+(p.product_type==="ebook"?"ebook":p.product_type==="training"?"training":"doc")+'" data-own="'+(own?1:0)+'"><div class="row"><span class="tag">'+esc(TYPE[p.product_type]||"Materiał")+'</span><span class="tag'+(own?' own':'')+'">'+(own?'MASZ':TIER[p.minimum_tier_rank])+'</span></div><b>'+esc(p.name)+'</b><p>'+esc(p.description)+'</p><div class="acts">'+acts+'</div></article>';
 }
-function paint(){const list=items.filter(p=>filter==="all"||(filter==="own"?p.unlocked:(filter==="doc"?!["ebook","training"].includes(p.product_type):p.product_type===filter)));
+function paint(){const list=items.filter(p=>filter==="all"||(filter==="own"?p.unlocked:(filter==="gastro"?p.category==="gastronomia":filter==="doc"?p.category!=="gastronomia"&&!["ebook","training"].includes(p.product_type):p.product_type===filter)));
   grid.innerHTML=list.map(card).join("");msg.textContent=list.length?"":"Brak pozycji w tym filtrze.";msg.hidden=!!list.length;}
 filters.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;filters.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));paint()});
+(function(){const f=new URLSearchParams(location.search).get("f"),b=f&&filters.querySelector('[data-f="'+CSS.escape(f)+'"]');if(b){filter=f;filters.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"))}})();
 (async()=>{try{
   if(!(await window.QualityAuth.isAuthenticated())){location.href="/quality/login/?next="+encodeURIComponent(location.pathname);return}
   const headers=await window.QualityAuth.headers({"content-type":"application/json"});
