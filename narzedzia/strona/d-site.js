@@ -1002,5 +1002,8 @@
 "{0} · niewyróżniony": "{0} · not highlighted",
 "Alerty RASFF dla branży (cała UE)": "RASFF alerts for your sector (whole EU)",
 "właściciel Jem Bezpiecznie": "owner of Jem Bezpiecznie",
-"właściciel": "owner"
+"właściciel": "owner",
+"Cały poradnik →": "Full guide →",
+"Poradniki dla firm": "Guides for businesses",
+"Wycofania żywności": "Food recalls"
 });})(typeof window!=="undefined"?window:globalThis);
