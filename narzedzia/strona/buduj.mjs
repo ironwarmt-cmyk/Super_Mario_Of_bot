@@ -4,7 +4,7 @@ import {readFileSync as R, writeFileSync as W, mkdirSync, copyFileSync, readdirS
 const HERE=fileURLToPath(new URL('.',import.meta.url)), REPO=HERE+'../../', SRC=HERE+'src', OUT=process.argv[2].replace(/\/$/,'');
 mkdirSync(OUT+'/i18n',{recursive:true}); copyFileSync(REPO+'public/i18n/i18n.js',OUT+'/i18n/i18n.js'); copyFileSync(HERE+'d-site.js',OUT+'/i18n/d-site.js');
 for(const f of readdirSync(HERE+'pliki')) copyFileSync(HERE+'pliki/'+f,OUT+'/'+f); copyFileSync(REPO+'public/quality/przepisy/dane.json',OUT+'/biblioteka.json');
-const O='https://jembezpiecznie.com', V='20261227-2';
+const O='https://jembezpiecznie.com', V='20261227-3';
 const tpl=R(SRC+'/index.html','utf8'), pl=JSON.parse(R(SRC+'/pages.json')), en=JSON.parse(R(new URL('./en-meta.json',import.meta.url)));
 const g=vm.createContext({console}); vm.runInContext(R(OUT+'/i18n/i18n.js','utf8'),g); vm.runInContext(R(OUT+'/i18n/d-site.js','utf8'),g);
 const tr=vm.runInContext('JBI18n.translator()',g);

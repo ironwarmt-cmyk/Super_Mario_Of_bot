@@ -1000,5 +1000,7 @@
 "Muzyka": "Music",
 "Raport redakcji · na podstawie komunikatu GIS": "Editorial report · based on a GIS notice",
 "{0} · niewyróżniony": "{0} · not highlighted",
-"Alerty RASFF dla branży (cała UE)": "RASFF alerts for your sector (whole EU)"
+"Alerty RASFF dla branży (cała UE)": "RASFF alerts for your sector (whole EU)",
+"właściciel Jem Bezpiecznie": "owner of Jem Bezpiecznie",
+"właściciel": "owner"
 });})(typeof window!=="undefined"?window:globalThis);
