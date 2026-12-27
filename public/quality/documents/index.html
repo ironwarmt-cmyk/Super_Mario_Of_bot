@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="/i18n/i18n.js?v=20261227-1" data-dict="core"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dokumenty dla firmy (VIP) – QA Support</title>
 <script src="/quality/auth.js"></script>
@@ -86,7 +86,7 @@ async function refreshJobs(){
   $("jobs").innerHTML=jobs.length?jobs.map(j=>{
     const st=j.status==="done"?'<span class="st d">Gotowy</span>':j.status==="failed"?'<span class="st f">Nie udało się</span>':'<span class="st w">W przygotowaniu</span>';
     const act=j.status==="done"?`<button class="btn small" data-dl="${esc(j.id)}">Pobierz Word</button>`:"";
-    return `<li><div><b>${esc(j.title)}</b><div class="muted">${new Date(j.created_at).toLocaleString("pl-PL")} ${st}</div></div>${act}</li>`;
+    return `<li><div><b>${esc(j.title)}</b><div class="muted">${new Date(j.created_at).toLocaleString(globalThis.JBLang==="en"?"en-GB":"pl-PL")} ${st}</div></div>${act}</li>`;
   }).join(""):'<li class="muted">Brak</li>';
   jobs.forEach(j=>{ if(known[j.id]&&known[j.id]!=="done"&&j.status==="done") ping(j.title); known[j.id]=j.status; });
   const pending=jobs.some(j=>j.status==="queued"||j.status==="working");

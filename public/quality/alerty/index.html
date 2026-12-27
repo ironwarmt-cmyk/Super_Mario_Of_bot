@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="/i18n/i18n.js?v=20261227-1" data-dict="core"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Alerty dla zakładu – QA Support</title>
 <script src="/quality/auth.js"></script>
@@ -94,7 +94,7 @@ $("list").addEventListener("click",e=>{
   if(e.target.closest("[data-rate]")){if(art.querySelector(".form"))return;const f=document.createElement("div");f.className="form";f.innerHTML=`<label>Decyzja<select class="d">${Object.entries(DEC).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label><label>Uzasadnienie<textarea class="w" rows="3" maxlength="600" placeholder="np. nie kupujemy tego surowca; dostawca X potwierdził inną partię"></textarea></label><div class="row"><button type="button" class="p" data-ok>Zapisz ocenę</button><span class="small err" role="alert"></span></div>`;art.append(f);f.querySelector("select").focus()}
   if(e.target.closest("[data-ok]")){const why=art.querySelector(".w").value.trim(),er=art.querySelector(".err"),who=$("who").value.trim();
     if(who.length<2){er.textContent="Wpisz na górze strony, kto ocenia.";return}if(why.length<5){er.textContent="Dodaj krótkie uzasadnienie.";return}
-    st.who=who;st.reviews.unshift({id:a.id,title:a.title,date:a.date,src:a.src,dec:art.querySelector(".d").value,why,who,at:new Date().toLocaleString("pl-PL",{dateStyle:"short",timeStyle:"short"})});
+    st.who=who;st.reviews.unshift({id:a.id,title:a.title,date:a.date,src:a.src,dec:art.querySelector(".d").value,why,who,at:new Date().toLocaleString(globalThis.JBLang==="en"?"en-GB":"pl-PL",{dateStyle:"short",timeStyle:"short"})});
     if(!store()){st.reviews.shift();er.textContent="Przeglądarka blokuje zapis. Ocena nie została zapisana.";return}draw()}
 });
 $("csv").onclick=()=>{const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const csv="\ufeff"+[["Data oceny","Alert","Data komunikatu","Źródło","Decyzja","Uzasadnienie","Ocenił"],...st.reviews.map(r=>[r.at,r.title,r.date,r.src,DEC[r.dec],r.why,r.who])].map(r=>r.map(q).join(";")).join("\r\n");const u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),l=document.createElement("a");l.href=u;l.download="rejestr-alertow.csv";l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};

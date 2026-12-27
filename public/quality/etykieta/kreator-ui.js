@@ -136,7 +136,7 @@
     const bl = b.blocks, sz = K.minSizes(card);
     const nut = bl.nutrition ? `<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:13px"><tr><th colspan="2" style="text-align:left;border-bottom:2px solid #000">${esc(bl.nutrition.head)}</th></tr>${bl.nutrition.rows.map((r) => `<tr><td style="border-bottom:1px solid #999;padding:2px 0;${/^w tym|^davon|^of which|^z toho|^dont/.test(r[0]) ? "padding-left:12px" : ""}">${esc(r[0])}</td><td style="border-bottom:1px solid #999;text-align:right">${esc(r[1])}</td></tr>`).join("")}</table><div style="font-size:11px;color:#555">${esc(bl.nutrition.source)}</div>` : "";
     const para = (s) => (s ? `<p style="margin:6px 0">${s}</p>` : "");
-    $("kPreview").innerHTML = mode === "C" ? "" : `<div style="background:#fff;color:#111;border-radius:12px;padding:16px;margin-top:10px;font:14px/1.45 Arial,sans-serif">
+    $("kPreview").innerHTML = mode === "C" ? "" : `<div data-no-i18n style="background:#fff;color:#111;border-radius:12px;padding:16px;margin-top:10px;font:14px/1.45 Arial,sans-serif">
       <div style="font-size:18px;font-weight:800">${esc(bl.name)}</div>${card.brand ? `<div style="color:#555">${esc(card.brand)}</div>` : ""}
       ${para(bl.ingredients)}${para(esc(bl.mayContain))}${(bl.statements || []).map((s) => para(esc(s))).join("")}${para(esc(bl.net))}${para(esc(bl.date))}${para(esc(bl.storage))}${para(esc(bl.usage))}${para(esc(bl.lot))}${para(esc(bl.origin))}${para(esc(bl.operator))}${para(esc(bl.importer))}${nut}</div>
       <div class="muted" style="margin-top:6px">Na projekcie do druku: litera „x” min. ${String(sz.xHeight).replace(".", ",")} mm${sz.digits ? ` · cyfry ilości nominalnej min. ${sz.digits} mm` : ""}${sz.eSign ? " · znak ℮ min. 3 mm" : ""}.</div>
@@ -155,7 +155,7 @@
   // ---------- Zapis ----------
   const cards = () => { try { return JSON.parse(localStorage.getItem(STORE) || "[]"); } catch { return []; } };
   function listCards() { const L = cards(); $("kList").innerHTML = `<option value="">Zapisane karty (${L.length})</option>` + L.map((c) => `<option value="${esc(c.id)}">${esc(c.name || "bez nazwy")}</option>`).join(""); }
-  function save() { const L = cards().filter((c) => c.id !== card.id); L.unshift({ ...card, savedAt: new Date().toISOString() }); try { localStorage.setItem(STORE, JSON.stringify(L.slice(0, 100))); $("kSaved").textContent = `Zapisano w tej przeglądarce: ${new Date().toLocaleString("pl-PL")}. Kopię zrób przyciskiem „Eksport JSON”.`; } catch { $("kSaved").textContent = "Nie udało się zapisać w przeglądarce – użyj „Eksport JSON”."; } listCards(); }
+  function save() { const L = cards().filter((c) => c.id !== card.id); L.unshift({ ...card, savedAt: new Date().toISOString() }); try { localStorage.setItem(STORE, JSON.stringify(L.slice(0, 100))); $("kSaved").textContent = `Zapisano w tej przeglądarce: ${new Date().toLocaleString(globalThis.JBLang==="en"?"en-GB":"pl-PL")}. Kopię zrób przyciskiem „Eksport JSON”.`; } catch { $("kSaved").textContent = "Nie udało się zapisać w przeglądarce – użyj „Eksport JSON”."; } listCards(); }
   function load(c) { card = { ...blank(), ...c }; if (!card.ingredients?.length) card.ingredients = [{ name: "", mass: "" }]; fill(); }
   function fill() {
     document.querySelectorAll("#kreator [data-k]").forEach((el) => { const v = get(el.dataset.k); if (el.type === "checkbox") el.checked = !!v; else el.value = v ?? ""; });
@@ -169,25 +169,26 @@
 
   // ---------- Pakiet danych PDF / CSV ----------
   function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("Nie udało się wczytać modułu PDF")); document.head.appendChild(s); }); }
+  const EN = (d) => (window.JBLang === "en" && window.JBI18n ? window.JBI18n.deep(d) : d);
   async function pdf() {
     if (!window.pdfMake) { await loadScript("https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/pdfmake.min.js"); await loadScript("https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.js"); }
-    const sz = K.minSizes(card), C = K.check(card), date = new Date().toLocaleDateString("pl-PL");
+    const sz = K.minSizes(card), C = K.check(card), date = new Date().toLocaleDateString(globalThis.JBLang==="en"?"en-GB":"pl-PL");
     const content = [{ text: "DANE DO ETYKIETY · QA SUPPORT", style: "eye" }, { text: card.name || "Produkt", style: "h1" }, { text: `Rynki: ${card.markets.map((c) => K.EU[c][0]).join(", ")} · języki: ${langs().map((l) => K.LANG_NAME[l]).join(", ")} · stan na ${date}`, style: "small" },
       { text: `Wymiary minimalne na projekcie: mała litera „x” ${String(sz.xHeight).replace(".", ",")} mm${sz.digits ? `; cyfry ilości nominalnej ${sz.digits} mm` : ""}${sz.eSign ? "; znak ℮ 3 mm" : ""}; nazwa i ilość netto w jednym polu widzenia.`, margin: [0, 8, 0, 0] }];
     for (const l of langs()) {
       const b = K.build(card, l).blocks;
       content.push({ text: `Treść etykiety – język ${K.LANG_NAME[l]}`, style: "h2" });
-      [b.name, b.ingredients, b.mayContain, ...(b.statements || []), b.net, b.date, b.storage, b.usage, b.lot, b.origin, b.operator, b.importer].filter(Boolean).forEach((t) => content.push({ text: t, margin: [0, 2, 0, 2] }));
-      if (b.nutrition) content.push({ table: { widths: ["*", 120], body: [[{ text: b.nutrition.head, bold: true, colSpan: 2 }, {}], ...b.nutrition.rows.map((r) => [r[0], { text: r[1], alignment: "right" }])] }, layout: "lightHorizontalLines", margin: [0, 6, 0, 0] });
+      [b.name, b.ingredients, b.mayContain, ...(b.statements || []), b.net, b.date, b.storage, b.usage, b.lot, b.origin, b.operator, b.importer].filter(Boolean).forEach((t) => content.push({ text: t, noI18n: true, margin: [0, 2, 0, 2] }));
+      if (b.nutrition) content.push({ noI18n: true, table: { widths: ["*", 120], body: [[{ text: b.nutrition.head, bold: true, colSpan: 2 }, {}], ...b.nutrition.rows.map((r) => [r[0], { text: r[1], alignment: "right" }])] }, layout: "lightHorizontalLines", margin: [0, 6, 0, 0] });
     }
     content.push({ text: "Kontrola wymagań UE i rynków", style: "h2" }, { ul: C.map((x) => `${{ "błąd": "BŁĄD", "brak": "BRAK", "uwaga": "DO SPRAWDZENIA", "ok": "ZGODNE" }[x.st]}: ${x.msg} (${x.law})`), fontSize: 9 });
     content.push({ text: "Alergeny w wykazie składników wyróżniono WIELKIMI LITERAMI – na etykiecie wyróżnij je krojem, stylem lub kolorem tła (art. 21). Wersje obcojęzyczne sprawdza osoba znająca język i przepisy kraju. Za informację na etykiecie odpowiada podmiot z art. 8 rozp. (UE) 1169/2011; projekt do druku zatwierdzasz w swojej procedurze (BRCGS 5.2.1).", style: "small", margin: [0, 12, 0, 0] });
-    window.pdfMake.createPdf({ pageSize: "A4", pageMargins: [40, 40, 40, 50], content, defaultStyle: { fontSize: 10 }, styles: { eye: { fontSize: 8, bold: true, color: "#8c1d2c" }, h1: { fontSize: 16, bold: true, margin: [0, 4, 0, 2] }, h2: { fontSize: 12, bold: true, margin: [0, 14, 0, 4] }, small: { fontSize: 8, color: "#555" } }, footer: (p, n) => ({ text: `Przygotowane w QA Support · Jem Bezpiecznie · strona ${p} z ${n}`, fontSize: 7, color: "#777", margin: [40, 10] }) }).download(`Dane_do_etykiety_${slug()}.pdf`);
+    window.pdfMake.createPdf(EN({ pageSize: "A4", pageMargins: [40, 40, 40, 50], content, defaultStyle: { fontSize: 10 }, styles: { eye: { fontSize: 8, bold: true, color: "#8c1d2c" }, h1: { fontSize: 16, bold: true, margin: [0, 4, 0, 2] }, h2: { fontSize: 12, bold: true, margin: [0, 14, 0, 4] }, small: { fontSize: 8, color: "#555" } }, footer: (p, n) => ({ text: `Przygotowane w QA Support · Jem Bezpiecznie · strona ${p} z ${n}`, fontSize: 7, color: "#777", margin: [40, 10] }) })).download(`Dane_do_etykiety_${slug()}.pdf`);
   }
   function csv() {
     const rows = [["język", "element", "treść"]];
     for (const l of langs()) { const b = K.build(card, l).blocks; [["nazwa", b.name], ["składniki", b.ingredients], ["może zawierać", b.mayContain], ...(b.statements || []).map((s) => ["napis obowiązkowy", s]), ["ilość netto", b.net], ["data", b.date], ["przechowywanie", b.storage], ["sposób użycia", b.usage], ["partia", b.lot], ["pochodzenie", b.origin], ["podmiot", b.operator], ["importer", b.importer], ...(b.nutrition ? b.nutrition.rows.map((r) => [`wartość odżywcza: ${r[0]}`, r[1]]) : [])].filter((r) => r[1]).forEach((r) => rows.push([l, ...r])); }
-    download(`Dane_do_etykiety_${slug()}.csv`, "﻿" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n"), "text/csv");
+    download(`Dane_do_etykiety_${slug()}.csv`, "﻿" + rows.map((r, n) => r.map((c, i) => (window.JBLang === "en" && window.JBI18n && (n === 0 || i === 1) ? window.JBI18n.t(c) : c)).map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n"), "text/csv");
   }
 
   // ---------- Tłumacz (serwer: lib/label-translate.js) ----------

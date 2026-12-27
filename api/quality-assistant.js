@@ -20,6 +20,7 @@ import {
 } from "../lib/quality-agents.js";
 import { loadQualityKnowledge } from "../lib/quality-knowledge.js";
 import crypto from "node:crypto";
+import { jsonIn, reqLang } from "../lib/jezyk.js";
 import { enqueueDocument, answerOrQueue, jobsFor, jobFile, processJobs, enqueueLabel, labelJob, labelQuota } from "../lib/quality-jobs.js";
 import { aiText } from "../lib/ai-call.js";
 import { BIELIK_RULES, ruleFindings, cleanCtx as cleanLabelCtx } from "../lib/label-law.js";
@@ -269,8 +270,8 @@ async function privateEvidenceInput(fileUrl,fileName){
   return {mime,dataUrl};
 }
 
-async function callEmergencyAI({ standard, version, auditDate, context, imageData, fileUrl, fileName, profile }) {
-  const content=[{type:"input_text",text:emergencyInstructions({standard,version,auditDate,context})}];
+async function callEmergencyAI({ standard, version, auditDate, context, imageData, fileUrl, fileName, profile, lang = "pl" }) {
+  const content=[{type:"input_text",text:emergencyInstructions({standard,version,auditDate,context})+jsonIn(lang)}];
 
   if(imageData){
     if(!/^data:image\/(png|jpeg|jpg|webp);base64,/i.test(imageData))throw new Error("Nieprawidłowy obraz ekranu.");
@@ -478,7 +479,7 @@ export default async function handler(req, res) {
         }
 
         const analysis=await callEmergencyAI({
-          standard,version,auditDate,context,imageData,fileUrl,fileName,profile
+          standard,version,auditDate,context,imageData,fileUrl,fileName,profile,lang:reqLang(req)
         });
 
         const usage=analysis?._usage||{};
@@ -508,7 +509,7 @@ export default async function handler(req, res) {
 
     // Dokumenty dedykowane (VIP): przyjęcie do kolejki, lista „Moje dokumenty”, pobranie gotowego pliku.
     if (action === "company_document") {
-      const out = await enqueueDocument({ telegramUserId: user.id, unlimited: UNLIMITED.has(Number(user.id)), input: req.body || {} });
+      const out = await enqueueDocument({ telegramUserId: user.id, unlimited: UNLIMITED.has(Number(user.id)), input: { ...(req.body || {}), lang: reqLang(req) } });
       return json(res, out.status || 200, out.body);
     }
     // Weryfikacja etykiety (VIP): tekst z OCR na urządzeniu + opis procesu → kolejka Bielika.
@@ -517,7 +518,7 @@ export default async function handler(req, res) {
       const okImg = typeof image === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(image) && image.length <= 6_000_000;
       // Raport PDF na e-mail: zawsze, gdy konto ma adres (chyba że użytkownik odznaczył); zdjęcie – jeśli przesłane.
       const wantMail = identity.email && input.mail_report !== false;
-      const out = await enqueueLabel({ telegramUserId: user.id, unlimited: UNLIMITED.has(Number(user.id)), input, mail: wantMail ? { email: identity.email, img: okImg && /^data:image\/(jpeg|png)/.test(image) ? image : null } : null });
+      const out = await enqueueLabel({ telegramUserId: user.id, unlimited: UNLIMITED.has(Number(user.id)), input: { ...input, lang: reqLang(req) }, mail: wantMail ? { email: identity.email, img: okImg && /^data:image\/(jpeg|png)/.test(image) ? image : null } : null });
       // Analiza prawna Bielika (telefon, /label-job): zdjęcie + e-mail konta, wynik przychodzi mailem. Zdjęcia nie zapisujemy.
       // Jeden raport, jeden e-mail: raport PDF z kolejki (karta 15 kryteriów). Osobna analiza mailowa z telefonu (/label-job)
       // ma inny układ i wysyła własne powiadomienia na Telegram – domyślnie wyłączona (LABEL_PHONE_MAILJOB=1 włącza).
@@ -554,7 +555,7 @@ export default async function handler(req, res) {
       return json(res, out.ok ? 200 : 502, out);
     }
     if (action === "label_mail") {
-      const out = await labelJob(user.id, String(req.body?.job_id || ""));
+      const out = await labelJob(user.id, String(req.body?.job_id || ""), reqLang(req));
       if (!out.body?.ok) return json(res, out.status || 404, out.body);
       const rep = out.body.job?.result?.report;
       if (!rep) return json(res, 409, { ok: false, error: "Raport nie jest jeszcze gotowy." });
@@ -562,7 +563,7 @@ export default async function handler(req, res) {
       const img = typeof req.body?.image === "string" && /^data:image\/(jpeg|png);base64,/.test(req.body.image) && req.body.image.length <= 6_000_000 ? req.body.image : null;
       try {
         const { mailReport } = await import("../lib/label-pdf.js");
-        const sent = await mailReport({ email: identity.email, report: rep, photo: img, jobId: out.body.job.id });
+        const sent = await mailReport({ email: identity.email, report: rep, photo: img, jobId: out.body.job.id, lang: reqLang(req) });
         return json(res, sent ? 200 : 503, sent ? { ok: true, email: identity.email } : { ok: false, error: "Wysyłka poczty jest chwilowo niedostępna." });
       } catch (e) { console.error("label_mail_failed", e?.message || e); return json(res, 500, { ok: false, error: "Nie udało się wysłać raportu." }); }
     }
@@ -598,7 +599,7 @@ export default async function handler(req, res) {
       return json(res, 200, { ok: true, lessons: data || [] });
     }
     if (action === "label_job") {
-      const out = await labelJob(user.id, String(req.body?.job_id || ""));
+      const out = await labelJob(user.id, String(req.body?.job_id || ""), reqLang(req));
       return json(res, out.status || 200, out.body);
     }
     if (action === "label_quota") {
@@ -626,7 +627,7 @@ export default async function handler(req, res) {
         specialist,
         specialistName: agentDisplayName(
           specialist,
-          profile?.locale || "pl"
+          reqLang(req, profile?.locale || "pl")
         ),
         status: markUnlimited(user.id, status0),
         history
@@ -713,7 +714,7 @@ export default async function handler(req, res) {
       // Zdjęcie: odpowiada model z obsługą obrazów (Bielik na telefonie czyta tylko tekst).
       if (image) {
         try {
-          const locale = profile?.locale || "pl";
+          const locale = reqLang(req, profile?.locale || "pl");
           const past = (history || []).slice(-6).map((m) => `${m.role === "assistant" ? "Copilot" : "Klient"}: ${String(m.content || "").slice(0, 1200)}`).join("\n");
           const out = await aiText({
             instructions: buildQualityAgentInstructions(specialist, locale) + LABEL_GUIDE + SOURCES_RULE,
@@ -731,8 +732,9 @@ export default async function handler(req, res) {
       }
 
       // Copilot VIP: odpowiada Bielik na telefonie; gdy nie zdąży, odpowiedź idzie do kolejki i klient dostaje komunikat.
-      if (process.env.QUALITY_COPILOT_ENGINE !== "cloud") {
-        const r = await answerOrQueue({ telegramUserId: user.id, specialist, locale: profile?.locale || "pl", message, history });
+      // Bielik odpowiada po polsku, dlatego pytania po angielsku od razu obsługuje model w chmurze.
+      if (process.env.QUALITY_COPILOT_ENGINE !== "cloud" && reqLang(req, profile?.locale || "pl") !== "en") {
+        const r = await answerOrQueue({ telegramUserId: user.id, specialist, locale: reqLang(req, profile?.locale || "pl"), message, history });
         const after = await heartbeatQualityAssistantSession(user.id);
         if (r.queued) return json(res, 202, { ok: true, specialist, queued: true, job_id: r.job_id, notice: r.notice, eta_seconds: r.eta_seconds, status: markUnlimited(user.id, after) });
         return json(res, 200, { ok: true, specialist, answer: r.answer, engine: r.engine, sources: [], status: markUnlimited(user.id, after) });
@@ -740,7 +742,7 @@ export default async function handler(req, res) {
 
       const answer = await callQualityAI({
         specialist,
-        locale: profile?.locale || "pl",
+        locale: reqLang(req, profile?.locale || "pl"),
         history,
         message,
         mode: String(req.body?.mode || "")

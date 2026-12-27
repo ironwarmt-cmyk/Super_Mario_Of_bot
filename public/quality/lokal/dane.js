@@ -115,7 +115,7 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return null;
     var p = iso.split("-").map(Number), d = new Date(p[0], p[1] - 1, p[2]); d.setDate(d.getDate() - minus); return d;
   }
-  function data(d) { return d ? d.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" }) : ""; }
+  function data(d) { return d ? d.toLocaleDateString(globalThis.JBLang==="en"?"en-GB":"pl-PL", { day: "numeric", month: "long", year: "numeric" }) : ""; }
 
   // Czyszczenie danych zapisanych na koncie: tylko znane pola i krótkie wartości.
   function czysc(x) {

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="/i18n/i18n.js?v=20261227-1" data-dict="core"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kurs — Quality Assurance Support</title>
 <script src="/quality/auth.js"></script>
@@ -30,28 +30,10 @@
   <main class="lesson" id="lesson"></main>
  </div>
 </div>
-<script src="/quality/training/course/data/hygiene.js?v=20261020-1"></script>
-<script src="/quality/training/course/data/haccp.js?v=20261020-1"></script>
-<script src="/quality/training/course/data/allergens.js?v=20261020-1"></script>
-<script src="/quality/training/course/data/brcgs.js?v=20261020-1"></script>
-<script src="/quality/training/course/data/ifs.js?v=20261020-1"></script>
-<script src="/quality/training/course/data/audit.js?v=20261020-1"></script>
-<script src="/quality/training/course/data/capa.js?v=20261020-1"></script>
-<script src="/quality/training/course/data/complaints.js?v=20261020-1"></script>
-<script src="/quality/training/course/data/suppliers.js?v=20261020-1"></script>
-<script src="/quality/training/course/data/defense.js?v=20261020-1"></script>
-<script src="/quality/training/course/data/leadership.js?v=20261020-1"></script>
-<script src="/quality/training/course/data/plus-hygiene.js?v=20261116-1"></script>
-<script src="/quality/training/course/data/plus-haccp.js?v=20261116-1"></script>
-<script src="/quality/training/course/data/plus-allergens.js?v=20261116-1"></script>
-<script src="/quality/training/course/data/plus-audit.js?v=20261116-1"></script>
-<script src="/quality/training/course/data/plus-brcgs.js?v=20261116-1"></script>
-<script src="/quality/training/course/data/plus-capa.js?v=20261116-1"></script>
-<script src="/quality/training/course/data/plus-complaints.js?v=20261116-1"></script>
-<script src="/quality/training/course/data/plus-defense.js?v=20261116-1"></script>
-<script src="/quality/training/course/data/plus-ifs.js?v=20261116-1"></script>
-<script src="/quality/training/course/data/plus-leadership.js?v=20261116-1"></script>
-<script src="/quality/training/course/data/plus-suppliers.js?v=20261116-1"></script>
+<script>
+// Treść kursów: polska w data/, angielska w data/en/ (te same pliki i klucze).
+["hygiene","haccp","allergens","brcgs","ifs","audit","capa","complaints","suppliers","defense","leadership","plus-hygiene","plus-haccp","plus-allergens","plus-audit","plus-brcgs","plus-capa","plus-complaints","plus-defense","plus-ifs","plus-leadership","plus-suppliers"].forEach(function(f){document.write('<script src="/quality/training/course/data/'+(window.JBLang==="en"?"en/":"")+f+'.js?v=20261227-1"><\/script>')});
+</script>
 <script>
 const courses=window.QA_COURSES||{};
 const rank={free:0,basic:1,pro:2,vip:3};

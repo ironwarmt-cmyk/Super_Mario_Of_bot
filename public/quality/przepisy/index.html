@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="/i18n/i18n.js?v=20261227-1" data-dict="core,przepisy,przepisy-dane"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Przepisy dla firm spożywczych – QA Support</title>
 <script src="/quality/auth.js"></script>
@@ -127,7 +127,7 @@ main{max-width:980px;margin:auto;padding:28px max(16px,env(safe-area-inset-right
 <script>
 /* ---------- Biblioteka przepisów + muzyka tylko w tej zakładce ---------- */
 (function(){
-var R=null,G=null,loading=null;
+var R=null,G=null,loading=null,EN=window.JBLang==="en";
 var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
 var norm=function(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l");};
@@ -136,11 +136,17 @@ var AUD=[{"id": "brc", "n": "BRCGS Food Safety", "v": "Issue 9", "b": ["mie", "m
 var AUDRX={brc:/\bbrc|brcgs/,brcp:/brcgs? ?pack|opakowan.*brc|brc.*opakowan/,brcs:/storage|brokers?|agents/,ifs:/\bifs\b|ifs food/,ifsl:/ifs ?(logist|broker|wholesale|pac)|pacsecure/,fssc:/fssc/,iso:/iso ?22000|\biso\b/,gap:/global ?g\.?a\.?p|globalgap/,sqf:/\bsqf/,haccp:/haccp|codex/};
 function loggedIn(){return !!window.__lbAllowed;}
 var lastAsk=null;
-function init(){ if(loading) return loading; loading=fetch("/quality/przepisy/dane.json").then(function(r){return r.json();}).then(function(d){ R=d.R; G=d.G; build(); }); return loading; }
+function init(){ if(loading) return loading; loading=fetch(EN?"/quality/przepisy/dane.en.json":"/quality/przepisy/dane.json").then(function(r){return r.json();}).then(function(d){ R=d.R; G=d.G; build(); }); return loading; }
 function build(){
 var SYN={rol:["rolni","gospodarst","upraw","pszczel","miod","zboz","sadown","hodowl","ferma drob","bydl","swin"],ryb:["ryb","akwakult","losos","sledz","krewet","owoce morza","wedzarn"],mie:["mies","uboj","rzezn","kielbas","wedlin","drob","kurczak","wolow","wieprz","rozbior","garmaz"],mle:["mlek","mlecz","sery","ser ","jogurt","lody","lodzi","masl","smietan","twarog"],jaj:["jaj","jajk","nioski"],"roś":["piekar","chleb","pieczyw","ciast","cukier","cukrow","slodycz","czekolad","kawa","kawy","herbat","przypraw","olej","makaron","maka","mlyn","owoc","warzyw","dzem","sok","mrozon","przetwor"],die:["suplement","diet","niemowl","dla dzieci","bezglut","zamiennik","wegan","roslinne","nowa zywnosc","gotowe dania","odzywk"],nap:["napoj","woda","wody","piw","wino","win ","wodk","alkohol","spirytus","browar","energetyk","destylarn"],pas:["pasz","karma","karmy","dla zwierzat","petfood"],opa:["opakow","folia","tworzyw","butelk","kontakt z zywn","materialy do kontaktu","szklo","papier","puszk"],hur:["hurt","magazyn","chlodn","transport","logisty","dystryb","import","eksport","kierowc","przewoz","pakowan"],det:["sklep","handel","detal","internet","online","allegro","targowisk","rhd","rolniczy handel","sprzedaz bezposred","bazar","market","mol"],gas:["restaurac","gastronom","bar ","kawiarn","pizzer","foodtruck","food truck","catering","stolowk","szkol","szpital","przedszkol","kuchni","hotel","bistro","kebab","cukiern"],usl:["laborator","weteryn","serwis","maszyn","akredyt","badania wody"]};
 var TOP={etykiet:["znakow"],alergen:["znakow","1169"],haccp:["higien","852/2004"],rejestrac:["rejestr","zatwierdz"],zglosz:["rejestr","powiadom"],zatwierdz:["zatwierdz","rejestr"],mikrobiolog:["2073"],pestycyd:["pozostalosc","396/2005"],dodatk:["dodatk","1333/2008"],skladnik:["znakow"],temperatur:["higien"],kontrol:["kontrol","2017/625"],kar:["kar","bezpieczenstwie zywnosci"],oswiadcz:["oswiadcz","1924/2006"],ekolog:["ekolog","2018/848"],woda:["wod"],gmo:["genetycznie","gmo"]};
 var STOP=new Set("jak dla czy jest mam moja moje moj firma firmy sie potrzebuje chce chcialbym musze musi muszy mieć miec trzeba jakie jaki jaka które ktore oraz albo lub przy przez pod nad ile gdzie kiedy co to".split(" "));
+// Wersja angielska: te same działy, angielskie słowa kluczowe.
+if(EN){
+SYN={rol:["farm","crop","agricult","beekeep","honey","cereal","grain","orchard","livestock","breeding","cattle"," pig"],ryb:["fish","aquacult","salmon","herring","shrimp","prawn","seafood","smokehouse"],mie:["meat","slaught","abattoir","butcher","sausage","ham ","poultry","chicken","beef","pork","cutting plant"],mle:["milk","dairy","cheese","yoghurt","yogurt","ice cream","butter","cream"],jaj:["egg","laying hen"],"roś":["baker","bread","pastry","cake","confection","sweets","candy","chocolate","coffee","tea ","spice","oil","pasta","flour","mill","fruit","vegetable","jam","juice","frozen","process"],die:["supplement","diet","infant","baby food","for children","gluten free","gluten-free","substitute","vegan","plant-based","novel food","ready meal"],nap:["beverage","drink","water","beer","wine","vodka","alcohol","spirits","brewery","energy drink","distiller"],pas:["feed","pet food","for animals","petfood"],opa:["packag","film","plastic","bottle","food contact","contact material","glass","paper","can "],hur:["wholesale","warehouse","cold store","transport","logist","distribut","import","export","driver","carriage","packing"],det:["shop","retail","store","online","e-commerce","allegro","market stall","direct sale","supermarket"],gas:["restaurant","food service","bar ","cafe","café","coffee shop","pizzer","food truck","foodtruck","catering","canteen","school","hospital","nursery","kitchen","hotel","bistro","kebab","takeaway"],usl:["laborator","veterinar","service","machine","accredit","water test"]};
+TOP={label:["label"],allergen:["label","1169","allergen"],haccp:["hygien","852/2004"],regist:["regist","approv"],notif:["regist","notif"],approv:["approv","regist"],microbio:["2073"],pesticid:["residue","396/2005"],additiv:["additiv","1333/2008"],ingredient:["label"],temperatur:["hygien"],inspect:["control","2017/625"],control:["control","2017/625"],fine:["fine","food and nutrition safety"],penalt:["fine"],claim:["claim","1924/2006"],organic:["organic","2018/848"],water:["water"],gmo:["genetic","gmo"]};
+STOP=new Set("how for what who the and are does need want would like have must should which where when with under over about company business firm open start law laws rule rules regulation regulations act".split(" "));
+}
 function branchOf(n){var best=null,bs=0;for(var id in SYN){var s=0;for(var k of SYN[id])if((" "+n+" ").includes(k))s+=k.length;if(s>bs){bs=s;best=id;}}return best;}
 var stem=w=>w.length>5?w.slice(0,w.length-2):w.length>3?w.slice(0,w.length-1):w;
 var CORE={rol:[0,147,1,10,8,158,17,68,66,80,189],ryb:[1,149,25,26,151,152,156,157,61,58],mie:[1,149,58,59,60,79,155,187,140,199,77,190,116],mle:[1,149,21,138,71,58,59,205,142,156],jaj:[195,196,189,1,149,58,104,10,186],"roś":[0,147,57,163,160,167,156,102,106,107,108,109,197,113],die:[87,173,0,88,174,175,176,172,165,166,89,0,57],nap:[96,97,210,211,30,31,200,29,32,114,121],pas:[12,212,213,131,132,133,190,135,126],opa:[179,180,181,182,183,184,185,40,95],hur:[147,149,0,153,130,57,58,101,48],det:[0,57,163,66,67,68,72,73,48,55,24],gas:[0,57,147,148,163,100,98,99,156,51],usl:[156,94,138,104,105,3,8,150],all:[0,147,145,163,148,150,57,2]};
@@ -150,16 +156,16 @@ function answer(text){var n=norm(text).replace(/[–—,.;:!?()]/g," ").replace(
  var br=branchOf(n);var words=n.split(" ").filter(w=>w.length>=3&&!STOP.has(w));var terms=words.map(stem);
  for(var w of words)for(var k in TOP)if(w.startsWith(k))terms=terms.concat(TOP[k]);
  terms=[...new Set(terms)];
- var cl=CORE[br||"all"],niche=/pochodzen|geograf|tradycyj|regional/.test(n);
+ var cl=CORE[br||"all"],niche=/pochodzen|geograf|tradycyj|regional|tradition|origin/.test(n);
  var sc=R.map((r,i)=>{if(br&&!(r.x||r.b.includes(br)))return null;var s=0;for(var t of terms)if(T[i].includes(t))s+=t.length>4?2:1;if(r.x)s*=.6;var p=cl.indexOf(i);if(p>=0)s+=4-p*.25;else if(s&&br&&!r.x)s+=1;if(!niche&&NICHE.includes(i))s=0;return {r,s,i};}).filter(Boolean);
  var hit=sc.filter(o=>o.s>=1.5).sort((a,b)=>b.s-a.s||a.i-b.i);
  return {br:br?G.find(g=>g.id===br):null,acts:hit.slice(0,7).map(o=>o.r),text};}
 
 window.__lbAnswer=answer; window.__lbCore=CORE;
-["Jaja – znakowanie","Piekarnia","Suplement diety","Foodtruck","Opakowania","Sklep internetowy"].forEach(function(t){var b=document.createElement("button");b.type="button";b.className="lb-chip";b.textContent=t;b.onclick=function(){$("lbQ").value=t;ask(t);};$("lbEx").appendChild(b);});
+(EN?["Egg marking","Bakery","Food supplement","Food truck","Packaging","Online shop"]:["Jaja – znakowanie","Piekarnia","Suplement diety","Foodtruck","Opakowania","Sklep internetowy"]).forEach(function(t){var b=document.createElement("button");b.type="button";b.className="lb-chip";b.textContent=t;b.onclick=function(){$("lbQ").value=t;ask(t);};$("lbEx").appendChild(b);});
 G.forEach(function(g){var b=document.createElement("button");b.type="button";b.className="lb-chip";b.dataset.id=g.id;b.textContent=g.s;b.setAttribute("aria-pressed","false");b.onclick=function(){init().then(function(){pick(g.id);});};$("lbBr").appendChild(b);});
 }
-function audCard(a){var n=norm(a.text||""),ids=[];for(var k in AUDRX)if(AUDRX[k].test(n))ids.push(k);var askAud=/audyt|certyfik|gfsi|standard/.test(n);
+function audCard(a){var n=norm(a.text||""),ids=[];for(var k in AUDRX)if(AUDRX[k].test(n))ids.push(k);var askAud=/audyt|certyfik|gfsi|standard|audit|certific/.test(n);
  document.querySelectorAll("#lbAudits .lb-acard").forEach(function(c){c.classList.toggle("hit",ids.indexOf(c.dataset.aid)>=0);});
  var br=a.br&&a.br.id,list=AUD.filter(function(x){return ids.length?ids.indexOf(x.id)>=0:(br&&x.b.indexOf(br)>=0&&(askAud||x.id!=="haccp"));});
  if(!list.length) return "";
@@ -169,7 +175,7 @@ function render(a,all){var g=a.br,res=$("lbRes"),acts=all?a.full:a.acts;
  var L='<div class="lb-card"><h3>'+esc(g?g.n:"Wszystkie branże")+'</h3>'+(a.text?'<p class="lb-q">Pytanie: „'+esc(a.text)+'”</p>':'<p class="lb-q">Wybrana branża</p>')+
  (g?'<dl><dt>Kto nadzoruje</dt><dd>'+esc(g.nad)+'</dd><dt>Rejestracja albo zatwierdzenie</dt><dd>'+esc(g.reg)+'</dd><dt>Kody PKD 2025</dt><dd>'+esc(g.pkd)+'</dd></dl>':'<dl><dt>Nie rozpoznano branży</dt><dd>Pokazuję przepisy wspólne dla każdej firmy spożywczej. Dopisz, czym się zajmujesz, np. „piekarnia” albo „sklep internetowy”, albo wybierz branżę poniżej.</dd></dl>')+
  '<p class="lb-always">Każda firma spożywcza musi się zarejestrować przed rozpoczęciem działalności, stosować zasady higieny i HACCP (852/2004) oraz zapewnić identyfikowalność (178/2002).</p>'+(g&&g.id==="gas"?'<p style="margin:14px 0 0"><a class="lb-more" style="display:inline-block;text-decoration:none" href="/quality/lokal/">Otwierasz lokal? Zobacz kroki i dokumenty →</a></p>':'')+'</div>';
- var P='<div class="lb-card"><ol class="lb-list">'+acts.map(function(r){return '<li><a href="'+esc(r.u)+'" target="_blank" rel="noopener">'+esc(r.t)+'</a><div class="lb-meta"><span class="lb-tag '+(r.k==="Ustawa"?"u":r.k==="Prawo UE"?"e":"r")+'">'+esc(r.k==="Rozporządzenie krajowe"?"Rozporządzenie":r.k)+'</span><span>'+esc(r.r)+'</span>'+(r.x?'<span>· wszystkie branże</span>':'')+'</div></li>';}).join("")+'</ol>'+(!all&&a.full.length>acts.length?'<button class="lb-more" id="lbMore" type="button">Pokaż wszystkie ('+a.full.length+')</button>':'')+'</div>';
+ var P='<div class="lb-card"><ol class="lb-list">'+acts.map(function(r){return '<li><a href="'+esc(r.u)+'" target="_blank" rel="noopener">'+esc(r.t)+'</a><div class="lb-meta"><span class="lb-tag '+(r.k==="Ustawa"?"u":r.k==="Prawo UE"?"e":"r")+'">'+esc(r.k==="Rozporządzenie krajowe"?"Rozporządzenie":r.k)+'</span><span>'+esc(r.r)+'</span>'+(r.pl?'<span data-no-i18n lang="pl" style="flex-basis:100%">'+esc(r.pl)+'</span>':'')+(r.x?'<span>· wszystkie branże</span>':'')+'</div></li>';}).join("")+'</ol>'+(!all&&a.full.length>acts.length?'<button class="lb-more" id="lbMore" type="button">Pokaż wszystkie ('+a.full.length+')</button>':'')+'</div>';
  res.innerHTML=L+P+audCard(a);res.hidden=false;var m=$("lbMore");if(m)m.onclick=function(){render(a,true);};}
 function full(br){return R.filter(function(r){return br?(r.b.indexOf(br)>=0||r.x):r.x;}).sort(function(x,y){return x.x-y.x;});}
 function setBr(id){document.querySelectorAll("#lbBr .lb-chip").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.id===id?"true":"false");});}

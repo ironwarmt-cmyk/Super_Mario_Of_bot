@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="/i18n/i18n.js?v=20261227-1" data-dict="core"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Myszka Audytorka — Quality Assurance Support</title>
 <script src="/quality/auth.js"></script>
@@ -107,7 +107,7 @@ body.is-touch #keysHelp{display:none}
     <button class="iconbtn" id="pauseBtn" type="button">Pauza</button>
   </div>
 </div>
-<div class="say" id="say" data-off="1"><b>MYSZKA</b><span id="sayT"></span></div>
+<div class="say" id="say" data-off="1"><b>MYSZKA</b><span id="sayT" data-no-i18n></span></div>
 
 <div class="tctl" id="touch">
   <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
@@ -437,10 +437,12 @@ tJump.addEventListener('click',()=>{input.jump=true;});tSpin.addEventListener('c
 /* ======================= AUDIO (voice + sfx) ======================= */
 const voice=new Audio();voice.preload='auto';let voiceOn=true;let voicePlaying=false;
 voice.addEventListener('playing',()=>voicePlaying=true);voice.addEventListener('pause',()=>voicePlaying=false);voice.addEventListener('ended',()=>voicePlaying=false);
-const voiceBtn=document.getElementById('voiceBtn');voiceBtn.addEventListener('click',()=>{voiceOn=!voiceOn;voiceBtn.textContent=voiceOn?'Głos: wł.':'Głos: wył.';if(!voiceOn)voice.pause();});
+const voiceBtn=document.getElementById('voiceBtn');voiceBtn.addEventListener('click',()=>{voiceOn=!voiceOn;voiceBtn.textContent=voiceOn?'Głos: wł.':'Głos: wył.';if(!voiceOn){voice.pause();if(window.speechSynthesis)speechSynthesis.cancel();}});
 const sayEl=document.getElementById('say'),sayT=document.getElementById('sayT');let sayTimer=null,typeTimer=null;
-function say(text,key,ms){clearTimeout(sayTimer);clearInterval(typeTimer);sayEl.dataset.off='0';let i=0;sayT.textContent='';typeTimer=setInterval(()=>{i+=2;sayT.textContent=text.slice(0,i);if(i>=text.length)clearInterval(typeTimer);},reduce?1:28);
- voice.pause();if(voiceOn&&key){voice.src='/quality/game/vo/'+key+'.mp3';voice.currentTime=0;const p=voice.play();if(p&&p.catch)p.catch(()=>{});}
+// Nagrania są po polsku, więc w wersji angielskiej czyta głos z przeglądarki.
+function sayEn(text,key){const s=window.speechSynthesis;if(!s)return;s.cancel();if(!voiceOn||!key)return;const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=1.02;u.pitch=1.25;u.onstart=()=>voicePlaying=true;u.onend=u.onerror=()=>voicePlaying=false;s.speak(u);}
+function say(text,key,ms){text=window.JBI18n?JBI18n.t(text):text;clearTimeout(sayTimer);clearInterval(typeTimer);sayEl.dataset.off='0';let i=0;sayT.textContent='';typeTimer=setInterval(()=>{i+=2;sayT.textContent=text.slice(0,i);if(i>=text.length)clearInterval(typeTimer);},reduce?1:28);
+ voice.pause();if(window.JBLang==='en'){sayEn(text,key);}else if(voiceOn&&key){voice.src='/quality/game/vo/'+key+'.mp3';voice.currentTime=0;const p=voice.play();if(p&&p.catch)p.catch(()=>{});}
  sayTimer=setTimeout(()=>{sayEl.dataset.off='1';},ms||Math.max(3500,text.length*70));}
 let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}return AC;}
 function beep(f,d,type,vol,slide){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,a.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(slide,a.currentTime+d);g.gain.setValueAtTime(vol||.06,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d);}

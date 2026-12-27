@@ -1,7 +1,8 @@
 // Ceny w GBP: płatność w funtach przypisuje właściwy plan, złotówki działają jak dotąd.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { jbPlanFromAmount, JB_PRICES_GB, JB_LINKS_GB } from "../lib/jb.js";
+import { jbPlanFromAmount, JB_PRICES, jbLinks } from "../lib/ceny.js";
+const JB_PRICES_GB = JB_PRICES.gb, JB_LINKS_GB = jbLinks("gb");
 
 test("PLN bez zmian", () => {
   assert.equal(jbPlanFromAmount(2499, "pln"), "pro");

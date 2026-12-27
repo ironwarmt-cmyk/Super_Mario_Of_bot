@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="/i18n/i18n.js?v=20261227-1" data-dict="core"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zakład produkcyjny – QA Support</title>
 <script src="/quality/auth.js"></script>
@@ -48,8 +48,7 @@
   <div class="box"><p><b>HACCP</b>: lista miejsc, gdzie żywność może stać się groźna, i sposób ich pilnowania.</p><p><b>GHP/GMP</b>: podstawowe zasady higieny i dobrej produkcji.</p><p><b>BRCGS, IFS, FSSC 22000</b>: prywatne standardy audytu, których zwykle wymagają sieci handlowe. Prawo ich nie wymaga.</p><p style="margin:0"><b>CAPA</b>: znalezienie przyczyny problemu i działanie, które usuwa go na stałe.</p></div>
   <p><a href="/quality/cennik/" data-pl="Pakiety i ceny" data-en="Plans and prices">Pakiety i ceny</a></p>
 </main>
-<script>function setLang(l){document.documentElement.lang=l;document.querySelectorAll("[data-"+l+"]").forEach(e=>{e.textContent=e.getAttribute("data-"+l)});try{localStorage.setItem("qa_lang",l)}catch(_){}}
-let L0="pl";try{L0=localStorage.getItem("qa_lang")||"pl"}catch(_){}
-setLang(new URLSearchParams(location.search).get("lang")||L0);</script>
+<script>document.querySelectorAll("[data-"+JBLang+"]").forEach(e=>{e.textContent=e.getAttribute("data-"+JBLang)});
+</script>
 </body>
 </html>

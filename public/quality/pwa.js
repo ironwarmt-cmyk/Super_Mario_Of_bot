@@ -104,6 +104,11 @@
       var title = document.createElement("span"); title.className = "qa-topbar-title"; title.textContent = "QA SUPPORT";
       bar.appendChild(back); bar.appendChild(title);
       if (!isHub) { var home = document.createElement("a"); home.className = "qa-topbar-home"; home.href = "/app"; home.textContent = "⌂"; home.setAttribute("aria-label", "Pulpit QA Support"); bar.appendChild(home); }
+      if (window.JBI18n && JBI18n.setLang) {
+        var en = JBI18n.lang === "en", lg = document.createElement("button"); lg.type = "button"; lg.className = "qa-topbar-home"; lg.setAttribute("data-no-i18n", "");
+        lg.textContent = en ? "PL" : "EN"; lg.lang = en ? "pl" : "en"; lg.setAttribute("aria-label", en ? "Przełącz na polski" : "Switch to English");
+        lg.addEventListener("click", function () { JBI18n.setLang(en ? "pl" : "en"); }); bar.appendChild(lg);
+      }
       body.insertBefore(bar, body.firstChild);
     }
     var markDock = function () { body.classList.toggle("qa-has-dock", !!document.querySelector(".qa-dock")); };

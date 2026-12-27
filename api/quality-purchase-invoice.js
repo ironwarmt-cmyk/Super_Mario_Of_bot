@@ -7,6 +7,8 @@ import {
   getQualityProduct,
   validateQualityCheckoutConsent
 } from "../lib/db.js";
+import { QA_PRICES, marketOf, qaLinks } from "../lib/ceny.js";
+import { reqLang } from "../lib/jezyk.js";
 
 const PLAN_LINKS = Object.freeze({
   basic: "https://buy.stripe.com/28E8wO6SlgAi1sae4Sdby0d",
@@ -21,30 +23,14 @@ const PRODUCT_LINKS = Object.freeze({
 
 const EMERGENCY_LINK = "https://buy.stripe.com/4gM14m4Kd83M8UC5ymdby0i";
 
-// Wielka Brytania (GBP = PLN +50%): BASIC 14,49, PRO 42,49, VIP 112,99 / mies.,
-// dokument 14,49, szkolenie 140,99, Emergency 56,49. Linki Stripe w GBP z tymi samymi
-// metadanymi co polskie, ustawiane w zmiennych środowiskowych. Pusta = jeszcze niedostępne.
-const GB = Object.freeze({
-  plans: {
-    basic: process.env.QA_LINK_GB_BASIC || "",
-    pro: process.env.QA_LINK_GB_PRO || "",
-    vip: process.env.QA_LINK_GB_VIP || ""
-  },
-  products: {
-    document: process.env.QA_LINK_GB_DOCUMENT || "",
-    training: process.env.QA_LINK_GB_TRAINING || ""
-  },
-  emergency: process.env.QA_LINK_GB_EMERGENCY || ""
-});
-
 function newCheckoutToken() {
   return crypto.randomBytes(24).toString("hex");
 }
 
-function checkoutUrl(base, token, gb = false) {
+function checkoutUrl(base, token, lang = "pl") {
   const url = new URL(base);
   url.searchParams.set("client_reference_id", "qa_" + token);
-  url.searchParams.set("locale", gb ? "en-GB" : "pl");
+  url.searchParams.set("locale", lang === "en" ? "en-GB" : "pl");
   return url.toString();
 }
 
@@ -66,15 +52,18 @@ export default async function handler(req, res) {
   const kind = String(req.body?.kind || "");
   const reference = String(req.body?.reference || "").toLowerCase();
   const consentToken = String(req.body?.consent_token || "");
-  const gb = String(req.body?.country || "").toLowerCase() === "gb";
-  const planLinks = gb ? GB.plans : PLAN_LINKS;
-  const productLinks = gb ? GB.products : PRODUCT_LINKS;
-  const emergencyLink = gb ? GB.emergency : EMERGENCY_LINK;
+  // Rynek z wyboru użytkownika (pl = złote, gb = funty, eu = euro). Pusty link = płatność w tej walucie jeszcze nie działa.
+  const market = marketOf(req), lang = reqLang(req, market === "pl" ? "pl" : "en"), fx = market === "pl" ? null : qaLinks(market);
+  const planLinks = fx || PLAN_LINKS;
+  const productLinks = fx || PRODUCT_LINKS;
+  const emergencyLink = fx ? fx.emergency : EMERGENCY_LINK;
+  const NOT_YET = { ok:false, code:"currency", error: market === "eu" ? "Płatności w euro ruszą wkrótce. Spróbuj ponownie za kilka dni." : "Płatność jest chwilowo niedostępna." };
 
   try {
     if (kind === "plan") {
       const plan = await getQualityPlan(reference);
       const link = planLinks[reference];
+      if (plan?.active && plan?.checkout_enabled && fx && !link) return res.status(503).json(NOT_YET);
       if (!plan?.active || !plan?.checkout_enabled || !link) {
         return res.status(404).json({ ok:false, error:"Plan unavailable" });
       }
@@ -88,7 +77,7 @@ export default async function handler(req, res) {
       await createQualityStripeCheckoutIntent(userId, token, "plan", plan.slug);
       await consumeQualityCheckoutConsent(userId, consentToken);
 
-      const url = checkoutUrl(link, token, gb);
+      const url = checkoutUrl(link, token, lang);
       return res.status(200).json({
         ok:true,
         purchase_kind:"plan",
@@ -112,14 +101,14 @@ export default async function handler(req, res) {
 
       const link = product.product_type === "training" ? productLinks.training : productLinks.document;
       if (!link) {
-        return res.status(503).json({ ok:false, error:"Web checkout is temporarily unavailable for this product." });
+        return res.status(503).json(NOT_YET);
       }
 
       const token = newCheckoutToken();
       await createQualityStripeCheckoutIntent(userId, token, "product", product.slug);
       await consumeQualityCheckoutConsent(userId, consentToken);
 
-      const url = checkoutUrl(link, token, gb);
+      const url = checkoutUrl(link, token, lang);
       return res.status(200).json({
         ok:true,
         purchase_kind:purchaseKind,
@@ -134,7 +123,7 @@ export default async function handler(req, res) {
         return res.status(404).json({ ok:false, error:"Emergency package unavailable" });
       }
       if (!emergencyLink) {
-        return res.status(503).json({ ok:false, error:"Web checkout is temporarily unavailable for this product." });
+        return res.status(503).json(NOT_YET);
       }
 
       const consent = await validateQualityCheckoutConsent(
@@ -156,13 +145,13 @@ export default async function handler(req, res) {
       );
       await consumeQualityCheckoutConsent(userId, consentToken);
 
-      const url = checkoutUrl(emergencyLink, token, gb);
+      const url = checkoutUrl(emergencyLink, token, lang);
       return res.status(200).json({
         ok:true,
         purchase_kind:"emergency",
         payment_provider:"stripe",
         duration_days:7,
-        price_pln:199,
+        ...(market === "pl" ? { price_pln:199 } : { price:QA_PRICES[market].emergency, currency:market === "gb" ? "GBP" : "EUR" }),
         checkout_url:url,
         invoice_link:url
       });

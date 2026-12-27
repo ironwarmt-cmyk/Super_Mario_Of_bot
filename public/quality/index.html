@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="/i18n/i18n.js?v=20261227-1" data-dict="core"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>QA Support – co chcesz zrobić?</title>
 <script src="/quality/auth.js"></script>
@@ -24,13 +24,13 @@ if(location.hash==="#plans"||new URLSearchParams(location.search).get("upgrade")
 </head>
 <body data-build="2026-12-27-prosto-1">
 <main class="p">
-  <div class="bar"><div class="brand">QUALITY ASSURANCE SUPPORT</div><div class="row"><a id="accountLink" href="/quality/account/" data-pl="Moje konto" data-en="My account">Moje konto</a><button type="button" onclick="setLang('pl')">PL</button><button type="button" onclick="setLang('en')">EN</button></div></div>
+  <div class="bar"><div class="brand">QUALITY ASSURANCE SUPPORT</div><div class="row"><a id="accountLink" href="/quality/account/" data-pl="Moje konto" data-en="My account">Moje konto</a></div></div>
   <h1 data-pl="Co chcesz zrobić?" data-en="What do you want to do?">Co chcesz zrobić?</h1>
   <p data-pl="Wybierz jedno. Poprowadzimy Cię krok po kroku." data-en="Pick one. We will guide you step by step.">Wybierz jedno. Poprowadzimy Cię krok po kroku.</p>
   <div class="box ok" id="droga" hidden></div>
   <div class="tiles">
-    <a class="tile main" href="/quality/lokal/"><span class="ic" aria-hidden="true">🍽️</span><span><b data-pl="Otwieram lokal" data-en="I am opening a food business">Otwieram lokal</b><small data-pl="Kroki, terminy i dokumenty do sanepidu" data-en="Steps, deadlines and documents (Poland, in Polish)">Kroki, terminy i dokumenty do sanepidu</small></span></a>
-    <a class="tile" href="/quality/kontrola/"><span class="ic" aria-hidden="true">📋</span><span><b data-pl="Mam kontrolę sanepidu" data-en="I have a health inspection">Mam kontrolę sanepidu</b><small data-pl="Co przygotować i co pokazać" data-en="What to prepare and show (in Polish)">Co przygotować i co pokazać</small></span></a>
+    <a class="tile main" href="/quality/lokal/"><span class="ic" aria-hidden="true">🍽️</span><span><b data-pl="Otwieram lokal" data-en="I am opening a food business">Otwieram lokal</b><small data-pl="Kroki, terminy i dokumenty do sanepidu" data-en="Steps, deadlines and documents (Poland)">Kroki, terminy i dokumenty do sanepidu</small></span></a>
+    <a class="tile" href="/quality/kontrola/"><span class="ic" aria-hidden="true">📋</span><span><b data-pl="Mam kontrolę sanepidu" data-en="I have a health inspection">Mam kontrolę sanepidu</b><small data-pl="Co przygotować i co pokazać" data-en="What to prepare and show">Co przygotować i co pokazać</small></span></a>
     <a class="tile" href="/quality/library/?f=gastro"><span class="ic" aria-hidden="true">📄</span><span><b data-pl="Potrzebuję dokumentu" data-en="I need a document">Potrzebuję dokumentu</b><small data-pl="Gotowe wzory Word do uzupełnienia" data-en="Ready Word templates to fill in">Gotowe wzory Word do uzupełnienia</small></span></a>
     <a class="tile" href="/quality/zaklad/"><span class="ic" aria-hidden="true">🏭</span><span><b data-pl="Prowadzę zakład produkcyjny" data-en="I run a food factory">Prowadzę zakład produkcyjny</b><small data-pl="HACCP, BRCGS, IFS, audyty, reklamacje, etykiety" data-en="HACCP, BRCGS, IFS, audits, complaints, labels">HACCP, BRCGS, IFS, audyty, reklamacje, etykiety</small></span></a>
   </div>
@@ -41,7 +41,7 @@ if(location.hash==="#plans"||new URLSearchParams(location.search).get("upgrade")
     <a class="tile" href="/quality/assistant/?specialist=other"><span class="ic" aria-hidden="true">💬</span><span><b data-pl="Zapytaj Copilota" data-en="Ask Copilot">Zapytaj Copilota</b><small data-pl="Odpowie na pytanie o higienę, prawo i dokumenty" data-en="Answers on hygiene, law and documents">Odpowie na pytanie o higienę, prawo i dokumenty</small> <span class="tag vip">VIP</span></span></a>
     <a class="tile" href="/quality/przepisy/"><span class="ic" aria-hidden="true">§</span><span><b data-pl="Przepisy" data-en="Regulations">Przepisy</b><small data-pl="Jakie prawo dotyczy Twojej firmy" data-en="Which law applies to your business">Jakie prawo dotyczy Twojej firmy</small> <span class="tag basic">od BASIC</span></span></a>
     <a class="tile" href="/quality/training/"><span class="ic" aria-hidden="true">🎓</span><span><b data-pl="Akademia Jakości" data-en="Quality Academy">Akademia Jakości</b><small data-pl="Szkolenia, testy i certyfikaty" data-en="Courses, tests and certificates">Szkolenia, testy i certyfikaty</small></span></a>
-    <a class="tile" href="/quality/game/"><span class="ic" aria-hidden="true">🐭</span><span><b data-pl="Myszka Audytorka" data-en="Auditor Mouse">Myszka Audytorka</b><small data-pl="Gra: znajdź błędy w kuchni i sklepie" data-en="Game: spot mistakes in a kitchen and shop">Gra: znajdź błędy w kuchni i sklepie</small></span></a>
+    <a class="tile" href="/quality/game/"><span class="ic" aria-hidden="true">🐭</span><span><b data-pl="Myszka Audytorka" data-en="Audit Mouse">Myszka Audytorka</b><small data-pl="Gra: znajdź błędy w kuchni i sklepie" data-en="Game: spot mistakes in a kitchen and shop">Gra: znajdź błędy w kuchni i sklepie</small></span></a>
   </div>
 
   <h2 data-pl="Twój pakiet" data-en="Your plan">Twój pakiet</h2>
@@ -54,9 +54,7 @@ if(location.hash==="#plans"||new URLSearchParams(location.search).get("upgrade")
 <script src="/quality/lokal/dane.js"></script>
 <script src="/quality/lokal/stan.js"></script>
 <script>
-function setLang(l){document.documentElement.lang=l;document.querySelectorAll("[data-"+l+"]").forEach(e=>{e.textContent=e.getAttribute("data-"+l)});try{localStorage.setItem("qa_lang",l)}catch(_){}}
-let L0="pl";try{L0=localStorage.getItem("qa_lang")||"pl"}catch(_){}
-setLang(new URLSearchParams(location.search).get("lang")||L0);
+document.querySelectorAll("[data-"+JBLang+"]").forEach(e=>{e.textContent=e.getAttribute("data-"+JBLang)});
 const OPIS={free:["Masz kroki, terminy i listy dokumentów.","You have steps, deadlines and checklists."],basic:["Masz wzory dokumentów, teczkę PDF i przepisy.","You have templates, the PDF folder and regulations."],pro:["Masz także próbny odbiór i pełną bibliotekę.","You also have the mock inspection and full library."],vip:["Masz wszystko, także dokumenty pod Twoją firmę i Copilota.","You have everything, including tailored documents and Copilot."]};
 window.addEventListener("qa:plan",e=>{const p=e.detail.plan==="regular"?"free":e.detail.plan,o=OPIS[p]||OPIS.free,x=document.getElementById("planTxt");document.getElementById("planName").textContent=p==="free"?"REGULAR":p.toUpperCase();x.dataset.pl=o[0];x.dataset.en=o[1];x.textContent=o[document.documentElement.lang==="en"?1:0]});
 JBStan.wczytaj().then(s=>{

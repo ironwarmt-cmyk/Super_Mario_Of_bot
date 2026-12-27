@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="/i18n/i18n.js?v=20261227-1" data-dict="core"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="quality-emergency-release" content="2026-10-06-mobile-screen-fallback-v1">
 <title>Audyt za 7 dni — Emergency Support</title>
@@ -43,6 +43,7 @@ input,textarea,select{width:100%;border:1px solid var(--line);background:#08131d
   <section class="panel hidden" id="paywallPanel" style="border-color:#ff5f6d88;background:linear-gradient(145deg,#241219,#0d1b2a)">
     <div class="eyebrow">PAKIET 7-DNIOWY</div>
     <h2>Emergency Support · 199 zł</h2>
+    <div style="max-width:340px;margin:14px 0" data-market-picker></div>
     <p class="muted">Jednorazowy dostęp na 7 dni do pełnego przygotowania przed audytem: plan D‑7 → D‑1, checklisty, War Room, AI Evidence Review, Red Team, trudne pytania auditora, Mock Audit i Audit Pack.</p>
     <div class="notice"><b>AI jest częścią pakietu.</b> System kontroluje limit kosztowy po stronie serwera, aby analiza nie generowała niekontrolowanych opłat.</div>
     <div class="row">
@@ -280,7 +281,7 @@ function paintAccess(){
  $("aiBudgetLeft").textContent=pct+"%";
  const until=currentAccess.expires_at?new Date(currentAccess.expires_at):null;
  $("accessMeta").textContent=until&&Number.isFinite(until.getTime())
-   ?"Pakiet aktywny do "+until.toLocaleString("pl-PL")+". Pozostały budżet AI: "+pct+"%."
+   ?"Pakiet aktywny do "+until.toLocaleString(globalThis.JBLang==="en"?"en-GB":"pl-PL")+". Pozostały budżet AI: "+pct+"%."
    :"Pakiet Emergency Support jest aktywny.";
 }
 function paint(){
@@ -298,7 +299,7 @@ function paint(){
  renderEvidence();
 }
 function renderEvidence(){
- const rows=current?.evidence_log||[];$("evidenceLog").innerHTML=rows.length?rows.slice().reverse().map(e=>`<div class="evidence"><b>${esc(e.label||"AI Evidence Review")}</b><div class="muted">${esc(new Date(e.at).toLocaleString("pl-PL"))} · ${esc(e.risk||"—")}</div><div style="margin-top:6px">${esc(e.summary||"")}</div></div>`).join(""):'<div class="muted">Brak analiz. Dodaj pierwszy dowód.</div>';
+ const rows=current?.evidence_log||[];$("evidenceLog").innerHTML=rows.length?rows.slice().reverse().map(e=>`<div class="evidence"><b>${esc(e.label||"AI Evidence Review")}</b><div class="muted">${esc(new Date(e.at).toLocaleString(globalThis.JBLang==="en"?"en-GB":"pl-PL"))} · ${esc(e.risk||"—")}</div><div style="margin-top:6px">${esc(e.summary||"")}</div></div>`).join(""):'<div class="muted">Brak analiz. Dodaj pierwszy dowód.</div>';
 }
 function showAnalysis(a){
  $("analysisStatus").textContent="Analiza zakończona · "+(a.risk_level||"");

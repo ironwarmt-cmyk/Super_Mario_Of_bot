@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { PUBLIC_URL } from "../lib/brand.js";
+import { reqLang } from "../lib/jezyk.js";
 import { resolveQualityIdentity, publicSupabaseConfig } from "../lib/quality-auth.js";
 import {
   getQualityCustomerProfile,
@@ -41,7 +42,7 @@ async function webAuthProxy(req, res) {
       try {
         const { sendAuthMail } = await import("../lib/auth-mail.js");
         const kind = action === "sign_up" ? "signup" : action === "recover" ? "recovery" : "magiclink";
-        const out = await sendAuthMail({ kind, email, password, app });
+        const out = await sendAuthMail({ kind, email, password, app, lang: reqLang(req) });
         if (out.status === "rate") return res.status(429).json({ ok:false, error:"Link był wysłany przed chwilą. Odczekaj minutę i spróbuj ponownie.", code:"over_email_send_rate_limit" });
         if (action === "sign_up" && out.status === "exists") return res.status(422).json({ ok:false, error:"User already registered", code:"user_already_exists" });
         return res.status(200).json({ ok:true, data:{ user:null, session:null } });
@@ -345,7 +346,7 @@ export default async function handler(req, res) {
         getUserProfile(user.id)
       ]);
 
-      const locale = telegramProfile?.locale || "pl";
+      const locale = reqLang(req, telegramProfile?.locale || "pl");
       const legal = await getQualityLegalBundle(locale);
 
       return res.status(200).json({

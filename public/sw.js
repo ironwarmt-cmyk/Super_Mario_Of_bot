@@ -1,9 +1,9 @@
 /* QA Support service worker – MT */
-const VERSION = "qa-pwa-v2";
+const VERSION = "qa-pwa-v3";
 const STATIC_CACHE = VERSION + "-static";
 const PAGE_CACHE = VERSION + "-pages";
 const OFFLINE_URL = "/quality/offline.html";
-const PRECACHE = [OFFLINE_URL, "/quality/manifest.webmanifest", "/quality/icons/icon-192.png", "/quality/icons/icon-512.png", "/quality/pwa.js"];
+const PRECACHE = [OFFLINE_URL, "/quality/manifest.webmanifest", "/quality/icons/icon-192.png", "/quality/icons/icon-512.png", "/quality/pwa.js", "/i18n/i18n.js", "/i18n/d-core.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(STATIC_CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -42,14 +42,14 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Skrypty i style: zawsze najpierw sieć (poprawki docierają od razu), kopia tylko na offline.
-  if (url.pathname.startsWith("/quality/") && /\.(js|css)$/.test(url.pathname)) {
+  if (/^\/(quality|i18n)\//.test(url.pathname) && /\.(js|css)$/.test(url.pathname)) {
     event.respondWith(
       fetch(request)
         .then((res) => {
           if (res.ok) { const copy = res.clone(); caches.open(STATIC_CACHE).then((c) => c.put(request, copy)); }
           return res;
         })
-        .catch(() => caches.match(request))
+        .catch(() => caches.match(request, { ignoreSearch: true }))
     );
     return;
   }

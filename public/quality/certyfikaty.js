@@ -31,7 +31,7 @@
       var list = d.certificates || d.data || [];
       if (!list.length) { box('<p class="m">Nie masz jeszcze certyfikatów. Certyfikat pojawi się tu automatycznie po zakupie szkolenia.</p>'); return; }
       box("<ul>" + list.map(function (c) {
-        var date = c.issued_at ? new Date(c.issued_at).toLocaleDateString("pl-PL") : "";
+        var date = c.issued_at ? new Date(c.issued_at).toLocaleDateString(globalThis.JBLang==="en"?"en-GB":"pl-PL") : "";
         var link = c.pdf_url || c.url || (URL_FN + "?no=" + encodeURIComponent(c.number || c.no) + "&t=" + encodeURIComponent(c.token || c.t || ""));
         return "<li><div><b>" + esc(c.training_title || c.title) + "</b><small>Nr " + esc(c.number || c.no) + (date ? " · " + date : "") + "</small></div>" +
           '<a class="b" href="' + esc(link) + '" target="_blank" rel="noopener">Pobierz PDF</a></li>';

@@ -8,8 +8,8 @@
   const WYN = { TAK: "TAK", NIE: "NIE", WER: "WER", ND: "ND" };
   const WCOL = { TAK: C.zgodne, NIE: C.krytyczna, WER: C.weryfikacja, ND: C.none };
   const esc = (s) => String(s ?? "").replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
-  const pl = (d) => new Date(d).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" });
-  const plt = (d) => new Date(d).toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const pl = (d) => new Date(d).toLocaleDateString(globalThis.JBLang==="en"?"en-GB":"pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" });
+  const plt = (d) => new Date(d).toLocaleString(globalThis.JBLang==="en"?"en-GB":"pl-PL", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const cut = (s) => String(s || "").replace(/\s*Do zrobienia:\s*/, " → ");
 
   // ---------- Widok na stronie ----------
@@ -210,7 +210,7 @@
     if (!G.pdfMake) { await loadScript("https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/pdfmake.min.js"); await loadScript("https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.js"); }
     const figure = svg ? await svgToPng(svg) : photo ? await enhancePhoto(photo) : null;
     const name = `Raport_etykiety_${(r.product || r.meta?.name || "produkt").replace(/[^\p{L}\d]+/gu, "_").slice(0, 40)}_${r.number}.pdf`;
-    G.pdfMake.createPdf(docDefinition(r, { figure, figureArrows: !!svg })).download(name);
+    G.pdfMake.createPdf(G.JBLang === "en" && G.JBI18n ? G.JBI18n.deep(docDefinition(r, { figure, figureArrows: !!svg })) : docDefinition(r, { figure, figureArrows: !!svg })).download(name);
   }
   G.JBReport = { html, pdf, docDefinition };
 })(typeof window !== "undefined" ? window : globalThis);

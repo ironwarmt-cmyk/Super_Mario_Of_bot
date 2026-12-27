@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="/i18n/i18n.js?v=20261227-1" data-dict="core,etykieta"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Weryfikacja etykiety dla producenta – QA Support</title>
 <script src="/quality/auth.js"></script>
@@ -133,7 +133,7 @@ ol.find li:last-child{border:0}
       <button class="btn ghost pdfbtn noprint" id="vMail" type="button" hidden>📧 Wyślij raport PDF na mój e-mail</button>
       <div class="tabs noprint"><button class="btn small ghost" id="vImg" type="button">Etykieta ze strzałkami</button><button class="btn small ghost" id="vTxt" type="button">Tekst z numerami</button><button class="btn small ghost" id="vPrint" type="button">Drukuj</button></div>
       <div class="fig" id="fig"></div>
-      <div class="txt" id="txt" hidden></div>
+      <div class="txt" id="txt" data-no-i18n hidden></div>
     </div>
     <div class="card" id="rReportCard" hidden><h2>Raport według procedury analizy etykiet</h2><div id="rReport"></div></div>
     <div class="card"><h2>Uwagi i podstawa prawna <small>(numery jak na etykiecie i w raporcie)</small></h2><ol class="find" id="find"></ol></div>
@@ -200,7 +200,7 @@ $("file").onchange=async()=>{
     const s=await shrink(f);$("preview").src=s.img;$("preview").style.display="block";
     await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
     $("ocrMsg").textContent="Odczytuję tekst na Twoim urządzeniu… (pierwszy raz pobiera się słownik języka polskiego)";
-    const {data}=await Tesseract.recognize(s.ocr||s.img,"pol",{logger:m=>{if(m.status==="recognizing text")$("ocrBar").style.width=Math.round(10+m.progress*90)+"%"}});
+    const {data}=await Tesseract.recognize(s.ocr||s.img,window.JBLang==="en"?"eng+pol":"pol",{logger:m=>{if(m.status==="recognizing text")$("ocrBar").style.width=Math.round(10+m.progress*90)+"%"}});
     const sc=s.ocr?1/(s.kk||1):1; // położenie słów w skali podglądu
     const words=(data.words||[]).filter(w=>w.text&&w.text.trim()).map(w=>[w.text,w.bbox.x0*sc,w.bbox.y0*sc,w.bbox.x1*sc,w.bbox.y1*sc]);
     const {ocr:_o,kk:_k,...keep}=s;shot={...keep,words};
@@ -243,7 +243,7 @@ async function refreshJobs(){
   const jobs=d.jobs||[];
   $("jobs").innerHTML=jobs.length?jobs.map(j=>{
     const st=j.status==="done"?'<span class="st d">Raport gotowy</span>':j.status==="failed"?'<span class="st f">Nie udało się</span>':'<span class="st w">W analizie</span>';
-    return `<li><div><b>${esc(j.title)}</b><div class="muted">${new Date(j.created_at).toLocaleString("pl-PL")} ${st}</div></div><button class="btn small" data-open="${esc(j.id)}">${j.status==="done"?"Otwórz":"Podgląd"}</button></li>`;
+    return `<li><div><b>${esc(j.title)}</b><div class="muted">${new Date(j.created_at).toLocaleString(globalThis.JBLang==="en"?"en-GB":"pl-PL")} ${st}</div></div><button class="btn small" data-open="${esc(j.id)}">${j.status==="done"?"Otwórz":"Podgląd"}</button></li>`;
   }).join(""):'<li class="muted">Brak</li>';
   jobs.forEach(j=>{if(known[j.id]&&known[j.id]!=="done"&&j.status==="done")ping(j.title);known[j.id]=j.status});
   clearTimeout(pollTimer);if(jobs.some(j=>j.status==="queued"||j.status==="working"))pollTimer=setTimeout(refreshJobs,20000);
@@ -322,7 +322,7 @@ async function openJob(id){
     resTimer=setTimeout(()=>openJob(id),20000);$("result").scrollIntoView({behavior:"smooth"});return;
   }
   const F=res.findings||[],cnt={};F.forEach(f=>cnt[f.st]=(cnt[f.st]||0)+1);
-  $("rStatus").textContent="Analiza zakończona · "+new Date(res.date||j.finished_at).toLocaleString("pl-PL");
+  $("rStatus").textContent="Analiza zakończona · "+new Date(res.date||j.finished_at).toLocaleString(globalThis.JBLang==="en"?"en-GB":"pl-PL");
   const V={stop:"⛔ Nie wprowadzaj do obrotu, dopóki nie poprawisz etykiety – są uchybienia dotyczące bezpieczeństwa (np. alergeny lub termin „należy spożyć do”).",popraw:"⚠️ Popraw etykietę przed drukiem – są niezgodności z przepisami lub brakujące dane obowiązkowe.",ok:"✅ Nie znaleziono niezgodności w tekście. Sprawdź jeszcze punkty oznaczone „do sprawdzenia” na projekcie do druku."};
   const vk=res.verdict||(F.some(f=>f.st==="błąd"||f.st==="brak")?"popraw":"ok");
   $("rVerdict").className="verdict v-"+vk;$("rVerdict").textContent=V[vk];

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="/i18n/i18n.js?v=20261227-1" data-dict="core"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Adres wysyłki e-booka drukowanego</title>
 <style>
@@ -80,7 +80,7 @@
 </div>
 
 <script>
-let locale="pl";
+let locale=window.JBLang||"pl";
 
 const copy={
   pl:{
@@ -136,7 +136,7 @@ function summaryView(data){
 async function load(){
   if(!(await window.QualityAuth.isAuthenticated())){location.href="/login?next="+encodeURIComponent(location.pathname+location.search);return;}
   try{
-    const data=await api("GET"); locale=data.locale==="en"?"en":"pl"; apply(); summaryView(data); fill(data.fulfillment);
+    const data=await api("GET"); apply(); summaryView(data); fill(data.fulfillment);
   }catch(e){status.innerHTML='<span class="err">'+esc(e.message)+'</span>';saveBtn.disabled=true;}
 }
 form.addEventListener("submit",async e=>{
