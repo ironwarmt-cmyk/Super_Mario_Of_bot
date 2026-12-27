@@ -21,6 +21,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Poprzednia wersja też odpowiada, więc dajemy wdrożeniu czas na przełączenie.
+          sleep 75
           for i in {1..24}; do
             BODY="$(curl -fsSL --max-time 20 "$BASE/app" || true)"
             if echo "$BODY" | grep -q 'QUALITY ASSURANCE SUPPORT'; then
