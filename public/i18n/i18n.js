@@ -204,13 +204,14 @@
   }
   function t(s) { s = String(s); return money(lang === "en" ? translator()(s) : s); }
 
-  var ATTR = ["placeholder", "title", "aria-label", "alt", "data-label", "data-feature", "data-buy-label"], mine = new WeakMap();
+  var ATTR = ["placeholder", "title", "aria-label", "alt", "data-label", "data-feature", "data-buy-label"], mine = new WeakMap(), orig = new Map();
   var SKIP = /^(SCRIPT|STYLE|TEXTAREA|CODE|NOSCRIPT)$/;
   function skipped(el) { for (; el; el = el.parentElement) if (SKIP.test(el.tagName) || el.hasAttribute("data-no-i18n")) return true; return false; }
   function text(n) {
     var v = n.nodeValue;
     if (!v || mine.get(n) === v || !/\p{L}|\d/u.test(v)) return;
     var x = t(v); mine.set(n, x);
+    if (/zł|PLN/i.test(v)) orig.set(n, v); else orig.delete(n);        // ceny przeliczamy bez przeładowania po zmianie kraju
     if (x !== v) n.nodeValue = x;
   }
   function attrs(el) {
@@ -241,11 +242,14 @@
     var go = function () { try { start(); picker(); } finally { show(); } };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
   }
-  function redraw() {                                          // po zmianie rynku ceny liczymy od nowa z polskiej strony
-    location.reload();
+  function redraw(m) {
+    market = m; root.JBMarket = root.JBI18n.market = m;
+    orig.forEach(function (v, n) { var x = t(v); mine.set(n, x); n.nodeValue = x; });
+    document.querySelectorAll("[data-market-picker] select").forEach(function (e) { e.value = m; });
+    try { root.dispatchEvent(new CustomEvent("jb-market", { detail: m })); } catch (e) {}
   }
   function setLang(l) { remember("jb_lang", l); var u = new URL(location.href); u.searchParams.delete("lang"); location.replace(u.toString()); }
-  function setMarket(m) { remember("jb_market", m); try { sessionStorage.removeItem("jb_market_hint"); } catch (e) {} var u = new URL(location.href); u.searchParams.delete("country"); if (u.toString() !== location.href) location.replace(u.toString()); else redraw(); }
+  function setMarket(m) { remember("jb_market", m); try { sessionStorage.removeItem("jb_market_hint"); } catch (e) {} var u = new URL(location.href); if (u.searchParams.has("country")) { u.searchParams.delete("country"); history.replaceState(history.state, "", u.toString()); } redraw(m); }
 
   // Wybór kraju i waluty: <div data-market-picker></div>
   function picker() {
@@ -257,7 +261,10 @@
       box.querySelector("select").addEventListener("change", function (e) { setMarket(e.target.value); });
     });
   }
-  root.JBI18n.lang = lang; root.JBI18n.market = market; root.JBI18n.t = t; root.JBI18n.setLang = setLang; root.JBI18n.setMarket = setMarket; root.JBI18n.picker = picker;
+  root.JBI18n.lang = lang; root.JBI18n.market = market; root.JBI18n.t = t; root.JBI18n.setLang = setLang; root.JBI18n.setMarket = setMarket; root.JBI18n.picker = picker; root.JBI18n.remember = remember;
+  // Sama liczba dla tabel, w których waluta stoi w nazwie wiersza: price("24,99") → "8.99"
+  root.JBI18n.price = function (a) { var k = String(a).replace(",", "."), n = market === "pl" ? k : k === "0" ? "0" : PRICES[market][k] ? PRICES[market][k].toFixed(2) : k; return lang === "en" ? n : n.replace(".", ","); };
+  root.JBI18n.currency = function () { return market === "pl" ? (lang === "en" ? "PLN" : "zł") : market === "gb" ? "£" : "€"; };
   root.JBMarket = market;
 
   if (lang === "en") {
@@ -273,7 +280,7 @@
     if (!hinted) fetch("https://qasupport.jembezpiecznie.com/api/jb-links?country=pl").then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.suggested) return;
       try { sessionStorage.setItem("jb_market_hint", d.suggested); } catch (e) { return; }
-      if (d.suggested !== "pl" && document.querySelector("[data-market-picker]")) redraw();
+      if (d.suggested !== "pl" && document.querySelector("[data-market-picker]")) redraw(d.suggested);
     }).catch(function () {});
   }
 })(typeof window !== "undefined" ? window : globalThis);

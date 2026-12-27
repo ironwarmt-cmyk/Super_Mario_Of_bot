@@ -1,0 +1,24 @@
+{
+ "name": "muddy-dew-6bf1",
+ "main": "worker.js",
+ "compatibility_date": "2026-11-07",
+ "assets": {
+  "directory": "./site",
+  "binding": "ASSETS",
+  "not_found_handling": "404-page",
+  "run_worker_first": [
+   "/video/*",
+   "/media/*",
+   "/audio/*",
+   "/",
+   "/wycofania/",
+   "/analizy-etykiet/",
+   "/poradniki/",
+   "/biblioteka/",
+   "/asystent/",
+   "/aplikacje/",
+   "/subskrypcja/",
+   "/en/*"
+  ]
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "wycofania": {
+  "view": "wycofania",
+  "title": "Wycofania żywności z rynku – komunikaty GIS | Jem Bezpiecznie",
+  "ogt": "Wycofania żywności z rynku – komunikaty GIS | Jem Bezpiecznie",
+  "ogd": "Aktualne wycofania żywności i ostrzeżenia GIS w prostych słowach: co wycofano, dlaczego i co zrobić. Bezpłatne alerty e-mail i oficjalne źródła.",
+  "desc": "Aktualne wycofania żywności i ostrzeżenia GIS w prostych słowach: co wycofano, dlaczego i co zrobić. Bezpłatne alerty e-mail i oficjalne źródła."
+ },
+ "analizy-etykiet": {
+  "view": "wiedza",
+  "title": "Analizy etykiet żywności z przepisami UE i PL | Jem Bezpiecznie",
+  "ogt": "Analizy etykiet żywności z przepisami UE i PL | Jem Bezpiecznie",
+  "ogd": "Rozbieramy etykiety produktów punkt po punkcie i przy każdej uwadze podajemy przepis. Sprawdź etykietę ze zdjęcia albo zapytaj asystenta.",
+  "desc": "Rozbieramy etykiety produktów punkt po punkcie i przy każdej uwadze podajemy przepis. Sprawdź etykietę ze zdjęcia albo zapytaj asystenta."
+ },
+ "poradniki": {
+  "view": "poradniki",
+  "title": "Poradniki: daty, alergeny, wycofane produkty | Jem Bezpiecznie",
+  "ogt": "Poradniki: daty, alergeny, wycofane produkty | Jem Bezpiecznie",
+  "ogd": "„Należy spożyć do” czy „najlepiej spożyć przed”, alergeny na etykiecie, co zrobić z wycofanym produktem i jak przechowywać żywność.",
+  "desc": "„Należy spożyć do” czy „najlepiej spożyć przed”, alergeny na etykiecie, co zrobić z wycofanym produktem i jak przechowywać żywność."
+ },
+ "biblioteka": {
+  "view": "biblioteka",
+  "title": "Biblioteka prawa żywnościowego | Jem Bezpiecznie",
+  "ogt": "Biblioteka prawa żywnościowego | Jem Bezpiecznie",
+  "ogd": "Wpisz, czym się zajmujesz, i sprawdź, kto nadzoruje Twoją firmę, jaka rejestracja jest potrzebna i które przepisy PL i UE Cię dotyczą. Linki do ISAP i EUR-Lex.",
+  "desc": "Wpisz, czym się zajmujesz, i sprawdź, kto nadzoruje Twoją firmę, jaka rejestracja jest potrzebna i które przepisy PL i UE Cię dotyczą. Linki do ISAP i EUR-Lex."
+ },
+ "asystent": {
+  "view": "asystent",
+  "title": "Asystent AI o bezpieczeństwie żywności | Jem Bezpiecznie",
+  "ogt": "Asystent AI o bezpieczeństwie żywności | Jem Bezpiecznie",
+  "ogd": "Zapytaj asystenta o skład, alergeny, dodatki i przechowywanie żywności. Odpowiedzi oparte na przepisach UE i PL.",
+  "desc": "Zapytaj asystenta o skład, alergeny, dodatki i przechowywanie żywności. Odpowiedzi oparte na przepisach UE i PL."
+ },
+ "aplikacje": {
+  "view": "aplikacje",
+  "title": "Aplikacja Jem Bezpiecznie na telefon | Jem Bezpiecznie",
+  "ogt": "Aplikacja Jem Bezpiecznie na telefon | Jem Bezpiecznie",
+  "ogd": "Zainstaluj aplikację Jem Bezpiecznie na iPhonie, Androidzie lub komputerze: etykiety, lodówka, paragony, alerty o wycofaniach.",
+  "desc": "Zainstaluj aplikację Jem Bezpiecznie na iPhonie, Androidzie lub komputerze: etykiety, lodówka, paragony, alerty o wycofaniach."
+ },
+ "subskrypcja": {
+  "view": "subskrypcja",
+  "title": "Bezpłatny newsletter i plany aplikacji | Jem Bezpiecznie",
+  "ogt": "Bezpłatny newsletter i plany aplikacji | Jem Bezpiecznie",
+  "ogd": "Bezpłatny newsletter z alertami o wycofaniach i plany aplikacji Jem Bezpiecznie: Basic 0 zł, Pro 24,99 zł, Premium 44,99 zł.",
+  "desc": "Bezpłatny newsletter z alertami o wycofaniach i plany aplikacji Jem Bezpiecznie: Basic 0 zł, Pro 24,99 zł, Premium 44,99 zł."
+ }
+}
